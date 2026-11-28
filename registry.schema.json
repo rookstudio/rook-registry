@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://relauncher.invalid/schemas/module-registry-1.json",
-  "title": "ReLauncherEx module registry",
+  "$id": "https://raw.githubusercontent.com/rookstudio/rook-registry/main/registry.schema.json",
+  "title": "Rook module registry",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the signed ReLauncher module registry from modules/*.json.
+"""Build the signed Rook module registry from modules/*.json.
 
 The canonical text matches launcher/src/Re.Modules/ModuleRegistry.cs exactly. Package archives are
 hashed here; a relative package URL resolves inside this repository, while an absolute URL must
@@ -78,7 +78,7 @@ def main() -> int:
     parser.add_argument("--modules", default="modules")
     parser.add_argument("--packages", default="packages")
     parser.add_argument("--out", default="registry.json")
-    parser.add_argument("--name", default="ReLauncher official modules")
+    parser.add_argument("--name", default="Rook official modules")
     parser.add_argument("--issued-at", default=None)
     parser.add_argument("--expires-days", type=int, default=90)
     parser.add_argument("--key", default=None, help="ECDSA P-256 private key PEM")

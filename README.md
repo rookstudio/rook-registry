@@ -1,6 +1,6 @@
-# ReLauncherEx Registry
+# Rook Registry
 
-The official discovery registry for ReLauncher game modules. The launcher ships without games;
+The official discovery registry for Rook game modules. The launcher ships without games;
 this repository describes which official games and optional modules exist, where their packages
 live, and which dependencies they need.
 

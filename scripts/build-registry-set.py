@@ -101,6 +101,21 @@ def main() -> int:
         registry_id = source["id"]
         registry_dir = source_path.parent
         registry_path = registry_dir / "registry.json"
+        if source.get("external"):
+            url = source.get("url")
+            if not url:
+                raise SystemExit(f"{source_path}: external registry needs a url")
+            entries.append({
+                "id": registry_id,
+                "displayName": source["displayName"],
+                "url": url,
+                "publisher": source["publisher"],
+                "tier": source.get("tier", "official"),
+                "sha256": source.get("sha256"),
+                "tags": source.get("tags") or [],
+                "homepage": source.get("homepage"),
+            })
+            continue
         if not args.skip_build:
             command = [
                 sys.executable,

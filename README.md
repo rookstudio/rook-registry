@@ -10,8 +10,7 @@ adding it here is one entry, not a launcher release. Community publishers use th
 
 Content repositories:
 
-- [`rook-minecraft`](https://github.com/rookstudio/rook-minecraft), `rook-sunrise`, `rook-terraria`,
-  `rook-rimworld`, `rook-valheim` — one game each;
+- [`rook-games`](https://github.com/rookstudio/rook-games) — official games, one directory each (`minecraft`, `sunrise`, `terraria`, `rimworld`, `valheim`);
 - [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional non-game modules;
 - [`rook-community`](https://github.com/rookstudio/rook-community) — community modules, including
   Ely.by; never part of the official index.
@@ -43,7 +42,7 @@ exactly which registry a user will read.
 
 ```bash
 # Put game archives built by the game repositories into the matching publisher directories.
-./scripts/stage-packages.sh ../rook-minecraft/artifacts/modules
+./scripts/stage-packages.sh ../rook-games/games/minecraft/artifacts/modules
 
 # Unsigned development index.
 ./scripts/build-registry-set.py
@@ -87,7 +86,8 @@ stays usable.
 - Every archive is verified against `package.sha256`, then the module manifest goes through the
   normal signing/staging gate.
 - The root index's child `sha256` is verified before the child signature, so a compromised static
-  host cannot swap a registry document without detection.
+  host cannot swap a registry document without detection. An external child can omit the digest
+  while it is being brought up, but release registries should pin it.
 
 ## Moving a registry to another repository
 

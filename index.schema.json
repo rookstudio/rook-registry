@@ -28,14 +28,14 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "displayName", "url", "publisher", "tier", "sha256"],
+        "required": ["id", "displayName", "url", "publisher", "tier"],
         "properties": {
           "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
           "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
           "url": { "type": "string", "minLength": 1, "maxLength": 2048 },
           "publisher": { "type": "string", "minLength": 1, "maxLength": 120 },
           "tier": { "enum": ["official", "community"] },
-          "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+          "sha256": { "type": ["string", "null"], "pattern": "^[A-Fa-f0-9]{64}$" },
           "tags": {
             "type": "array",
             "maxItems": 16,

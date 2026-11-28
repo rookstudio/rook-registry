@@ -104,11 +104,12 @@ Third-party modules do not need to be in this registry. Users can install a loca
 `.zip`/`.tar.gz` package with `rl module install`; a community index is just another signed index or
 child registry URL.
 
-## Ely.by
+## Account providers
 
-Ely.by is intentionally not part of the official registry. Its provider is published from a separate
-`rook-elyby` repository and can be enabled by users who want it. The base launcher therefore does
-not ship, recommend, or bundle that provider.
+Microsoft and Ely.by are independent identity providers, not games. Both ship as optional official
+`accounts.*` packages from `rook-modules`; the base launcher bundles neither. A user who wants one
+installs it from the account-provider child registry. Community publishers remain free to host
+other providers under their own `tier: community` registries.
 
 ## Signing
 

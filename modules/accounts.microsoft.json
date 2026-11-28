@@ -1,0 +1,17 @@
+{
+  "id": "accounts.microsoft",
+  "version": "1.0.0",
+  "kind": "extension",
+  "displayName": "Microsoft sign-in",
+  "summary": "Optional Microsoft/Xbox device-code sign-in and refresh for Minecraft Java sessions.",
+  "package": {
+    "url": "packages/accounts.microsoft-1.0.0.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "accounts",
+  "tags": ["accounts", "microsoft"],
+  "license": "MIT",
+  "minHostApi": 3
+}

@@ -1,8 +1,13 @@
 # Rook Registry
 
-The official discovery root for Rook. The launcher ships without games or game-specific code; this
-repository is a signed **index of independently published registries**, and each publisher owns its
-own module entries and package URLs.
+The official discovery source for Rook. The launcher ships without games or game-specific code;
+this repository is a signed **index of independently published registries**, and each publisher
+owns its own module entries and package URLs.
+
+> **Publication status: not released.** The default URL
+> `https://raw.githubusercontent.com/rookstudio/rook-registry/main/index.json` returns 404 until
+> the first signed release is published. Use a local `--registry ./index.json` for development.
+> No production signing key is checked in or generated here. See [`RELEASING.md`](RELEASING.md).
 
 The index is deliberately small. A game can live in its own directory or repository and publish
 its own registry; adding it here is one entry, not a launcher release. The official games share
@@ -37,10 +42,12 @@ registry.schema.json             child registry schema
 docs/registry.md                 canonical signing format
 ```
 
-`registries/<publisher>/modules/*.json` is the source of truth for that publisher. Each package URL
-is relative to the child `registry.json`; the builder fills `package.sha256` from the staged archive.
-The root index records the child document URL and its whole-document SHA-256, so a signed index pins
-exactly which registry a user will read.
+`registries/<publisher>/modules/*.json` is the central staging copy used to build the official
+release index. The publisher repository owns its generated child `registry.json`; keep the staged
+entries and that child output in sync when a package changes. Each package URL is relative to the
+child `registry.json`; the builder fills `package.sha256` from the staged archive. The root index
+records the child document URL and its whole-document SHA-256, so a signed index pins exactly which
+registry a user will read.
 
 ## Build
 
@@ -61,19 +68,16 @@ directories together, for example from GitHub Pages or a static object store.
 ## Launcher usage
 
 ```bash
-# The default source is the signed root index.
-rl module registry list
-
 # A local index or one child registry both work through the same option.
 rl module registry list --registry ./index.json
-rl module registry install minecraft --registry ./index.json
-rl module registry install minecraft --with accounts.elyby
+rl module registry install <game> --registry ./index.json
+rl module registry install <game> --with accounts.elyby --registry ./index.json
 ```
 
-`RL_REGISTRY` may also be a local index or registry file. `--refresh` bypasses the five-minute
-per-document cache; a failed fetch falls back to the last verified copy while it is inside the
-configured offline grace. A broken child registry is reported and skipped; the remaining catalog
-stays usable.
+After the first signed release, `RL_REGISTRY` or the configured default points at the published root
+index. `--refresh` bypasses the five-minute per-document cache; a failed fetch falls back to the
+last verified copy while it is inside the configured offline grace. A broken child registry is
+reported and skipped; the remaining catalog stays usable.
 
 ## Entry rules
 

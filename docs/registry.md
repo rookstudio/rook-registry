@@ -74,15 +74,17 @@ network failure it uses the cached document while it remains inside
 
 ## Per-game repositories
 
-Each game or provider repository owns its module source, tests, release archive and child
+Each game or provider repository owns its module source, tests, release archive and generated child
 `registry.json`. It publishes:
 
 - `<module>-<version>.tar.gz`;
 - its own signed `registry.json` containing one or more entries;
 - optionally a release note with the archive SHA-256.
 
-The official root index adds one entry pointing at that registry. Moving a game to another host or
-repository changes one URL in the index; no launcher code changes.
+The central `rook-registry` repository keeps a staging copy of each official child entry so it can
+build and sign the root index without cloning every publisher. When a package changes, update both
+the publisher's child output and the central staging entry. Moving a game to another host or
+repository changes one URL in the central index; no launcher code changes.
 
 ## Account providers
 

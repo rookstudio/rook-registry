@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the signed Rook module registry from modules/*.json.
 
-The canonical text matches launcher/src/Re.Modules/ModuleRegistry.cs exactly. Package archives are
+The canonical text matches rook/src/Re.Modules/ModuleRegistry.cs exactly. Package archives are
 hashed here; a relative package URL resolves inside this repository, while an absolute URL must
 already carry its sha256 in the source entry.
 """

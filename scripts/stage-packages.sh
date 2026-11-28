@@ -6,7 +6,11 @@
 # than a hardcoded case here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source=${1:-../launcher/artifacts/game-modules}
+source=${1:-}
+[ -n "$source" ] || {
+  printf 'Usage: %s <package-directory>  (for example ../rook-games/games/minecraft/artifacts/modules)\n' "$0" >&2
+  exit 1
+}
 [ -d "$source" ] || {
   printf 'stage-packages: no package directory at %s\n' "$source" >&2
   exit 1

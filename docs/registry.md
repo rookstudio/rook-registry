@@ -1,10 +1,32 @@
-# Registry document and signature
+# Registry documents and signatures
 
-The launcher reads one signed JSON document of kind `re.module-registry`, schema 1. It is not a
-package index and contains no package bytes: each entry carries a URL and the SHA-256 of the whole
-archive.
+The launcher reads a signed root **index** of kind `re.module-registry-index`, schema 1. The index
+contains no module metadata and no package bytes. It routes discovery to one or more independently
+published child registries of kind `re.module-registry`, schema 1.
 
-## Canonical text
+## Root index canonical text
+
+The signature covers UTF-8 bytes with `\n` line endings:
+
+```text
+re.module-registry-index
+1
+<name>
+<issuedAt>
+<expiresAt>
+<id>\t<displayName>\t<url>\t<publisher>\t<tier>\t<sha256>\t<tags>\t<homepage>
+...
+```
+
+Registries are ordered by `id`; tags are ordered ordinally. Missing nullable fields are empty.
+Text fields must not contain tabs or newlines. Timestamps use the invariant `O` form
+`YYYY-MM-DDTHH:MM:SS.fffffff+00:00` in UTC. `url` is absolute or relative to the index document.
+
+`scripts/build-registry-set.py` writes this text and signs it with OpenSSL. The child registry URL
+and its whole-document SHA-256 are signed together, so a static host cannot swap a registry for a
+different one.
+
+## Child registry canonical text
 
 The signature covers UTF-8 bytes with `\n` line endings:
 
@@ -19,42 +41,51 @@ re.module-registry
 ```
 
 Entries are ordered by `id`, then `version`. Dependencies are ordered by id, then range; tags are
-ordered ordinally. Booleans are lowercase `true`/`false`; missing nullable fields are empty. Text
-fields must not contain tabs or newlines. Timestamps use the invariant `O` form
-`YYYY-MM-DDTHH:MM:SS.fffffff+00:00` in UTC.
+ordered ordinally. Booleans are lowercase `true`/`false`; missing nullable fields are empty.
+`package.url` is absolute or relative to the child registry document.
 
-`build-registry.py` implements this text and signs it with `openssl dgst -sha256 -sign`. The
-launcher accepts the DER signature openssl emits and IEEE P1363 signatures.
+## Loading and selection
 
-## Selection
+1. The launcher reads the index and verifies its signature and freshness.
+2. Each enabled child document is downloaded, checked against the index `sha256`, then verified as a
+   signed registry.
+3. A broken child is reported and skipped; remaining sources stay usable.
+4. Entries from all children form one catalog. Duplicate id/version offers must carry the same
+   archive digest; a conflict is refused.
+5. Installing an entry resolves its required dependency ranges across the catalog.
+6. Optional entries are never selected implicitly. `--with id[,id]` selects them explicitly.
+7. The package is downloaded, checked against `package.sha256`, extracted, checked for a matching
+   manifest id/version, then staged through the same loader and trust gate as a local install.
+8. A bundled module cannot be shadowed. A registry install skips it and reports why.
 
-- Installing an entry always resolves its required dependency ranges.
-- Optional entries are never selected implicitly. `--with id[,id]` selects them explicitly.
-- `default` and `group` are presentation metadata; they do not change dependency resolution.
-- The highest published version satisfying a range wins.
-- A package is downloaded, checked against `package.sha256`, extracted, checked for a matching
-  manifest id/version, and then staged through the same loader and trust gate as a local install.
-- A bundled module cannot be shadowed. A registry install skips it and reports why.
+The highest published version satisfying a range wins. `default` and `group` are presentation
+metadata; they do not change resolution.
 
 ## Trust
 
-The document can be signed with the same ECDSA P-256 key as module manifests
-(`RL_MODULE_TRUST_KEY`). Under pinned trust the registry must be signed and fresh. Under permissive
-trust an unsigned registry is accepted with a warning for development. The package archive digest
-covers every private dependency, closing the per-file gap of the older local index.
+The index and child registries use the same ECDSA P-256/SHA-256 key as module manifests
+(`RL_MODULE_TRUST_KEY`), or a dedicated `RL_REGISTRY_TRUST_KEY`. Under pinned trust every document
+must be signed and fresh. Under permissive trust unsigned documents are accepted with a warning for
+development. Community sources can be added through another index; they are not implicitly trusted.
 
-The launcher caches the last verified document under its cache directory for five minutes. On a
-network failure it uses the cached document while it remains inside `RL_MODULE_REVOCATION_GRACE_DAYS`
-(30 days by default); pass `--refresh` to bypass a fresh cache.
+The launcher caches each index and child document under its cache directory for five minutes. On a
+network failure it uses the cached document while it remains inside
+`RL_MODULE_REVOCATION_GRACE_DAYS` (30 days by default); pass `--refresh` to bypass a fresh cache.
 
-## Future per-game repositories
+## Per-game repositories
 
-Each game repository owns its module source, tests and release archive. It publishes:
+Each game or provider repository owns its module source, tests, release archive and child
+`registry.json`. It publishes:
 
-- `<game>-<version>.tar.gz`;
-- a release note containing the archive SHA-256;
-- optionally its own `modules/<id>.json` fragment.
+- `<module>-<version>.tar.gz`;
+- its own signed `registry.json` containing one or more entries;
+- optionally a release note with the archive SHA-256.
 
-This registry repository only aggregates the fragments, hashes the staged archives, signs the
-document and publishes `registry.json` plus `packages/`. A game moving repositories changes its
-`package.url` and `source`; no launcher code changes.
+The official root index adds one entry pointing at that registry. Moving a game to another host or
+repository changes one URL in the index; no launcher code changes.
+
+## Ely.by
+
+The Ely.by provider is published from a separate repository and is not listed in the official root
+index. The base launcher does not ship, recommend or bundle it. Users who want it can add that
+registry source explicitly or install its package locally.

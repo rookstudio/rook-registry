@@ -1,0 +1,8 @@
+{
+  "id": "valheim",
+  "displayName": "Valheim",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": ["game", "steam", "thunderstore"],
+  "homepage": "https://github.com/rookstudio/rook-valheim"
+}

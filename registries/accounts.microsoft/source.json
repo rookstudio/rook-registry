@@ -1,0 +1,8 @@
+{
+  "id": "accounts.microsoft",
+  "displayName": "Microsoft sign-in",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": ["accounts", "providers"],
+  "homepage": "https://github.com/rookstudio/rook-registry"
+}

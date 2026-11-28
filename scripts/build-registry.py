@@ -75,6 +75,8 @@ def canonical(document: dict) -> bytes:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--dir", default=".",
+                        help="Registry directory containing modules/, packages/ and registry.json")
     parser.add_argument("--modules", default="modules")
     parser.add_argument("--packages", default="packages")
     parser.add_argument("--out", default="registry.json")
@@ -84,7 +86,7 @@ def main() -> int:
     parser.add_argument("--key", default=None, help="ECDSA P-256 private key PEM")
     args = parser.parse_args()
 
-    root = Path.cwd()
+    root = Path(args.dir).resolve()
     modules_dir = (root / args.modules).resolve()
     packages_dir = (root / args.packages).resolve()
     issued = (
@@ -106,6 +108,8 @@ def main() -> int:
                 raise SystemExit(f"{path}: absolute package URLs must declare sha256")
         else:
             archive = (root / url).resolve()
+            if not archive.is_relative_to(root):
+                raise SystemExit(f"{path}: package path escapes the registry directory: {url}")
             if not archive.is_file():
                 raise SystemExit(f"{path}: package archive is missing: {url}")
             package["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()

@@ -1,0 +1,8 @@
+{
+  "id": "terraria",
+  "displayName": "Terraria",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": ["game", "steam", "workshop"],
+  "homepage": "https://github.com/rookstudio/rook-terraria"
+}

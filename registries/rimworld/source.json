@@ -1,0 +1,8 @@
+{
+  "id": "rimworld",
+  "displayName": "RimWorld",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": ["game", "mods", "load-order"],
+  "homepage": "https://github.com/rookstudio/rook-rimworld"
+}

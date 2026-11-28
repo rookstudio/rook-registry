@@ -1,0 +1,8 @@
+{
+  "id": "sunrise",
+  "displayName": "Sunrise",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": ["game", "instances"],
+  "homepage": "https://github.com/rookstudio/rook-sunrise"
+}

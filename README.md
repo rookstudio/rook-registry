@@ -1,84 +1,116 @@
 # Rook Registry
 
-The official discovery registry for Rook game modules. The launcher ships without games;
-this repository describes which official games and optional modules exist, where their packages
-live, and which dependencies they need.
+The official discovery root for Rook. The launcher ships without games or game-specific code; this
+repository is a signed **index of independently published registries**, and each publisher owns its
+own module entries and package URLs.
 
-The registry is metadata only. It is deliberately separate from the launcher and from every game:
-a game can move to its own repository, publish a signed package, and update one entry here without
-touching the launcher or another game.
+The index is deliberately small. A game can live in its own repository and publish its own registry;
+adding it here is one entry, not a launcher release. Community publishers use the same shape with
+`tier: community` and may be enabled explicitly by the user.
+
+Content repositories:
+
+- [`rook-minecraft`](https://github.com/rookstudio/rook-minecraft), `rook-sunrise`, `rook-terraria`,
+  `rook-rimworld`, `rook-valheim` — one game each;
+- [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional non-game modules;
+- [`rook-community`](https://github.com/rookstudio/rook-community) — community modules, including
+  Ely.by; never part of the official index.
 
 ## Layout
 
 ```text
-modules/                 one source entry per offered module
-packages/                staged release archives (gitignored)
-registry.json            generated signed document (release artifact)
-scripts/build-registry.py
-scripts/sign-registry.sh
-scripts/stage-packages.sh
-registry.schema.json
+index.json                       generated signed root index (release artifact)
+index.schema.json
+registries/<publisher>/
+  source.json                    publisher metadata and optional URL override
+  modules/*.json                 module offers
+  packages/*.tar.gz              staged archives (gitignored)
+  registry.json                  generated signed child registry (gitignored)
+scripts/build-registry.py        build one child registry
+scripts/build-registry-set.py    build every child and the index
+scripts/sign-registry-set.sh     build and sign a release
+scripts/stage-packages.sh        distribute build archives into child directories
+registry.schema.json             child registry schema
+docs/registry.md                 canonical signing format
 ```
 
-`modules/*.json` is the source of truth. Each entry's `package.url` is relative to the registry
-document; `build-registry.py` fills `package.sha256` from the staged archive. A release publishes
-`registry.json` and `packages/` together, for example from GitHub Pages or a static object store.
+`registries/<publisher>/modules/*.json` is the source of truth for that publisher. Each package URL
+is relative to the child `registry.json`; the builder fills `package.sha256` from the staged archive.
+The root index records the child document URL and its whole-document SHA-256, so a signed index pins
+exactly which registry a user will read.
 
-## Build a registry
+## Build
 
 ```bash
-# Stage the archives built by the launcher gate.
-./scripts/stage-packages.sh ../launcher/artifacts/game-modules
+# Put game archives built by the game repositories into the matching publisher directories.
+./scripts/stage-packages.sh ../rook-minecraft/artifacts/modules
 
-# Generate an unsigned development registry.
-./scripts/build-registry.py
+# Unsigned development index.
+./scripts/build-registry-set.py
 
-# Generate and sign a release registry. The private key never enters this repository.
-./scripts/sign-registry.sh /secure/registry-private.pem
+# Signed release index and every child registry. The key never enters this repository.
+./scripts/sign-registry-set.sh /secure/registry-private.pem
 ```
 
-The launcher reads the document with:
+A release publishes `index.json`, every `registries/<publisher>/registry.json`, and the package
+directories together, for example from GitHub Pages or a static object store.
+
+## Launcher usage
 
 ```bash
-RL_REGISTRY=https://example.invalid/registry.json rl module registry list
-rl module registry install minecraft --registry https://example.invalid/registry.json
+# The default source is the signed root index.
+rl module registry list
+
+# A local index or one child registry both work through the same option.
+rl module registry list --registry ./index.json
+rl module registry install minecraft --registry ./index.json
+rl module registry install minecraft --with accounts.microsoft
 ```
 
-`RL_REGISTRY` may also be a local file. `--refresh` bypasses the five-minute cache; a failed fetch
-falls back to the last verified cache while it is inside the configured offline grace.
+`RL_REGISTRY` may also be a local index or registry file. `--refresh` bypasses the five-minute
+per-document cache; a failed fetch falls back to the last verified copy while it is inside the
+configured offline grace. A broken child registry is reported and skipped; the remaining catalog
+stays usable.
 
 ## Entry rules
 
-- `kind` is `game` or `extension`; the launcher's discover surface groups games first.
+- A child registry's entries have `kind` `game` or `extension`; the Discover surface groups games
+  first.
 - `optional: true` means the module is never pulled in implicitly. It can be selected with
-  `--with` or installed as its own entry. This is how a user who only needs Valheim avoids
-  Minecraft, and how a licensed user skips a provider they do not use.
+  `--with` or installed as its own entry.
 - `default: true` is presentation metadata for an "install recommended" action; it does not make an
   optional module mandatory.
 - `dependencies` are required version ranges. The launcher resolves the highest published version
   in each range and validates the whole set through the normal module loader.
 - `package.url` may be absolute (a release asset in a game's own repository) or relative (a static
-  package beside this registry).
-- Every archive is verified against `package.sha256` before extraction. The module manifest is then
-  checked by the launcher's existing signing/staging gate.
+  package beside that child registry).
+- Every archive is verified against `package.sha256`, then the module manifest goes through the
+  normal signing/staging gate.
+- The root index's child `sha256` is verified before the child signature, so a compromised static
+  host cannot swap a registry document without detection.
 
-## Adding a game in its own repository
+## Moving a registry to another repository
 
-1. Build and sign the module archive in the game repository.
-2. Publish it at a stable URL.
-3. Add `modules/<id>.json` here with that URL, its version, display metadata and optional/default
-   policy.
-4. Run `scripts/build-registry.py` against a staged copy, sign the result, and publish it.
-5. The launcher discovers the offer without a code change.
+1. Keep the same child registry shape and publish it at a stable URL.
+2. Update `registries/<publisher>/source.json` with the absolute URL, or remove the local directory
+   and add the entry to the root index source list.
+3. Rebuild and sign the root index. The launcher needs no code change.
 
 Third-party modules do not need to be in this registry. Users can install a local directory or
-`.zip`/`.tar.gz` package with `rl module install`, and the same trust policy applies.
+`.zip`/`.tar.gz` package with `rl module install`; a community index is just another signed index or
+child registry URL.
+
+## Ely.by
+
+Ely.by is intentionally not part of the official registry. Its provider is published from a separate
+`rook-elyby` repository and can be enabled by users who want it. The base launcher therefore does
+not ship, recommend, or bundle that provider.
 
 ## Signing
 
-The registry signature uses ECDSA P-256/SHA-256 over the canonical text described in
+The index and each child registry use ECDSA P-256/SHA-256 over the canonical text described in
 [`docs/registry.md`](docs/registry.md). The launcher uses the same pinned public key as module
 manifests (`RL_MODULE_TRUST_KEY`) unless a deployment supplies a dedicated registry key. An unsigned
-registry is accepted only under permissive trust for development.
+document is accepted only under permissive trust for development.
 
 Do not commit private keys. A checked-in private key compromises every future official release.

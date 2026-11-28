@@ -1,0 +1,8 @@
+{
+  "id": "minecraft",
+  "displayName": "Minecraft",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": ["game", "java", "mods"],
+  "homepage": "https://github.com/rookstudio/rook-minecraft"
+}

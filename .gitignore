@@ -1,3 +1,6 @@
 # Generated release output
+index.json
 registry.json
 packages/
+registries/*/registry.json
+registries/*/packages/

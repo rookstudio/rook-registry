@@ -1,0 +1,17 @@
+{
+  "id": "terraria",
+  "version": "1.0.0",
+  "kind": "game",
+  "displayName": "Terraria",
+  "summary": "Steam-backed Terraria and tModLoader setup, Workshop mods and launch.",
+  "package": {
+    "url": "packages/terraria-1.0.0.tar.gz"
+  },
+  "dependencies": [],
+  "optional": false,
+  "default": true,
+  "group": "games",
+  "tags": ["steam", "workshop", "mods"],
+  "license": "MIT",
+  "minHostApi": 3
+}

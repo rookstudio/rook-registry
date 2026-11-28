@@ -1,0 +1,17 @@
+{
+  "id": "rimworld",
+  "version": "1.0.0",
+  "kind": "game",
+  "displayName": "RimWorld",
+  "summary": "Store-less RimWorld discovery, load-order sorting, profiles and mod import.",
+  "package": {
+    "url": "packages/rimworld-1.0.0.tar.gz"
+  },
+  "dependencies": [],
+  "optional": false,
+  "default": true,
+  "group": "games",
+  "tags": ["mods", "load-order"],
+  "license": "MIT",
+  "minHostApi": 3
+}

@@ -1,0 +1,17 @@
+{
+  "id": "minecraft",
+  "version": "1.0.0",
+  "kind": "game",
+  "displayName": "Minecraft",
+  "summary": "Java Edition instances, loaders, mods, packs, snapshots and supervised launch.",
+  "package": {
+    "url": "packages/minecraft-1.0.0.tar.gz"
+  },
+  "dependencies": [],
+  "optional": false,
+  "default": true,
+  "group": "games",
+  "tags": ["java", "mods", "packs"],
+  "license": "MIT",
+  "minHostApi": 3
+}

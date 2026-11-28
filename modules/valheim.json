@@ -1,0 +1,17 @@
+{
+  "id": "valheim",
+  "version": "1.0.0",
+  "kind": "game",
+  "displayName": "Valheim",
+  "summary": "Steam-backed Valheim with BepInEx, Thunderstore packages and profile switching.",
+  "package": {
+    "url": "packages/valheim-1.0.0.tar.gz"
+  },
+  "dependencies": [],
+  "optional": false,
+  "default": true,
+  "group": "games",
+  "tags": ["steam", "thunderstore", "mods"],
+  "license": "MIT",
+  "minHostApi": 3
+}

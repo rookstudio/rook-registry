@@ -4,9 +4,11 @@ The official discovery root for Rook. The launcher ships without games or game-s
 repository is a signed **index of independently published registries**, and each publisher owns its
 own module entries and package URLs.
 
-The index is deliberately small. A game can live in its own repository and publish its own registry;
-adding it here is one entry, not a launcher release. Community publishers use the same shape with
-`tier: community` and may be enabled explicitly by the user.
+The index is deliberately small. A game can live in its own directory or repository and publish
+its own registry; adding it here is one entry, not a launcher release. The official games share
+the [`rook-games`](https://github.com/rookstudio/rook-games) workspace, one directory per game.
+Community publishers use the same shape with `tier: community` and may be enabled explicitly by
+the user.
 
 Content repositories:
 

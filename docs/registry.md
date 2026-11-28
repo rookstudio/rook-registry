@@ -84,8 +84,10 @@ Each game or provider repository owns its module source, tests, release archive 
 The official root index adds one entry pointing at that registry. Moving a game to another host or
 repository changes one URL in the index; no launcher code changes.
 
-## Ely.by
+## Account providers
 
-The Ely.by provider is published from a separate repository and is not listed in the official root
-index. The base launcher does not ship, recommend or bundle it. Users who want it can add that
-registry source explicitly or install its package locally.
+Microsoft and Ely.by are independent identity providers, not games. Both are optional entries in
+the official `accounts` child registry published by
+[`rook-modules`](https://github.com/rookstudio/rook-modules). The base launcher bundles neither;
+a user installs the provider they want. Community publishers can still host other providers under
+their own `tier: community` registries.

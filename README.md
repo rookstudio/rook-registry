@@ -13,9 +13,11 @@ the user.
 Content repositories:
 
 - [`rook-games`](https://github.com/rookstudio/rook-games) — official games, one directory each (`minecraft`, `sunrise`, `terraria`, `rimworld`, `valheim`);
-- [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional non-game modules;
-- [`rook-community`](https://github.com/rookstudio/rook-community) — community modules, including
-  Ely.by; never part of the official index.
+- [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional account providers
+  (`accounts.microsoft` and `accounts.elyby`) and other non-game modules.
+
+Community publishers can publish their own child registries with `tier: community`; none are
+bundled into this official index by default.
 
 ## Layout
 
@@ -65,7 +67,7 @@ rl module registry list
 # A local index or one child registry both work through the same option.
 rl module registry list --registry ./index.json
 rl module registry install minecraft --registry ./index.json
-rl module registry install minecraft --with accounts.microsoft
+rl module registry install minecraft --with accounts.elyby
 ```
 
 `RL_REGISTRY` may also be a local index or registry file. `--refresh` bypasses the five-minute

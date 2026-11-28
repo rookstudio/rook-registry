@@ -13,5 +13,5 @@
   "group": "games",
   "tags": ["mods", "load-order"],
   "license": "MIT",
-  "minHostApi": 3
+  "minHostApi": 1
 }

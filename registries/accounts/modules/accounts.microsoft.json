@@ -13,5 +13,7 @@
   "group": "accounts",
   "tags": ["accounts", "microsoft"],
   "license": "MIT",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.Microsoft",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.Microsoft",
   "minHostApi": 3
 }

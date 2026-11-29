@@ -4,10 +4,12 @@ The official discovery source for Rook. The launcher ships without games or game
 this repository is a signed **index of independently published registries**, and each publisher
 owns its own module entries and package URLs.
 
-> **Publication status: not released.** The default URL
-> `https://raw.githubusercontent.com/rookstudio/rook-registry/main/index.json` returns 404 until
-> the first signed release is published. Use a local `--registry ./index.json` for development.
-> No production signing key is checked in or generated here. See [`RELEASING.md`](RELEASING.md).
+> **Publication status: released unsigned.** The default index is
+> `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/index.json`, with a
+> jsDelivr mirror when that host is unavailable. Both are static files, so the launcher never
+> spends GitHub API quota on discovery. No production signing key is checked in or generated
+> here; default permissive trust accepts the documents, pinned deployments supply the public key.
+> See [`RELEASING.md`](RELEASING.md).
 
 The index is deliberately small. A game can live in its own directory or repository and publish
 its own registry; adding it here is one entry, not a launcher release. The official games share
@@ -36,6 +38,7 @@ registries/<publisher>/
   registry.json                  generated signed child registry (gitignored)
 scripts/build-registry.py        build one child registry
 scripts/build-registry-set.py    build every child and the index
+scripts/release-registry.sh      publish packages and documents
 scripts/sign-registry-set.sh     build and sign a release
 scripts/stage-packages.sh        distribute build archives into child directories
 registry.schema.json             child registry schema
@@ -44,40 +47,47 @@ docs/registry.md                 canonical signing format
 
 `registries/<publisher>/modules/*.json` is the central staging copy used to build the official
 release index. The publisher repository owns its generated child `registry.json`; keep the staged
-entries and that child output in sync when a package changes. Each package URL is relative to the
-child `registry.json`; the builder fills `package.sha256` from the staged archive. The root index
-records the child document URL and its whole-document SHA-256, so a signed index pins exactly which
-registry a user will read.
+entries and that child output in sync when a package changes. Each package URL stays relative to
+the child `registry.json` in the source tree; the builder fills `package.sha256` from the staged
+archive, and a release rewrites the URL to an immutable release asset. The root index records the
+child document URL and its whole-document SHA-256, so a signed index pins exactly which registry a
+user will read.
 
-## Build
+## Build and publish
 
 ```bash
 # Put game archives built by the game repositories into the matching publisher directories.
 ./scripts/stage-packages.sh ../rook-games/games/minecraft/artifacts/modules
+./scripts/stage-packages.sh ../rook-modules/artifacts/modules
 
-# Unsigned development index.
+# Unsigned development index with relative package URLs.
 ./scripts/build-registry-set.py
 
-# Signed release index and every child registry. The key never enters this repository.
-./scripts/sign-registry-set.sh /secure/registry-private.pem
+# Publish: package assets to one GitHub release, index and child documents to the `registry`
+# branch. The launcher reads them over raw.githubusercontent.com and jsDelivr, not the API.
+./scripts/release-registry.sh registry-2026-11-29
 ```
 
-A release publishes `index.json`, every `registries/<publisher>/registry.json`, and the package
-directories together, for example from GitHub Pages or a static object store.
+A signed release uses `./scripts/sign-registry-set.sh /secure/registry-private.pem` for local
+verification; pass `--key` to the release script only after the matching public key is distributed
+to deployments. Generated output stays out of `main`; `index.json` and
+`registries/*/registry.json` are published to the `registry` branch.
 
 ## Launcher usage
 
 ```bash
-# A local index or one child registry both work through the same option.
+# The default is the published registry; an explicit index also works.
+rl module registry list
+rl module registry install <game>
+rl module registry install <game> --with accounts.elyby
 rl module registry list --registry ./index.json
-rl module registry install <game> --registry ./index.json
-rl module registry install <game> --with accounts.elyby --registry ./index.json
 ```
 
-After the first signed release, `RL_REGISTRY` or the configured default points at the published root
-index. `--refresh` bypasses the five-minute per-document cache; a failed fetch falls back to the
-last verified copy while it is inside the configured offline grace. A broken child registry is
-reported and skipped; the remaining catalog stays usable.
+`RL_REGISTRY` or the configured default points at the published root index. `--refresh` bypasses
+the five-minute per-document cache; a failed fetch falls back to the last verified copy while it is
+inside the configured offline grace. The canonical host is raw.githubusercontent.com and the
+fallback is the jsDelivr mirror of the same branch; both are static files. A broken child registry
+is reported and skipped; the remaining catalog stays usable.
 
 ## Entry rules
 

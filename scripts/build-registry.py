@@ -84,7 +84,14 @@ def main() -> int:
     parser.add_argument("--issued-at", default=None)
     parser.add_argument("--expires-days", type=int, default=90)
     parser.add_argument("--key", default=None, help="ECDSA P-256 private key PEM")
+    parser.add_argument(
+        "--package-base-url",
+        default=None,
+        help="Rewrite relative package URLs to <base>/<archive> so the document can be hosted "
+             "apart from immutable package assets",
+    )
     args = parser.parse_args()
+    package_base = args.package_base_url.rstrip("/") + "/" if args.package_base_url else ""
 
     root = Path(args.dir).resolve()
     modules_dir = (root / args.modules).resolve()
@@ -113,6 +120,8 @@ def main() -> int:
             if not archive.is_file():
                 raise SystemExit(f"{path}: package archive is missing: {url}")
             package["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+            if package_base:
+                package["url"] = package_base + archive.name
         if not package.get("sha256"):
             raise SystemExit(f"{path}: package.sha256 could not be determined")
         entries.append(entry)

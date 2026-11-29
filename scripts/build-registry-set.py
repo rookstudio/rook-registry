@@ -80,6 +80,11 @@ def main() -> int:
     parser.add_argument("--issued-at", default=None)
     parser.add_argument("--expires-days", type=int, default=90)
     parser.add_argument("--key", default=None, help="ECDSA P-256 private key PEM")
+    parser.add_argument(
+        "--package-base-url",
+        default=None,
+        help="Rewrite every child's relative package URLs to <base>/<archive>",
+    )
     parser.add_argument("--skip-build", action="store_true",
                         help="Use existing registry.json files instead of rebuilding them")
     args = parser.parse_args()
@@ -127,6 +132,8 @@ def main() -> int:
             ]
             if key:
                 command.extend(["--key", key])
+            if args.package_base_url:
+                command.extend(["--package-base-url", args.package_base_url])
             result = subprocess.run(command, cwd=root, check=False)
             if result.returncode != 0:
                 raise SystemExit(f"failed to build registry {registry_id}")

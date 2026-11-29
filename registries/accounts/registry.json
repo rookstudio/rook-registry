@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Account providers module registry",
-  "issuedAt": "2026-11-29T10:40:18.0000000+00:00",
-  "expiresAt": "2027-02-27T10:40:18.0000000+00:00",
+  "issuedAt": "2026-11-29T18:08:27.0000000+00:00",
+  "expiresAt": "2027-02-27T18:08:27.0000000+00:00",
   "modules": [
     {
       "id": "accounts.elyby",
@@ -12,8 +12,8 @@
       "displayName": "Ely.by sign-in",
       "summary": "Optional Ely.by device-code sign-in and refresh for the launcher's account broker.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-11-29.1/accounts.elyby-1.0.0.tar.gz",
-        "sha256": "9347a34d03b75b4e8cd13933aacfb2ee350b7d9a72cbb13dc25c9f5ad82f7952"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-11-29.2/accounts.elyby-1.0.0.tar.gz",
+        "sha256": "10e1addd950f2468c3f881dde2b77c499e67db56fc337c65207cd82f7068a9f3"
       },
       "dependencies": [],
       "optional": true,
@@ -35,8 +35,8 @@
       "displayName": "Microsoft sign-in",
       "summary": "Optional Microsoft/Xbox device-code sign-in and refresh for Minecraft Java sessions.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-11-29.1/accounts.microsoft-1.0.0.tar.gz",
-        "sha256": "57034b310d161455206f32f0ffe0ea71e04e020d2a9ee9fec6d1537abae5b12f"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-11-29.2/accounts.microsoft-1.0.0.tar.gz",
+        "sha256": "435131c49992397c537f737ff65f72588f21e71061dd2ae0fea3be1d455acc35"
       },
       "dependencies": [],
       "optional": true,
@@ -53,5 +53,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIFXdXeVjDX2Z9LwPMVkGZ530i3W46+2AjZ2apimMRYQsAiAiU/90dnGGZo6c5sbs6iX+3V0lWSw47DdbD2z2r/yXuA=="
+  "signature": "MEUCIQDldMJjI2YuaSHl5CXV+l8ymIG6sfzYIDjZUB//egRSPAIgVDN9dVsoCYlJJ2DWWizMXjC+8SxN4BiWEJcXZ7j16G0="
 }

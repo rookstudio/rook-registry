@@ -94,6 +94,9 @@ fi
 
 find "$worktree" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp index.json "$worktree/index.json"
+if [ -f revocations.json ]; then
+  cp revocations.json "$worktree/revocations.json"
+fi
 for registry in registries/*/registry.json; do
   [ -f "$registry" ] || continue
   id=$(basename "$(dirname "$registry")")

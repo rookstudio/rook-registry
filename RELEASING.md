@@ -75,7 +75,18 @@ Use `--refresh` if a just-published document is still inside the five-minute cac
 
 Keep previous release assets: they are immutable, so an old index can be restored by republishing
 the `registry` branch at the previous document commit. Revocation uses the separate signed
-revocation feed (`RL_MODULE_REVOCATIONS`), not deletion of the index or assets.
+revocation feed (`revocations.json` on the registry branch), not deletion of the index or assets.
+The launcher reads it from
+`https://raw.githubusercontent.com/rookstudio/rook-registry/registry/revocations.json` with the
+jsDelivr mirror, unless `RL_MODULE_REVOCATIONS_URL` or a local `RL_MODULE_REVOCATIONS` replaces it.
+
+Generate or re-sign the empty document before publishing; adding a withdrawal is a deliberate edit
+to the builder followed by re-signing. `release-registry.sh` copies the file to the branch when it
+exists:
+
+```bash
+./scripts/build-revocations.sh --key /secure/registry-private.pem
+```
 
 Record the release tag, package digests, key fingerprint when signed, and verification output in
 the release notes.

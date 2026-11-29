@@ -72,12 +72,14 @@ at immutable assets under `releases/download/<tag>/`.
 
 ## Trust
 
-The index and child registries use the same ECDSA P-256/SHA-256 key as module manifests
-(`RL_MODULE_TRUST_KEY`), or a dedicated `RL_REGISTRY_TRUST_KEY`. Under pinned trust every document
-must be signed and fresh. Under permissive trust unsigned documents are accepted with a warning for
-development. The current official release is unsigned; published documents and packages therefore
-require permissive trust or a deployment that supplies its own signed release. Community sources
-can be added through another index; they are not implicitly trusted.
+The index and child registries use the same ECDSA P-256/SHA-256 key as module manifests. The
+launcher embeds the official public key
+([`keys/official-registry-public.pem`](../keys/official-registry-public.pem), SHA-256
+`f2c4b8bea365d725fddfa185b2466dc55281ebb6a34c23ceefbcb6b819f30f4e`), so a default installation
+verifies the official release. `RL_REGISTRY_TRUST_KEY` or a deployment trust-key file replaces the
+anchor for another publisher. Under pinned trust every document must be signed and fresh; under
+permissive trust an unsigned document is accepted with a warning for development. Community
+sources can be added through another index; they are not implicitly trusted.
 
 The launcher caches each index and child document under its cache directory for five minutes. On a
 network failure it uses the cached document while it remains inside

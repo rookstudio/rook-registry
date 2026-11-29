@@ -4,12 +4,12 @@ The official discovery source for Rook. The launcher ships without games or game
 this repository is a signed **index of independently published registries**, and each publisher
 owns its own module entries and package URLs.
 
-> **Publication status: released unsigned.** The default index is
+> **Publication status: released signed.** The default index is
 > `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/index.json`, with a
 > jsDelivr mirror when that host is unavailable. Both are static files, so the launcher never
-> spends GitHub API quota on discovery. No production signing key is checked in or generated
-> here; default permissive trust accepts the documents, pinned deployments supply the public key.
-> See [`RELEASING.md`](RELEASING.md).
+> spends GitHub API quota on discovery. The index, child registries and official packages are
+> signed with the key in [`keys/official-registry-public.pem`](keys/official-registry-public.pem);
+> the private key stays outside this repository. See [`RELEASING.md`](RELEASING.md).
 
 The index is deliberately small. A game can live in its own directory or repository and publish
 its own registry; adding it here is one entry, not a launcher release. The official games share
@@ -31,6 +31,8 @@ bundled into this official index by default.
 ```text
 index.json                       generated signed root index (release artifact)
 index.schema.json
+keys/official-registry-public.pem  public half of the release signing key
+keys/README.md                   fingerprint and rotation rules
 registries/<publisher>/
   source.json                    publisher metadata and optional URL override
   modules/*.json                 module offers
@@ -65,13 +67,14 @@ user will read.
 
 # Publish: package assets to one GitHub release, index and child documents to the `registry`
 # branch. The launcher reads them over raw.githubusercontent.com and jsDelivr, not the API.
-./scripts/release-registry.sh registry-2026-11-29
+./scripts/release-registry.sh registry-2026-11-29.1 \
+  --key /secure/registry-private.pem
 ```
 
-A signed release uses `./scripts/sign-registry-set.sh /secure/registry-private.pem` for local
-verification; pass `--key` to the release script only after the matching public key is distributed
-to deployments. Generated output stays out of `main`; `index.json` and
-`registries/*/registry.json` are published to the `registry` branch.
+An unsigned development release omits `--key`; it is accepted only under permissive trust and is
+not the official path. The public half lives at `keys/official-registry-public.pem` and is embedded
+in `rl`, so official clients need no environment key. Generated output stays out of `main`;
+`index.json` and `registries/*/registry.json` are published to the `registry` branch.
 
 ## Launcher usage
 
@@ -128,8 +131,11 @@ other providers under their own `tier: community` registries.
 ## Signing
 
 The index and each child registry use ECDSA P-256/SHA-256 over the canonical text described in
-[`docs/registry.md`](docs/registry.md). The launcher uses the same pinned public key as module
-manifests (`RL_MODULE_TRUST_KEY`) unless a deployment supplies a dedicated registry key. An unsigned
-document is accepted only under permissive trust for development.
+[`docs/registry.md`](docs/registry.md). The launcher embeds the official public key
+([`keys/official-registry-public.pem`](keys/official-registry-public.pem), SHA-256
+`f2c4b8bea365d725fddfa185b2466dc55281ebb6a34c23ceefbcb6b819f30f4e`), so a default installation
+verifies the official release. A deployment that signs with another key sets
+`RL_REGISTRY_TRUST_KEY` and `RL_MODULE_TRUST_KEY` to the matching public PEM. An unsigned document
+is accepted only under permissive trust for development.
 
 Do not commit private keys. A checked-in private key compromises every future official release.

@@ -3,18 +3,16 @@
 The registry is published from `rook-registry`. Packages are immutable GitHub release assets; the
 root index and child documents live on the generated `registry` branch. The launcher reads those
 documents from raw.githubusercontent.com, with a jsDelivr mirror, so discovery does not use the
-GitHub API.
-
-The current official release is unsigned. Do not generate or commit a production key as part of a
-routine release. A signed release requires the matching public key to be distributed to deployments
-as `RL_REGISTRY_TRUST_KEY` and `RL_MODULE_TRUST_KEY` first; otherwise default permissive trust would
-have to be changed.
+GitHub API. Official documents and packages are signed with the release key; its public half is
+`keys/official-registry-public.pem` and the private key stays outside this repository.
 
 ## Prerequisites
 
 - Reviewed `rook-games` and `rook-modules` sources built with the matching SDK.
 - `python3`, `jq`, `openssl`, `tar`, `gh` authenticated for the registry repository, and a launcher
   binary from the matching release.
+- The official ECDSA P-256 private key held outside the repository, plus the public half at
+  `keys/official-registry-public.pem`.
 - Write access to `rookstudio/rook-registry` and permission to create the release tag.
 
 ## Build packages and stage them
@@ -38,7 +36,8 @@ Choose a new immutable tag for every publication. The script refuses a tag whose
 exists, so package bytes and pinned digests never change behind a published URL.
 
 ```bash
-./scripts/release-registry.sh registry-2026-11-29
+./scripts/release-registry.sh registry-2026-11-29.1 \
+  --key /secure/registry-private.pem
 ```
 
 The script:
@@ -48,19 +47,21 @@ The script:
 2. creates the GitHub release and uploads every staged archive;
 3. commits only `index.json` and `registries/*/registry.json` to the `registry` branch.
 
-Pass `--key /secure/registry-private.pem` only for a deployment whose public key is already pinned.
-The key never enters this repository.
+The private key never enters this repository. The launcher build embeds the matching public key, so
+official clients verify the release without environment configuration.
 
 ## Verify before announcing
 
 ```bash
 rook_rl=../rook/artifacts/rl-publish/rl
-"$rook_rl" module registry verify --registry ./index.json
+RL_REGISTRY_TRUST_KEY=$PWD/keys/official-registry-public.pem \
+  "$rook_rl" module registry verify --registry ./index.json
 
-# A throwaway profile proves the published URLs, not the local files.
+# A throwaway profile proves the published URLs, not the local files. Pinned mode also proves
+# every downloaded manifest signature.
 tmp=$(mktemp -d)
 mkdir -p "$tmp/home" "$tmp/data"
-HOME="$tmp/home" XDG_DATA_HOME="$tmp/data" \
+RL_MODULE_TRUST_MODE=pinned HOME="$tmp/home" XDG_DATA_HOME="$tmp/data" \
   DOTNET_BUNDLE_EXTRACT_BASE_DIR="$tmp/bundle" \
   "$rook_rl" module registry install <game> \
   --registry https://raw.githubusercontent.com/rookstudio/rook-registry/registry/index.json

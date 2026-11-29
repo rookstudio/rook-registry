@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "kind": "re.module-registry",
+  "name": "Account providers module registry",
+  "issuedAt": "2026-11-29T10:12:41.0000000+00:00",
+  "expiresAt": "2027-02-27T10:12:41.0000000+00:00",
+  "modules": [
+    {
+      "id": "accounts.elyby",
+      "version": "1.0.0",
+      "kind": "extension",
+      "displayName": "Ely.by sign-in",
+      "summary": "Optional Ely.by device-code sign-in and refresh for the launcher's account broker.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-11-29/accounts.elyby-1.0.0.tar.gz",
+        "sha256": "c2a6d8d11589ca982e1360e9bd39155ee6e066132f643072cb353c253c89c812"
+      },
+      "dependencies": [],
+      "optional": true,
+      "default": false,
+      "group": "accounts",
+      "tags": [
+        "accounts",
+        "elyby"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.ElyBy",
+      "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.ElyBy",
+      "minHostApi": 1
+    },
+    {
+      "id": "accounts.microsoft",
+      "version": "1.0.0",
+      "kind": "extension",
+      "displayName": "Microsoft sign-in",
+      "summary": "Optional Microsoft/Xbox device-code sign-in and refresh for Minecraft Java sessions.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-11-29/accounts.microsoft-1.0.0.tar.gz",
+        "sha256": "8f1e45a6c3200d71d4eb8cdb11b06479290480c7da1b1c7b0fd95fffb3deb562"
+      },
+      "dependencies": [],
+      "optional": true,
+      "default": false,
+      "group": "accounts",
+      "tags": [
+        "accounts",
+        "microsoft"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.Microsoft",
+      "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.Microsoft",
+      "minHostApi": 1
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": null
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "kind": "re.module-registry-index",
+  "name": "Rook official registries",
+  "issuedAt": "2026-11-29T10:12:41.0000000+00:00",
+  "expiresAt": "2027-02-27T10:12:41.0000000+00:00",
+  "registries": [
+    {
+      "id": "accounts",
+      "displayName": "Account providers",
+      "url": "registries/accounts/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "1aa246860d94e37a54a2696a285fefc12b98e90a9ef3a3810da11de1d606f8a8",
+      "tags": [
+        "accounts",
+        "microsoft",
+        "elyby"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules"
+    },
+    {
+      "id": "minecraft",
+      "displayName": "Minecraft",
+      "url": "registries/minecraft/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "4c44e08ce474c04593766212caff7db2b2dc015b4347a55819984c15931cae5f",
+      "tags": [
+        "game",
+        "java",
+        "mods"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft"
+    },
+    {
+      "id": "rimworld",
+      "displayName": "RimWorld",
+      "url": "registries/rimworld/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "d4f304781cf7bec96e2925ceaec789fa0975df555d82cf58fc52635591369958",
+      "tags": [
+        "game",
+        "mods",
+        "load-order"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/rimworld"
+    },
+    {
+      "id": "sunrise",
+      "displayName": "Sunrise",
+      "url": "registries/sunrise/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "3d7a3b1e6246dd61dfb90fb3e913cb410c3ef78db61f4f222e067a3737f4568b",
+      "tags": [
+        "game",
+        "instances"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/sunrise"
+    },
+    {
+      "id": "terraria",
+      "displayName": "Terraria",
+      "url": "registries/terraria/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "f15a15f6594ebc931bf2f7302bf0032466440d29bed8ad0bd573356a57ce61e5",
+      "tags": [
+        "game",
+        "steam",
+        "workshop"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/terraria"
+    },
+    {
+      "id": "valheim",
+      "displayName": "Valheim",
+      "url": "registries/valheim/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "0be99c089d08b779b28ea7a797e773c204f6d9caf321fa896961470a6a2073a8",
+      "tags": [
+        "game",
+        "steam",
+        "thunderstore"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/valheim"
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": null
+}

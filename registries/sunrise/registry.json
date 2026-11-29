@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "re.module-registry",
+  "name": "Sunrise module registry",
+  "issuedAt": "2026-11-29T10:12:41.0000000+00:00",
+  "expiresAt": "2027-02-27T10:12:41.0000000+00:00",
+  "modules": [
+    {
+      "id": "sunrise",
+      "version": "1.0.0",
+      "kind": "game",
+      "displayName": "Sunrise",
+      "summary": "Install, prepare, manage and launch Sunrise instances through the shared process boundary.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-11-29/sunrise-1.0.0.tar.gz",
+        "sha256": "1ff5e7751f9ff9a1c17c38a2f5bc6c42a545ad9ebf614a2f16ba364807b42068"
+      },
+      "dependencies": [],
+      "optional": false,
+      "default": true,
+      "group": "games",
+      "tags": [
+        "client",
+        "instances"
+      ],
+      "license": "MIT",
+      "minHostApi": 1
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": null
+}

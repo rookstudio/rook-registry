@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Local game library module registry",
-  "issuedAt": "2026-12-01T14:23:38.0000000+00:00",
-  "expiresAt": "2027-03-01T14:23:38.0000000+00:00",
+  "issuedAt": "2026-12-01T14:25:56.0000000+00:00",
+  "expiresAt": "2027-03-01T14:25:56.0000000+00:00",
   "modules": [
     {
       "id": "library",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "kind": "extension",
       "displayName": "Local game library",
       "summary": "Store local launch recipes for native games, Wine prefixes, emulator frontends and wrapper commands.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-01.3/library-1.0.0.tar.gz",
-        "sha256": "5e7578d5dbbdeb81542a3e8503c313abfa195c7bf2735acbfde715f11ed7c13d"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-01.4/library-1.0.1.tar.gz",
+        "sha256": "d2b1cd3d969385a2a5297c91a771e73ef2e78ac3cacf1380d3fa728e8c5b1651"
       },
       "dependencies": [],
       "optional": true,
@@ -33,5 +33,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCICQRChd+C/2bX3xen9FXqTB9MZr909n6dqnSi5QotK7wAiEAro8Vo4e8lfjZ/aW/VIK5pXFFpiv5BDjwv59EiBx/6Tc="
+  "signature": "MEYCIQDXhohpJksvcoq9ybYw03S06fMwGVNy4LiuYyFvtcroKAIhAOkY20EWPI/licgefnXSEuJy+Ca42j2ZUT6YBcJt09eR"
 }

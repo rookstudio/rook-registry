@@ -1,11 +1,11 @@
 {
   "id": "library",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "kind": "extension",
   "displayName": "Local game library",
   "summary": "Store local launch recipes for native games, Wine prefixes, emulator frontends and wrapper commands.",
   "package": {
-    "url": "packages/library-1.0.0.tar.gz"
+    "url": "packages/library-1.0.1.tar.gz"
   },
   "dependencies": [],
   "optional": true,

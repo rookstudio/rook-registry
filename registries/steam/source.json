@@ -1,0 +1,9 @@
+{
+  "id": "steam",
+  "displayName": "Steam games",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["steam", "launch", "proton"],
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam"
+}

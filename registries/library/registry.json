@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Local game library module registry",
-  "issuedAt": "2026-12-01T15:03:58.0000000+00:00",
-  "expiresAt": "2027-03-01T15:03:58.0000000+00:00",
+  "issuedAt": "2026-12-01T15:56:01.0000000+00:00",
+  "expiresAt": "2027-03-01T15:56:01.0000000+00:00",
   "modules": [
     {
       "id": "library",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "kind": "extension",
       "displayName": "Local game library",
-      "summary": "Manage local launch recipes with logos, updates and imports from Lutris or Steam shortcuts.",
+      "summary": "Manage local launch recipes with logos, updates, imports and diagnostics.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-01.5/library-1.1.0.tar.gz",
-        "sha256": "fb611fee58fe6d02ef700bd7178ce370cfe8d78d70710ff4e11142a3b18d2f57"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-01.6/library-1.2.0.tar.gz",
+        "sha256": "88a30d01140002f7b68429d314f68e8540757f1628c99b676bd57e46e66dcaf6"
       },
       "dependencies": [],
       "optional": true,
@@ -25,7 +25,8 @@
         "proton",
         "emulator",
         "launcher",
-        "import"
+        "import",
+        "doctor"
       ],
       "license": "MIT",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
@@ -34,5 +35,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIB7Lrk3pb40WxTlTdsLDwA//BgPLVLHCVvwBXM4KXgfPAiEAo0PDOjV1YZTYNFV1TVW3C968mjnEONYKoJCcF49Oq74="
+  "signature": "MEUCIQD93e5X90yMesBtDdZ/poqGBgGkCmaMDQT5C8CGDzfsOwIgIqWZP/E87vI20Lkzm6fEPhAe5mUZsY0cfISVn/aE2bM="
 }

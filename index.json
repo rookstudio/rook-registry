@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry-index",
   "name": "Rook official registries",
-  "issuedAt": "2026-12-01T15:03:58.0000000+00:00",
-  "expiresAt": "2027-03-01T15:03:58.0000000+00:00",
+  "issuedAt": "2026-12-01T15:56:01.0000000+00:00",
+  "expiresAt": "2027-03-01T15:56:01.0000000+00:00",
   "registries": [
     {
       "id": "accounts",
@@ -11,7 +11,7 @@
       "url": "registries/accounts/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "2ec37ac91eda50b60e896997c1ec35cffdd05bcf41fb0b0d35b862d480dd843d",
+      "sha256": "180b1a38f2b9293f9f42378fb5bd615e9a5724799af855ea6db959b11bdc2a84",
       "tags": [
         "accounts",
         "microsoft",
@@ -25,14 +25,15 @@
       "url": "registries/library/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "c9d67b97694ac3dde44bd69ef516740239bf73b39d53da173116a71824b28e0d",
+      "sha256": "34b45e10c7d4ed1584a97dc63cae8b5c6d5b72fb0e46c852fbcfa838f95de807",
       "tags": [
         "local",
         "wine",
         "proton",
         "emulator",
         "launcher",
-        "import"
+        "import",
+        "doctor"
       ],
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library"
     },
@@ -42,7 +43,7 @@
       "url": "registries/minecraft/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "60b60dbd1ee71d02e957efcefc0c54f6b6bb4880a880e51d6b7a0e6d1f704fd6",
+      "sha256": "4261a32404203eafb7371ba82ed04f23ff9106364dc2e0199c24da5d1eba2139",
       "tags": [
         "game",
         "java",
@@ -56,7 +57,7 @@
       "url": "registries/rimworld/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "fac557980b357a04fedcd6b2f89462837a31897eea4bbef27a5592ecebb3ca24",
+      "sha256": "a0c658b81348cb48bbefcf87bcc58f2800a10aa08e26834a2c30f9e02f8c044f",
       "tags": [
         "game",
         "mods",
@@ -70,11 +71,12 @@
       "url": "registries/steam/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "39317bfe30ea785cfb0ddb198e8c61f036ccab188b32cbcb0bd0b8db524ce2b8",
+      "sha256": "e13ff18f3f7f5e76327d46473de73efaa70a148e11641e9e50e279374ff63e3a",
       "tags": [
         "steam",
         "launch",
-        "proton"
+        "proton",
+        "doctor"
       ],
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam"
     },
@@ -84,7 +86,7 @@
       "url": "registries/sunrise/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "cdf47f50c48bbfc6f9b5dd16e2b20cf8eb1eec0295876d46e482b456960d01d7",
+      "sha256": "ed82085196ddc7e4e9c22155b12e8336249c35a275dbe99f2bb7a990489ede5f",
       "tags": [
         "game",
         "instances"
@@ -97,7 +99,7 @@
       "url": "registries/terraria/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "0920c08d159f9a787e775615fca42b44963ec04654363aa5c8621f0502ffb5cb",
+      "sha256": "7bb8604011821d2610cf974ba05b51baba0c5a86d027c3cedf7fad27e8885f0a",
       "tags": [
         "game",
         "steam",
@@ -111,7 +113,7 @@
       "url": "registries/valheim/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "7edd046bef6514f2fbd685f3543727ea9ba021fbc52dccc756185791f0fb56e2",
+      "sha256": "f1849d8ab925bf86ad790861abf49a96dea334c3d3f54d7bb151198562e978af",
       "tags": [
         "game",
         "steam",
@@ -121,5 +123,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQDqeWvOOkq4hxFQyZ6jiNfrOrljnCol4g86d6+yyAy4ogIgFu1eRoE8+dZ9pnV+bo1hR03mpxvd/QdcwzD9yWqViFw="
+  "signature": "MEYCIQD3v/uwTuwKyjjH0hYO8J2vZ9uFVz/wUhOnNvWVUk7rbQIhAIpfGGL+mbDXAN5YsJxInjV59nIqK80eVGd9v9jVY4YH"
 }

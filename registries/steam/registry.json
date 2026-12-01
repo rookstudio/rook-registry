@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Steam games module registry",
-  "issuedAt": "2026-12-01T15:03:58.0000000+00:00",
-  "expiresAt": "2027-03-01T15:03:58.0000000+00:00",
+  "issuedAt": "2026-12-01T15:56:01.0000000+00:00",
+  "expiresAt": "2027-03-01T15:56:01.0000000+00:00",
   "modules": [
     {
       "id": "steam",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "kind": "extension",
       "displayName": "Steam games",
       "summary": "Inspect, install and launch any installed Steam game through Steam's own client.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-01.5/steam-1.1.1.tar.gz",
-        "sha256": "95748f632f901c4df00f9ae48803fb4b59d6c106b32abc83a245f1fd861053e4"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-01.6/steam-1.2.0.tar.gz",
+        "sha256": "f4ec8959aae45f1e650c4e33723805bdb389587c7a85f36d16079c2cf0aacda6"
       },
       "dependencies": [],
       "optional": true,
@@ -23,6 +23,7 @@
         "steam",
         "launch",
         "proton",
+        "doctor",
         "artwork"
       ],
       "license": "MIT",
@@ -32,5 +33,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIDuElMQXTJ5ZCArz91Ji23A/7i7J0qyXEYI/AsxUwuOgAiA+Nuo1x+0EoInpW4536TzF7ZJHs7t2yod7C6LwWD90ow=="
+  "signature": "MEYCIQD7tyXeP2ihQr7e0tae43GEvopkK3CA/yVUKGXQ3AIyyAIhAMAJlI3Od9JQ6RxrAaAdPwwq48ly4+MzFxZN6IIrNZOK"
 }

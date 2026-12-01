@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry-index",
   "name": "Rook official registries",
-  "issuedAt": "2026-11-29T18:08:27.0000000+00:00",
-  "expiresAt": "2027-02-27T18:08:27.0000000+00:00",
+  "issuedAt": "2026-12-01T12:22:14.0000000+00:00",
+  "expiresAt": "2027-03-01T12:22:14.0000000+00:00",
   "registries": [
     {
       "id": "accounts",
@@ -11,7 +11,7 @@
       "url": "registries/accounts/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "e0e373f77109c1ab35895b240c48decf1aab8d28ed55485936c49ac9a3fecaeb",
+      "sha256": "c9ec128150ea0a6576cde2101eb4e80dd380a80173fe683395496bd079053695",
       "tags": [
         "accounts",
         "microsoft",
@@ -25,7 +25,7 @@
       "url": "registries/minecraft/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "a62d2653a977b47bbd5bf6b5e0f0f82718469d161df19d5655261fb72b35f5e1",
+      "sha256": "c0728befc435ab8d32235a4317130469f80209fa60ba423898b29575a1845597",
       "tags": [
         "game",
         "java",
@@ -39,7 +39,7 @@
       "url": "registries/rimworld/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "f1b2056597c370a36769b8cefb6f160f9a0574148aa08416be7eb9bb789a2b2c",
+      "sha256": "28d86ddf8f18df4754913f2f2e8130078276170603e6842f6a25ae64a1110e03",
       "tags": [
         "game",
         "mods",
@@ -48,12 +48,26 @@
       "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/rimworld"
     },
     {
+      "id": "steam",
+      "displayName": "Steam games",
+      "url": "registries/steam/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "2eccf87fad68f81066e0289f6f2e9a2838b88737654e4e13d5f49f01014b88d3",
+      "tags": [
+        "steam",
+        "launch",
+        "proton"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam"
+    },
+    {
       "id": "sunrise",
       "displayName": "Sunrise",
       "url": "registries/sunrise/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "b23831691e43cc0ff022eaf26e2bc93160d37c6c13f54b2097d0e21fb34ba6b9",
+      "sha256": "dc97dd5dfb72cd1c554fbff72172eb2aec84e8650d30366913c3598b93ec3288",
       "tags": [
         "game",
         "instances"
@@ -66,7 +80,7 @@
       "url": "registries/terraria/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "5939f961731997599b74618eb01ea3c287ffde4dfde225f474d214be89f6727e",
+      "sha256": "9ba4fb25c1037ffc82ce465eb645b184e51b0bbad02c6607622b23fc63b0fcbd",
       "tags": [
         "game",
         "steam",
@@ -80,7 +94,7 @@
       "url": "registries/valheim/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "e29519a08eb5ccb40e4541277000743febbe57d5644b5c807ed889f51822812d",
+      "sha256": "ef180bb654f76cd008843c1aa58b1b71530a7dcf93cdaa5970c292137760528b",
       "tags": [
         "game",
         "steam",
@@ -90,5 +104,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQCCVGxJLoWah/SIwV2CN79aqWis8pbWCqpSVcidIgYLAQIhALhXCVxHh3zVp6SU4mFNJsnTc/6xuh5jlFW5JbR17YJk"
+  "signature": "MEYCIQD3WTT6pHE+v9crNU0bcLJ5yibBxnGelKvxfVh7dcJvugIhAORqVJ1xv0mm6az0vdpyMH2CxuYwTSzX5E1e76QTCpoO"
 }

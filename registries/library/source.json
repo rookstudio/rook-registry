@@ -4,6 +4,6 @@
   "publisher": "Rook Studio",
   "tier": "official",
   "enabled": true,
-  "tags": ["local", "wine", "proton", "emulator", "launcher", "import"],
+  "tags": ["local", "wine", "proton", "emulator", "launcher", "import", "doctor"],
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library"
 }

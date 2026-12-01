@@ -4,6 +4,6 @@
   "publisher": "Rook Studio",
   "tier": "official",
   "enabled": true,
-  "tags": ["steam", "launch", "proton"],
+  "tags": ["steam", "launch", "proton", "doctor"],
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam"
 }

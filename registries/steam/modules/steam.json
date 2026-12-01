@@ -1,11 +1,11 @@
 {
   "id": "steam",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "extension",
   "displayName": "Steam games",
   "summary": "Inspect, install and launch any installed Steam game through Steam's own client.",
   "package": {
-    "url": "packages/steam-1.0.0.tar.gz"
+    "url": "packages/steam-1.1.0.tar.gz"
   },
   "dependencies": [],
   "optional": true,
@@ -14,7 +14,8 @@
   "tags": [
     "steam",
     "launch",
-    "proton"
+    "proton",
+    "artwork"
   ],
   "license": "MIT",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam",

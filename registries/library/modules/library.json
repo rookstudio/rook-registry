@@ -1,0 +1,25 @@
+{
+  "id": "library",
+  "version": "1.0.0",
+  "kind": "extension",
+  "displayName": "Local game library",
+  "summary": "Store local launch recipes for native games, Wine prefixes, emulator frontends and wrapper commands.",
+  "package": {
+    "url": "packages/library-1.0.0.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "local",
+    "wine",
+    "proton",
+    "emulator",
+    "launcher"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
+  "minHostApi": 1
+}

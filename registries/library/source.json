@@ -1,0 +1,9 @@
+{
+  "id": "library",
+  "displayName": "Local game library",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["local", "wine", "proton", "emulator", "launcher"],
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library"
+}

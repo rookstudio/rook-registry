@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Minecraft module registry",
-  "issuedAt": "2026-12-04T14:48:19.0000000+00:00",
-  "expiresAt": "2027-03-04T14:48:19.0000000+00:00",
+  "issuedAt": "2026-12-04T17:21:58.0000000+00:00",
+  "expiresAt": "2027-03-04T17:21:58.0000000+00:00",
   "modules": [
     {
       "id": "minecraft",
@@ -12,8 +12,8 @@
       "displayName": "Minecraft",
       "summary": "Java Edition instances, loaders, mods, packs, snapshots and supervised launch.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-04.1/minecraft-2.0.0.tar.gz",
-        "sha256": "acb6274dd3feaf32f187bba8c696c5ccc1b5f0990340cb8fec2ffbdcab4ee378"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-04.2/minecraft-2.0.0.tar.gz",
+        "sha256": "450e4b79aca6aa03bea73f83a8326f84f3b93cc9d8037d356e4d4bdc4a32037c"
       },
       "dependencies": [
         {
@@ -34,5 +34,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQDmG4rnAUJkoqRZxoea67w1pK1aJOaPE+DabPKxebMb/wIhAIfpXeQ9ym5LjhJ1DAOuXs7JThXq8AWAHyxDO2FKx0Cd"
+  "signature": "MEUCIQDOqWu4n3O9FmjbffGrlQr5/r0FnQq8bkRmaCjzyrK3JAIgRGv7wHTOcCDdnuJiose84P9Ajwa8395kP6UX3vBhIhk="
 }

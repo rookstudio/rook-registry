@@ -19,7 +19,7 @@ the user.
 
 Content repositories:
 
-- [`rook-games`](https://github.com/rookstudio/rook-games) — official games, one directory each (`minecraft`, `sunrise`, `terraria`, `rimworld`, `valheim`);
+- [`rook-games`](https://github.com/rookstudio/rook-games) — official games, one directory each (`minecraft`, `sunrise`, `terraria`, `rimworld`, `valheim`, `hytale`, `ss14`);
 - [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional account providers
   (`accounts.microsoft` and `accounts.elyby`), the generic `steam` game surface, the local
   `library` recipes and other non-game modules.

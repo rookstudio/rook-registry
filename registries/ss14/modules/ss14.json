@@ -1,0 +1,19 @@
+{
+  "id": "ss14",
+  "version": "1.0.0",
+  "kind": "game",
+  "displayName": "Space Station 14",
+  "summary": "Hub and direct server play with native SS14 auth, Robust engine and content resolution, redial and content bundles.",
+  "package": {
+    "url": "packages/ss14-1.0.0.tar.gz"
+  },
+  "dependencies": [
+    {"id": "accounts", "range": ">=1.0.0"}
+  ],
+  "optional": false,
+  "default": true,
+  "group": "games",
+  "tags": ["ss14", "robust", "multiplayer", "accounts"],
+  "license": "MIT",
+  "minHostApi": 2
+}

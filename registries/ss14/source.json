@@ -1,0 +1,8 @@
+{
+  "id": "ss14",
+  "displayName": "Space Station 14",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": ["game", "ss14", "robust", "multiplayer"],
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/ss14"
+}

@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Local game library module registry",
-  "issuedAt": "2026-12-01T16:06:10.0000000+00:00",
-  "expiresAt": "2027-03-01T16:06:10.0000000+00:00",
+  "issuedAt": "2026-12-04T14:48:19.0000000+00:00",
+  "expiresAt": "2027-03-04T14:48:19.0000000+00:00",
   "modules": [
     {
       "id": "library",
-      "version": "1.2.2",
+      "version": "3.0.0",
       "kind": "extension",
       "displayName": "Local game library",
       "summary": "Manage local launch recipes with logos, updates, imports and diagnostics.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-01.8/library-1.2.2.tar.gz",
-        "sha256": "d1513a3e01150d229075c53deb76fb7c6c99ed662d7d07186e3fe2844433d093"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-04.1/library-3.0.0.tar.gz",
+        "sha256": "45cf1d2b1ad9d42e838bb23afc5acfaa334387f4048ce3b2790b4a4d481b944e"
       },
       "dependencies": [],
       "optional": true,
@@ -31,9 +31,9 @@
       "license": "MIT",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
-      "minHostApi": 1
+      "minHostApi": 2
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIGWpH2Qrj63rm5+TrAORQDNBmZeOpp31lD3kNP7YHAKiAiEAz+eIj3KpcgXHmOmgKioQg5j/9zreHukgiD1WtRv/FDs="
+  "signature": "MEQCIENChJ1FwtgsekH/9Z1NzK05XjEdybjTvu1JQXtT5KWsAiBa/o/yQYf0yaSBAiWzUC5wKlUjz0ZivvArD3coOybNGw=="
 }

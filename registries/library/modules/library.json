@@ -1,11 +1,11 @@
 {
   "id": "library",
-  "version": "1.2.2",
+  "version": "3.0.0",
   "kind": "extension",
   "displayName": "Local game library",
   "summary": "Manage local launch recipes with logos, updates, imports and diagnostics.",
   "package": {
-    "url": "packages/library-1.2.2.tar.gz"
+    "url": "packages/library-3.0.0.tar.gz"
   },
   "dependencies": [],
   "optional": true,
@@ -23,5 +23,5 @@
   "license": "MIT",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
-  "minHostApi": 1
+  "minHostApi": 2
 }

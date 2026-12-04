@@ -1,19 +1,27 @@
 {
   "id": "accounts.elyby",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "extension",
   "displayName": "Ely.by sign-in",
   "summary": "Optional Ely.by device-code sign-in and refresh for the launcher's account broker.",
   "package": {
-    "url": "packages/accounts.elyby-1.0.0.tar.gz"
+    "url": "packages/accounts.elyby-2.0.0.tar.gz"
   },
-  "dependencies": [],
+  "dependencies": [
+    {
+      "id": "accounts",
+      "range": ">=1.0.0"
+    }
+  ],
   "optional": true,
   "default": false,
   "group": "accounts",
-  "tags": ["accounts", "elyby"],
+  "tags": [
+    "accounts",
+    "elyby"
+  ],
   "license": "MIT",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.ElyBy",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.ElyBy",
-  "minHostApi": 1
+  "minHostApi": 2
 }

@@ -1,11 +1,11 @@
 {
   "id": "library",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "kind": "extension",
   "displayName": "Local game library",
   "summary": "Manage local launch recipes with logos, updates, imports and diagnostics.",
   "package": {
-    "url": "packages/library-3.0.0.tar.gz"
+    "url": "packages/library-3.0.1.tar.gz"
   },
   "dependencies": [],
   "optional": true,

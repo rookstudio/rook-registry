@@ -1,0 +1,9 @@
+{
+  "id": "drg",
+  "displayName": "Deep Rock Galactic",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": ["game", "steam", "pak", "mods"],
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/drg",
+  "registryName": "Deep Rock Galactic module registry"
+}

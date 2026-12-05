@@ -27,13 +27,31 @@ cd rook-registry
 ./scripts/stage-packages.sh ../rook-games/games/sunrise/artifacts/modules
 ./scripts/stage-packages.sh ../rook-games/games/terraria/artifacts/modules
 ./scripts/stage-packages.sh ../rook-games/games/valheim/artifacts/modules
+./scripts/stage-packages.sh ../rook-games/games/ss14/artifacts/modules
+./scripts/stage-packages.sh ../rook-games/games/drg/artifacts/modules
 ./scripts/stage-packages.sh ../rook-modules/artifacts/modules
+```
+
+The stager reads each archive's `module.json` and compares its id and version with the central
+`registries/<publisher>/modules/<id>.json`. A version bump fails by default; rerun with `--update`
+to rewrite the entry's `version` and `package.url` from the archive while keeping every other
+field.
+
+## Gate
+
+Run the offline gate before touching the release pipeline. It validates every `source.json` and
+module entry, checks staged archives, and builds each child registry unsigned into a temporary
+directory. It needs neither the private key nor the network and must print `REGISTRY GATE GREEN`.
+
+```bash
+./scripts/gate.sh
 ```
 
 ## Publish
 
 Choose a new immutable tag for every publication. The script refuses a tag whose release already
-exists, so package bytes and pinned digests never change behind a published URL.
+exists, so package bytes and pinned digests never change behind a published URL. Run
+`./scripts/gate.sh` first; do not publish from a tree that fails the gate.
 
 ```bash
 ./scripts/release-registry.sh registry-2026-11-29.1 \

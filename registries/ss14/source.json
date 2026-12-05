@@ -4,5 +4,6 @@
   "publisher": "Rook Studio",
   "tier": "official",
   "tags": ["game", "ss14", "robust", "multiplayer"],
-  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/ss14"
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/ss14",
+  "registryName": "Space Station 14 module registry"
 }

@@ -30,7 +30,7 @@ bundled into this official index by default.
 ## Layout
 
 ```text
-index.json                       generated signed root index (release artifact)
+index.json                       generated root index, published on the `registry` branch (never `main`)
 index.schema.json
 keys/official-registry-public.pem  public half of the release signing key
 keys/README.md                   fingerprint and rotation rules
@@ -44,6 +44,7 @@ scripts/build-registry-set.py    build every child and the index
 scripts/release-registry.sh      publish packages and documents
 scripts/sign-registry-set.sh     build and sign a release
 scripts/stage-packages.sh        distribute build archives into child directories
+scripts/gate.sh                  offline source and child-registry validation
 registry.schema.json             child registry schema
 docs/registry.md                 canonical signing format
 ```
@@ -63,6 +64,9 @@ user will read.
 ./scripts/stage-packages.sh ../rook-games/games/minecraft/artifacts/modules
 ./scripts/stage-packages.sh ../rook-modules/artifacts/modules
 
+# Validate sources and child builds offline before publishing.
+./scripts/gate.sh
+
 # Unsigned development index with relative package URLs.
 ./scripts/build-registry-set.py
 
@@ -74,8 +78,12 @@ user will read.
 
 An unsigned development release omits `--key`; it is accepted only under permissive trust and is
 not the official path. The public half lives at `keys/official-registry-public.pem` and is embedded
-in `rl`, so official clients need no environment key. Generated output stays out of `main`;
-`index.json` and `registries/*/registry.json` are published to the `registry` branch.
+in `rl`, so official clients need no environment key. `index.json` and `registries/*/registry.json`
+are generated on the `registry` branch by `release-registry.sh`; they are never committed to
+`main`. `main` carries sources only, and `rook-registry` CI runs `scripts/gate.sh`, which validates
+every `source.json` and module entry and builds each child registry unsigned in a temporary
+directory when its packages are staged. CI neither signs nor publishes; the gate needs neither the
+private key nor the network and never rewrites tracked files.
 
 ## Launcher usage
 

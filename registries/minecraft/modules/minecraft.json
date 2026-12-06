@@ -1,19 +1,26 @@
 {
   "id": "minecraft",
-  "version": "2.0.1",
+  "version": "2.2.1",
   "kind": "game",
   "displayName": "Minecraft",
   "summary": "Java Edition instances, loaders, mods, packs, snapshots and supervised launch.",
   "package": {
-    "url": "packages/minecraft-2.0.1.tar.gz"
+    "url": "packages/minecraft-2.2.1.tar.gz"
   },
   "dependencies": [
-    {"id": "accounts", "range": ">=1.0.0"}
+    {
+      "id": "accounts",
+      "range": ">=1.0.0"
+    }
   ],
   "optional": false,
   "default": true,
   "group": "games",
-  "tags": ["java", "mods", "packs"],
+  "tags": [
+    "java",
+    "mods",
+    "packs"
+  ],
   "license": "MIT",
   "minHostApi": 2
 }

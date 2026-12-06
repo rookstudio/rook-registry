@@ -1,0 +1,9 @@
+{
+  "id": "netplay",
+  "displayName": "Netplay",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["netplay", "co-op", "iroh", "tunnel"],
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay"
+}

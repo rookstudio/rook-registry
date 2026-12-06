@@ -1,0 +1,24 @@
+{
+  "id": "netplay",
+  "version": "2.1.1",
+  "kind": "extension",
+  "displayName": "Netplay",
+  "summary": "Host or join a co-op game through a foreground iroh tunnel and an RLPARTY1 invite.",
+  "package": {
+    "url": "packages/netplay-2.1.1.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "netplay",
+    "co-op",
+    "iroh",
+    "tunnel"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
+  "minHostApi": 2
+}

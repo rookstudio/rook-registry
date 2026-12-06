@@ -1,11 +1,11 @@
 {
   "id": "drg",
-  "version": "1.4.1",
+  "version": "1.0.0",
   "kind": "game",
   "displayName": "Deep Rock Galactic",
   "summary": "Steam-backed DRG with an external Mint-style pak integrator, audits, backups and named mod profiles.",
   "package": {
-    "url": "packages/drg-1.4.1.tar.gz"
+    "url": "packages/drg-1.0.0.tar.gz"
   },
   "dependencies": [],
   "optional": false,

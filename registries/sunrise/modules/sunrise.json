@@ -1,11 +1,11 @@
 {
   "id": "sunrise",
-  "version": "2.0.1",
+  "version": "1.0.0",
   "kind": "game",
   "displayName": "Sunrise",
   "summary": "Install, prepare, manage and launch Sunrise instances through the shared process boundary.",
   "package": {
-    "url": "packages/sunrise-2.0.1.tar.gz"
+    "url": "packages/sunrise-1.0.0.tar.gz"
   },
   "dependencies": [
     {"id": "accounts", "range": ">=1.0.0"}

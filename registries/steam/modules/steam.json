@@ -1,11 +1,11 @@
 {
   "id": "steam",
-  "version": "2.0.1",
+  "version": "1.0.0",
   "kind": "extension",
   "displayName": "Steam games",
   "summary": "Inspect, install and launch any installed Steam game through Steam's own client.",
   "package": {
-    "url": "packages/steam-2.0.1.tar.gz"
+    "url": "packages/steam-1.0.0.tar.gz"
   },
   "dependencies": [],
   "optional": true,

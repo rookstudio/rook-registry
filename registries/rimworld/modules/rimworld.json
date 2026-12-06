@@ -1,11 +1,11 @@
 {
   "id": "rimworld",
-  "version": "2.0.1",
+  "version": "1.0.0",
   "kind": "game",
   "displayName": "RimWorld",
   "summary": "Store-less RimWorld discovery, load-order sorting, profiles and mod import.",
   "package": {
-    "url": "packages/rimworld-2.0.1.tar.gz"
+    "url": "packages/rimworld-1.0.0.tar.gz"
   },
   "dependencies": [],
   "optional": false,

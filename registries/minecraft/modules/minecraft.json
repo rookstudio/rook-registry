@@ -1,11 +1,11 @@
 {
   "id": "minecraft",
-  "version": "2.2.2",
+  "version": "1.0.0",
   "kind": "game",
   "displayName": "Minecraft",
   "summary": "Java Edition instances, loaders, mods, packs, snapshots and supervised launch.",
   "package": {
-    "url": "packages/minecraft-2.2.2.tar.gz"
+    "url": "packages/minecraft-1.0.0.tar.gz"
   },
   "dependencies": [
     {

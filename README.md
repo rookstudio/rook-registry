@@ -8,8 +8,9 @@ owns its own module entries and package URLs.
 > `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/index.json`, with a
 > jsDelivr mirror when that host is unavailable. Both are static files, so the launcher never
 > spends GitHub API quota on discovery. The index, child registries and official packages are
-> signed with the key in [`keys/official-registry-public.pem`](keys/official-registry-public.pem);
-> the private key stays outside this repository. See [`RELEASING.md`](RELEASING.md).
+> signed with the registry key in [`keys/official-registry-public.pem`](keys/official-registry-public.pem);
+> module manifests use the separate module anchor. The private keys stay outside this repository.
+> See [`RELEASING.md`](RELEASING.md).
 
 The index is deliberately small. A game can live in its own directory or repository and publish
 its own registry; adding it here is one entry, not a launcher release. The official games share
@@ -32,8 +33,9 @@ bundled into this official index by default.
 ```text
 index.json                       generated root index, published on the `registry` branch (never `main`)
 index.schema.json
-keys/official-registry-public.pem  public half of the release signing key
-keys/README.md                   fingerprint and rotation rules
+keys/official-registry-public.pem  public half of the registry signing key
+keys/official-revocation-public.pem public half of the revocation signing key
+keys/README.md                     fingerprints and rotation rules
 registries/<publisher>/
   source.json                    publisher metadata and optional URL override
   modules/*.json                 module offers
@@ -140,9 +142,9 @@ other providers under their own `tier: community` registries.
 ## Signing
 
 The index and each child registry use ECDSA P-256/SHA-256 over the canonical text described in
-[`docs/registry.md`](docs/registry.md). The launcher embeds the official public key
+[`docs/registry.md`](docs/registry.md). The launcher embeds the official registry and module public keys
 ([`keys/official-registry-public.pem`](keys/official-registry-public.pem), SHA-256
-`f2c4b8bea365d725fddfa185b2466dc55281ebb6a34c23ceefbcb6b819f30f4e`), so a default installation
+`f65aea61b6f1f772811a6b1766f0f3ec73e01d98f9007e5d9cd6e03dfb5a074f`), so a default installation
 verifies the official release. A deployment that signs with another key sets
 `RL_REGISTRY_TRUST_KEY` and `RL_MODULE_TRUST_KEY` to the matching public PEM. An unsigned document
 is accepted only under permissive trust for development.

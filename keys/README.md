@@ -1,14 +1,21 @@
-# Official release key
+# Official registry and revocation keys
 
-`official-registry-public.pem` verifies the official registry index, every child registry and every
-official module manifest. The matching private key is held outside this repository.
+`official-registry-public.pem` verifies the official registry index and every child registry.
+`official-revocation-public.pem` verifies `revocations.json`. The matching private keys are held
+outside this repository; they are distinct from the launcher update and module keys.
 
-SHA-256 of this PEM:
+Registry public SHA-256:
 
 ```text
-f2c4b8bea365d725fddfa185b2466dc55281ebb6a34c23ceefbcb6b819f30f4e
+f65aea61b6f1f772811a6b1766f0f3ec73e01d98f9007e5d9cd6e03dfb5a074f
 ```
 
-The launcher embeds the same public key as its default anchor. Rotating the key requires publishing
-a new signed release and shipping a launcher build with the replacement anchor; clients cannot
-switch anchors from a registry document alone. Never commit the private key.
+Revocation public SHA-256:
+
+```text
+510f1198f126f43580e2077a1b09242e563329baaf84c099c941a1961df83407
+```
+
+The launcher embeds both public keys. Rotating a key requires publishing a new signed launcher with
+the replacement anchor; clients cannot switch anchors from a registry document alone. Never commit
+a private key.

@@ -1,11 +1,11 @@
 {
   "id": "netplay",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "kind": "extension",
   "displayName": "Netplay",
   "summary": "Host or join a co-op game through a foreground iroh tunnel and an RLPARTY1 invite.",
   "package": {
-    "url": "packages/netplay-2.1.1.tar.gz"
+    "url": "packages/netplay-2.1.2.tar.gz"
   },
   "dependencies": [],
   "optional": true,

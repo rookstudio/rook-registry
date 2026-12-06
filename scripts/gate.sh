@@ -124,10 +124,6 @@ for source_path in "${sources[@]}"; do
   fi
 done
 
-if [ "$failed" -ne 0 ]; then
-  printf 'REGISTRY GATE RED\n' >&2
-  exit 1
-fi
 # One canonicalizer across publishers and the release registry. Compare the sibling copies when
 # the workspace has them; a standalone checkout still gates its own sources.
 for sibling in ../rook-games ../rook-modules; do
@@ -136,4 +132,8 @@ for sibling in ../rook-games ../rook-modules; do
     fail "$sibling/scripts/build-registry.py differs from the registry canonicalizer"
 done
 
+if [ "$failed" -ne 0 ]; then
+  printf 'REGISTRY GATE RED\n' >&2
+  exit 1
+fi
 printf 'REGISTRY GATE GREEN\n'

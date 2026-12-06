@@ -16,6 +16,8 @@ tag=${1:-}
 shift
 
 key=""
+public_key="keys/official-registry-public.pem"
+revocation_public_key="keys/official-revocation-public.pem"
 repo="rookstudio/rook-registry"
 branch="registry"
 while [ "$#" -gt 0 ]; do
@@ -23,6 +25,11 @@ while [ "$#" -gt 0 ]; do
     --key)
       [ "$#" -ge 2 ] || { printf 'release-registry: --key needs a path\n' >&2; exit 2; }
       key="$2"
+      shift 2
+      ;;
+    --public-key)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --public-key needs a path\n' >&2; exit 2; }
+      public_key="$2"
       shift 2
       ;;
     --repo)
@@ -44,12 +51,69 @@ done
 
 command -v gh >/dev/null || { printf 'release-registry: gh is required\n' >&2; exit 1; }
 command -v python3 >/dev/null || { printf 'release-registry: python3 is required\n' >&2; exit 1; }
+command -v openssl >/dev/null || { printf 'release-registry: openssl is required\n' >&2; exit 1; }
 
 if [ -n "$key" ]; then
   [ -f "$key" ] && grep -q 'PRIVATE KEY' "$key" || {
     printf 'release-registry: %s is not a private key\n' "$key" >&2
     exit 1
   }
+  [ -f "$public_key" ] || {
+    printf 'release-registry: public key %s is missing\n' "$public_key" >&2
+    exit 1
+  }
+  expected=$(openssl pkey -pubin -in "$public_key" -outform DER | sha256sum | cut -d' ' -f1)
+  actual=$(openssl pkey -in "$key" -pubout 2>/dev/null | openssl pkey -pubin -outform DER | sha256sum | cut -d' ' -f1)
+  [ "$expected" = "$actual" ] || {
+    printf 'release-registry: %s does not match %s\n' "$key" "$public_key" >&2
+    exit 1
+  }
+else
+  printf 'release-registry: no --key; publishing unsigned documents\n' >&2
+fi
+[ -f revocations.json ] || {
+  printf 'release-registry: revocations.json is required for a published registry\n' >&2
+  exit 1
+}
+[ -f "$revocation_public_key" ] || {
+  printf 'release-registry: revocation public key %s is missing\n' "$revocation_public_key" >&2
+  exit 1
+}
+if ! python3 - revocations.json "$revocation_public_key" <<'PY'
+import base64
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+path, public_key = sys.argv[1:3]
+document = json.load(open(path))
+canonical = (
+    f"{document['kind']}\n{document['schemaVersion']}\n"
+    f"{document['issuedAt']}\n{document['expiresAt']}\n"
+).encode()
+with tempfile.NamedTemporaryFile(delete=False) as handle:
+    handle.write(canonical)
+    canonical_path = handle.name
+with tempfile.NamedTemporaryFile(delete=False) as handle:
+    handle.write(base64.b64decode(document["signature"]))
+    signature_path = handle.name
+try:
+    result = subprocess.run(
+        ["openssl", "dgst", "-sha256", "-verify", public_key,
+         "-signature", signature_path, canonical_path],
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        sys.exit(1)
+finally:
+    os.unlink(canonical_path)
+    os.unlink(signature_path)
+PY
+then
+  printf 'release-registry: revocations.json failed signature verification\n' >&2
+  exit 1
 fi
 
 assets=()

@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Write the signed revocation document published as `revocations.json` on the registry branch.
 # The document is intentionally empty (`revoked: []`): adding an entry is a deliberate edit followed
-# by re-signing, not a side effect of a release. Signing uses the same ECDSA P-256 key and canonical
-# text as `src/Re.Modules/ModuleRevocation.cs`.
+# by re-signing, not a side effect of a release. Signing uses the dedicated revocation ECDSA P-256
+# key and canonical text from `src/Re.Modules/ModuleRevocation.cs`.
 #
-# Usage: scripts/build-revocations.sh [--key PEM] [--out PATH] [--issued-at ISO] [--expires-days N]
+# Usage: scripts/build-revocations.sh [--key PEM] [--public-key PEM] [--out PATH]
+#        [--issued-at ISO] [--expires-days N]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 key=""
+public_key="keys/official-revocation-public.pem"
 out="revocations.json"
 issued_at=""
 expires_days="30"
@@ -17,6 +19,11 @@ while [ "$#" -gt 0 ]; do
     --key)
       [ "$#" -ge 2 ] || { printf 'build-revocations: --key needs a path\n' >&2; exit 2; }
       key="$2"
+      shift 2
+      ;;
+    --public-key)
+      [ "$#" -ge 2 ] || { printf 'build-revocations: --public-key needs a path\n' >&2; exit 2; }
+      public_key="$2"
       shift 2
       ;;
     --out)
@@ -46,8 +53,19 @@ if [ -n "$key" ]; then
     printf 'build-revocations: %s is not a private key\n' "$key" >&2
     exit 1
   }
+  [ -f "$public_key" ] || {
+    printf 'build-revocations: public key %s is missing\n' "$public_key" >&2
+    exit 1
+  }
+  expected=$(openssl pkey -pubin -in "$public_key" -outform DER | sha256sum | cut -d' ' -f1)
+  actual=$(openssl pkey -in "$key" -pubout 2>/dev/null | openssl pkey -pubin -outform DER | sha256sum | cut -d' ' -f1)
+  [ "$expected" = "$actual" ] || {
+    printf 'build-revocations: %s does not match %s\n' "$key" "$public_key" >&2
+    exit 1
+  }
 fi
 command -v python3 >/dev/null || { printf 'build-revocations: python3 is required\n' >&2; exit 1; }
+command -v openssl >/dev/null || { printf 'build-revocations: openssl is required\n' >&2; exit 1; }
 
 python3 - "$key" "$out" "$issued_at" "$expires_days" <<'PY'
 from __future__ import annotations

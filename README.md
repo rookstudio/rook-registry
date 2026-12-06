@@ -23,7 +23,8 @@ Content repositories:
 - [`rook-games`](https://github.com/rookstudio/rook-games) — official games, one directory each (`minecraft`, `sunrise`, `terraria`, `rimworld`, `valheim`, `hytale`, `ss14`);
 - [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional account providers
   (`accounts.microsoft` and `accounts.elyby`), the generic `steam` game surface, the local
-  `library` recipes, the game-neutral `netplay` provider and other non-game modules.
+  `library` recipes, the game-neutral `netplay` provider, the optional `discord` Rich Presence
+  publisher and other non-game modules.
 
 Community publishers can publish their own child registries with `tier: community`; none are
 bundled into this official index by default.

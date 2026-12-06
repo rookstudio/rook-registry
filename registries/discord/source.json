@@ -1,0 +1,9 @@
+{
+  "id": "discord",
+  "displayName": "Discord Rich Presence",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["discord", "presence", "activity", "rich-presence"],
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord"
+}

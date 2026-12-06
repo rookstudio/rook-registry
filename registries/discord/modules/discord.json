@@ -1,0 +1,24 @@
+{
+  "id": "discord",
+  "version": "1.0.0",
+  "kind": "extension",
+  "displayName": "Discord Rich Presence",
+  "summary": "Publish the current game and play session to Discord Rich Presence through the local IPC pipe.",
+  "package": {
+    "url": "packages/discord-1.0.0.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "discord",
+    "presence",
+    "activity",
+    "rich-presence"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
+  "minHostApi": 2
+}

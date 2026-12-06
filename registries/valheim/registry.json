@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Valheim module registry",
-  "issuedAt": "2026-12-06T15:20:32.0000000+00:00",
-  "expiresAt": "2027-03-06T15:20:32.0000000+00:00",
+  "issuedAt": "2026-12-06T16:15:28.0000000+00:00",
+  "expiresAt": "2027-03-06T16:15:28.0000000+00:00",
   "modules": [
     {
       "id": "valheim",
-      "version": "2.0.1",
+      "version": "1.0.0",
       "kind": "game",
       "displayName": "Valheim",
       "summary": "Steam-backed Valheim with BepInEx, Thunderstore packages and profile switching.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.3/valheim-2.0.1.tar.gz",
-        "sha256": "442780ec0bc26a133b121ca950caa17d289daa296b0c184b2474d0324a029f41"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.4/valheim-1.0.0.tar.gz",
+        "sha256": "b02bed015f963a393361df18360fbb618cda2b43d61291cc07a2dc4f97a1f943"
       },
       "dependencies": [],
       "optional": false,
@@ -29,5 +29,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCICJrWKVLJJEHLKdfmkdMWF2h8vPYP3cL8Ff+LiK8nPE/AiAXRX/cmdmHT0hq3k0QIBRE+FOSIRWLf7Fh8SWowwUBcg=="
+  "signature": "MEUCICztXjMgQQrKh78f4NlSra08iURTp1setmi+fiXgHNchAiEA6HUfOJEwxLy9CqPztvjST4qs12+qXmLh/2NPXp08oxM="
 }

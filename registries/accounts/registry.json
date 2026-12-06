@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Account providers module registry",
-  "issuedAt": "2026-12-06T14:29:23.0000000+00:00",
-  "expiresAt": "2027-03-06T14:29:23.0000000+00:00",
+  "issuedAt": "2026-12-06T14:43:53.0000000+00:00",
+  "expiresAt": "2027-03-06T14:43:53.0000000+00:00",
   "modules": [
     {
       "id": "accounts.elyby",
@@ -12,8 +12,8 @@
       "displayName": "Ely.by sign-in",
       "summary": "Optional Ely.by device-code sign-in and refresh for the launcher's account broker.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.1/accounts.elyby-2.0.0.tar.gz",
-        "sha256": "0f99007aa45f8f3d3bd2edcd511eba9a664f083e203494bc811902213667953a"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.2/accounts.elyby-2.0.0.tar.gz",
+        "sha256": "ca0e57123eb527c35f394f80c3424dd6aa560b982cd233e7e2b0294c2b29dba4"
       },
       "dependencies": [
         {
@@ -40,8 +40,8 @@
       "displayName": "Microsoft sign-in",
       "summary": "Optional Microsoft/Xbox device-code sign-in and refresh for Minecraft Java sessions.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.1/accounts.microsoft-2.0.0.tar.gz",
-        "sha256": "9e4cc8caad6c8d0c12f958b56e7f09f299da0a6422d123c11b25b79d912d7ce3"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.2/accounts.microsoft-2.0.0.tar.gz",
+        "sha256": "171584371bf86fefcb6db3596c9a8113d7012b404e86812427f9d12475ab4b6e"
       },
       "dependencies": [
         {
@@ -63,5 +63,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQCXgbY8NT1Ec/NvIQG82CSlTT8ltbcSaRvoWNOP2S8lRgIgQk9AF/QnKI4DUspI17atcilAN34uuwNc1IlkoprZ+MA="
+  "signature": "MEUCIH5EdENjdXsxQ+nItlWaXscW9TGes8i2cU9Liu1zqFboAiEA3gi4To7/TjuPWGMfSMIhrnbQVxtorSpJf+JGE2vmn6w="
 }

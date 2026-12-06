@@ -15,6 +15,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -22,6 +23,49 @@ from pathlib import Path
 
 INDEX_KIND = "re.module-registry-index"
 INDEX_SCHEMA = 1
+
+_SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+_TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
+_SHA256 = re.compile(r"^[0-9A-Fa-f]{64}$")
+
+
+def _text(value, label: str, maximum: int, *, required: bool = False) -> None:
+    if value is None:
+        if required:
+            raise SystemExit(f"{label} is required")
+        return
+    if not isinstance(value, str) or len(value) > maximum or any(
+        character in "\t\r\n" or ord(character) < 0x20 or ord(character) == 0x7F
+        for character in value
+    ):
+        raise SystemExit(f"{label} is not safe text of at most {maximum} characters")
+    if required and not value.strip():
+        raise SystemExit(f"{label} must not be empty")
+
+
+def validate_entry(entry: dict) -> None:
+    if not isinstance(entry, dict) or set(entry) != {
+        "id", "displayName", "url", "publisher", "tier", "sha256", "tags", "homepage"
+    }:
+        raise SystemExit("index entry must carry exactly the registry routing fields")
+    if not isinstance(entry["id"], str) or not _SAFE_ID.fullmatch(entry["id"]):
+        raise SystemExit(f"registry id {entry['id']!r} is not a safe id")
+    _text(entry["displayName"], f"registry '{entry['id']}' displayName", 120, required=True)
+    _text(entry["url"], f"registry '{entry['id']}' url", 2048, required=True)
+    if not (entry["url"].startswith(("https://", "http://", "file://")) or "://" not in entry["url"]):
+        raise SystemExit(f"registry '{entry['id']}' url must be http(s), file or relative")
+    _text(entry["publisher"], f"registry '{entry['id']}' publisher", 120, required=True)
+    if entry["tier"] not in ("official", "community"):
+        raise SystemExit(f"registry '{entry['id']}' tier must be official or community")
+    if entry["sha256"] is not None and (
+        not isinstance(entry["sha256"], str) or not _SHA256.fullmatch(entry["sha256"])
+    ):
+        raise SystemExit(f"registry '{entry['id']}' sha256 must be 64 hexadecimal characters")
+    if not isinstance(entry["tags"], list) or len(entry["tags"]) > 16 or any(
+        not isinstance(tag, str) or not _TAG.fullmatch(tag) for tag in entry["tags"]
+    ):
+        raise SystemExit(f"registry '{entry['id']}' tags must be at most 16 lower-case tags")
+    _text(entry["homepage"], f"registry '{entry['id']}' homepage", 2048)
 
 
 def csharp_timestamp(value: datetime) -> str:
@@ -110,7 +154,7 @@ def main() -> int:
             url = source.get("url")
             if not url:
                 raise SystemExit(f"{source_path}: external registry needs a url")
-            entries.append({
+            entry = {
                 "id": registry_id,
                 "displayName": source["displayName"],
                 "url": url,
@@ -119,7 +163,9 @@ def main() -> int:
                 "sha256": source.get("sha256"),
                 "tags": source.get("tags") or [],
                 "homepage": source.get("homepage"),
-            })
+            }
+            validate_entry(entry)
+            entries.append(entry)
             continue
         if not args.skip_build:
             command = [
@@ -142,7 +188,7 @@ def main() -> int:
             raise SystemExit(f"{source_path}: registry.json is missing")
         digest = hashlib.sha256(registry_path.read_bytes()).hexdigest()
         url = source.get("url") or registry_path.relative_to(root).as_posix()
-        entries.append({
+        entry = {
             "id": registry_id,
             "displayName": source["displayName"],
             "url": url,
@@ -151,7 +197,9 @@ def main() -> int:
             "sha256": digest,
             "tags": source.get("tags") or [],
             "homepage": source.get("homepage"),
-        })
+        }
+        validate_entry(entry)
+        entries.append(entry)
 
     if not entries:
         raise SystemExit("no enabled registries found")

@@ -12,6 +12,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -19,6 +20,97 @@ from pathlib import Path
 
 KIND = "re.module-registry"
 SCHEMA = 1
+
+_SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+_TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
+_SHA256 = re.compile(r"^[0-9A-Fa-f]{64}$")
+_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z.-]+)?$")
+_ENTRY_KEYS = {
+    "id", "version", "kind", "displayName", "summary", "package", "optional",
+    "default", "group", "minHostApi", "dependencies", "tags", "homepage",
+    "source", "license",
+}
+
+
+def _text(value, label: str, maximum: int, *, required: bool = False) -> None:
+    if value is None:
+        if required:
+            raise SystemExit(f"{label} is required")
+        return
+    if not isinstance(value, str) or len(value) > maximum or any(
+        character in "\t\r\n" or ord(character) < 0x20 or ord(character) == 0x7F
+        for character in value
+    ):
+        raise SystemExit(f"{label} is not safe text of at most {maximum} characters")
+    if required and not value.strip():
+        raise SystemExit(f"{label} must not be empty")
+
+
+def _range(value: str, label: str) -> None:
+    text = value.strip()
+    if not text or text == "*":
+        return
+    for token in text.replace(",", " ").split():
+        operator = ""
+        for prefix in (">=", "<=", "==", ">", "<", "=", "^", "~"):
+            if token.startswith(prefix):
+                operator = prefix
+                break
+        version = token[len(operator):]
+        if not _VERSION.fullmatch(version):
+            raise SystemExit(f"{label} contains an invalid version range token '{token}'")
+
+
+def validate_entry(entry: dict, path: Path) -> None:
+    if not isinstance(entry, dict):
+        raise SystemExit(f"{path}: module entry must be an object")
+    unknown = set(entry) - _ENTRY_KEYS
+    if unknown:
+        raise SystemExit(f"{path}: unknown module field(s): {', '.join(sorted(unknown))}")
+    if not isinstance(entry.get("id"), str) or not _SAFE_ID.fullmatch(entry["id"]):
+        raise SystemExit(f"{path}: id is not a safe module id")
+    if not isinstance(entry.get("version"), str) or not _VERSION.fullmatch(entry["version"]):
+        raise SystemExit(f"{path}: version is not a semantic version")
+    if entry.get("kind") not in ("game", "extension"):
+        raise SystemExit(f"{path}: kind must be game or extension")
+    _text(entry.get("displayName"), f"{path}: displayName", 120, required=True)
+    _text(entry.get("summary"), f"{path}: summary", 512, required=True)
+    for key, maximum in (("group", 64), ("license", 64)):
+        if key in entry:
+            _text(entry[key], f"{path}: {key}", maximum)
+    for key in ("homepage", "source"):
+        if key in entry:
+            _text(entry[key], f"{path}: {key}", 2048)
+    package = entry.get("package")
+    if not isinstance(package, dict) or set(package) - {"url", "sha256"}:
+        raise SystemExit(f"{path}: package must carry only url and sha256")
+    _text(package.get("url"), f"{path}: package.url", 2048, required=True)
+    if not isinstance(package.get("sha256"), str) or not _SHA256.fullmatch(package["sha256"]):
+        raise SystemExit(f"{path}: package.sha256 must be 64 hexadecimal characters")
+    minimum = entry.get("minHostApi", 1)
+    if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 1 or minimum > 2:
+        raise SystemExit(f"{path}: minHostApi must be an integer between 1 and 2")
+    for key in ("optional", "default"):
+        if key in entry and not isinstance(entry[key], bool):
+            raise SystemExit(f"{path}: {key} must be a boolean")
+    tags = entry.get("tags")
+    if tags is not None:
+        if not isinstance(tags, list) or len(tags) > 16 or any(
+            not isinstance(tag, str) or not _TAG.fullmatch(tag) for tag in tags
+        ):
+            raise SystemExit(f"{path}: tags must be at most 16 lower-case tags")
+    dependencies = entry.get("dependencies")
+    if dependencies is not None:
+        if not isinstance(dependencies, list):
+            raise SystemExit(f"{path}: dependencies must be an array")
+        for dependency in dependencies:
+            if not isinstance(dependency, dict) or set(dependency) != {"id", "range"}:
+                raise SystemExit(f"{path}: each dependency must carry exactly id and range")
+            if not isinstance(dependency["id"], str) or not _SAFE_ID.fullmatch(dependency["id"]):
+                raise SystemExit(f"{path}: dependency id is not a safe module id")
+            if not isinstance(dependency["range"], str):
+                raise SystemExit(f"{path}: dependency range must be a string")
+            _range(dependency["range"], f"{path}: dependency '{dependency['id']}'")
 
 
 def csharp_timestamp(value: datetime) -> str:
@@ -124,6 +216,7 @@ def main() -> int:
                 package["url"] = package_base + archive.name
         if not package.get("sha256"):
             raise SystemExit(f"{path}: package.sha256 could not be determined")
+        validate_entry(entry, path)
         entries.append(entry)
 
     entries.sort(key=lambda entry: (entry["id"], entry["version"]))

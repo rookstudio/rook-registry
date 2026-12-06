@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Hytale module registry",
-  "issuedAt": "2026-12-06T14:43:53.0000000+00:00",
-  "expiresAt": "2027-03-06T14:43:53.0000000+00:00",
+  "issuedAt": "2026-12-06T15:20:32.0000000+00:00",
+  "expiresAt": "2027-03-06T15:20:32.0000000+00:00",
   "modules": [
     {
       "id": "hytale",
@@ -12,7 +12,7 @@
       "displayName": "Hytale",
       "summary": "Standalone Hytale install, user mirrors, offline instances, profiles, mods and supervised launch.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.2/hytale-2.3.0.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.3/hytale-2.3.0.tar.gz",
         "sha256": "ba070f9a4a36fd4c1a852af1b5130a1ea7b04a4f527ebbbb2c478991acc5dad0"
       },
       "dependencies": [],
@@ -29,5 +29,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQDC6DVi+kO7Yjy7nKr5jCBeNwLqADbJOs89LB5zDtprhAIgUNEzC/uBlSWeF+aEbUI598d08OY0DP/8WQFFhNZL9q0="
+  "signature": "MEUCIQC559MJHB8k7vp7Z64NeJ6EDKs2xspL3Pq2urby+lEYrwIgTKmys7fwwb7FiOOc0pCvuIVOdgq9iVHLfkPim3Y5xBU="
 }

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "RimWorld module registry",
-  "issuedAt": "2026-12-06T14:43:53.0000000+00:00",
-  "expiresAt": "2027-03-06T14:43:53.0000000+00:00",
+  "issuedAt": "2026-12-06T15:20:32.0000000+00:00",
+  "expiresAt": "2027-03-06T15:20:32.0000000+00:00",
   "modules": [
     {
       "id": "rimworld",
@@ -12,7 +12,7 @@
       "displayName": "RimWorld",
       "summary": "Store-less RimWorld discovery, load-order sorting, profiles and mod import.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.2/rimworld-2.0.1.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.3/rimworld-2.0.1.tar.gz",
         "sha256": "fadc33c07f534fefc14c4998eeca5e9f133fcb01f804b3698c38bea277b31d50"
       },
       "dependencies": [],
@@ -28,5 +28,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIFfBA2OsMIkMljLoMUNty1uH+a1Vy5z3vgUGGLTLaPAwAiAymCK+hOVlFwMOqnmMo3RNVg+N8ZAeeLmPxDEZXkjOjg=="
+  "signature": "MEUCIBEgdC+FBrqFOl+1eAnYaxCwI78zhUmI91W+2FjPSBBkAiEAgH685sPXNwmHv1rXOSmi814LwgCUvUZ0PXUWo7oEdPk="
 }

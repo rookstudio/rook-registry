@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Netplay module registry",
-  "issuedAt": "2026-12-06T14:43:53.0000000+00:00",
-  "expiresAt": "2027-03-06T14:43:53.0000000+00:00",
+  "issuedAt": "2026-12-06T15:20:32.0000000+00:00",
+  "expiresAt": "2027-03-06T15:20:32.0000000+00:00",
   "modules": [
     {
       "id": "netplay",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "kind": "extension",
       "displayName": "Netplay",
       "summary": "Host or join a co-op game through a foreground iroh tunnel and an RLPARTY1 invite.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.2/netplay-2.1.1.tar.gz",
-        "sha256": "98afd952a6502496efee8e508cb745c85e25172dbb85e6740095ba80bd64ff33"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.3/netplay-2.1.2.tar.gz",
+        "sha256": "8b301744d66248ecda186cae905b0780819c130582927d8600ef3d38a99e037c"
       },
       "dependencies": [],
       "optional": true,
@@ -32,5 +32,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIBRex851/h7m6mG3r677PpCBHXRB2GSKmG5hL9aDcRQiAiAf8RmFRsfXOmPAqSr1loEtAfYYfdMEBcMGM6ACJHj2kw=="
+  "signature": "MEQCIF7tPF8Jv3bwGxUEnhf864fpPSJSjDqbv7WfqMHxauU1AiAsFy/i0oXC8N1+ikKa/IBp0xZ3PoDbtJRF9Gi3pjGM9Q=="
 }

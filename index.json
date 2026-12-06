@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry-index",
   "name": "Rook official registries",
-  "issuedAt": "2026-12-06T14:43:53.0000000+00:00",
-  "expiresAt": "2027-03-06T14:43:53.0000000+00:00",
+  "issuedAt": "2026-12-06T15:20:32.0000000+00:00",
+  "expiresAt": "2027-03-06T15:20:32.0000000+00:00",
   "registries": [
     {
       "id": "accounts",
@@ -11,7 +11,7 @@
       "url": "registries/accounts/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "3f6b75c0d94e9510b1296b3683d4a733ac318fff6428f7e7244d8db82be931f1",
+      "sha256": "6967a8fc47b45f629490d6af913ae0e0bb5c7c07105e625cbc0b0abdc9a347e8",
       "tags": [
         "accounts",
         "microsoft",
@@ -25,7 +25,7 @@
       "url": "registries/drg/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "4ea8081493fa4da7dc336db6c6e5938236ceefc180b200ab53107f5c2e5626e9",
+      "sha256": "eefa446344db7090760be565f0267f179f8916b630aec4ee9eb2062e734bf9bd",
       "tags": [
         "game",
         "steam",
@@ -40,7 +40,7 @@
       "url": "registries/hytale/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "06aaebbcd76bbe1520c9cbc9776ae1946f383b848bfd332468aa960f92d32b0c",
+      "sha256": "7bcde60ba426000365467a9187c7bc9f5609504ee12488220933fbdd5cd83ebf",
       "tags": [
         "game",
         "hytale",
@@ -54,7 +54,7 @@
       "url": "registries/library/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "358bffc1b17e68169a3f7c66cfc959eaa5cd17930b33f9b80051cf4d5f83dfba",
+      "sha256": "c782d0b6fac079669ddb010c3f4bc249ab440fb7b2eb7d9adcef888be376e59a",
       "tags": [
         "local",
         "wine",
@@ -72,7 +72,7 @@
       "url": "registries/minecraft/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "e523cbc9d7ddb88dc5649418fdf3f6e28b309407c18a0f8844ec53b7dec004de",
+      "sha256": "ac29ab3d31044c7a06b6d2c50e3db2400278ea1510e5214b6dcdc2c0cf296bd9",
       "tags": [
         "game",
         "java",
@@ -86,7 +86,7 @@
       "url": "registries/netplay/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "b77774ed8db18c124678169327fd6a1c86f45fc5ca26ba757a0f1b4d3f7b67d7",
+      "sha256": "ce3e3e16aceaad1d84a683bc0e72615fb5281c98fd889f637ed7697e80269cb0",
       "tags": [
         "netplay",
         "co-op",
@@ -101,7 +101,7 @@
       "url": "registries/rimworld/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "87d452f1c5081423846ebf4656197d36eea49c5fba88fb4188499b9fb3651eeb",
+      "sha256": "c5b31528366c8e7c7bd4f64bec6ecb281a88778162c39614803781cd85eb2175",
       "tags": [
         "game",
         "mods",
@@ -115,7 +115,7 @@
       "url": "registries/ss14/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "6eea61f329204badb309839916e5fd1450c3fcc48c4becb48c201578e57e07c9",
+      "sha256": "2d32320fa6c3138986c5c4c666009cf37e8536e1a702328148db3275c063f182",
       "tags": [
         "game",
         "ss14",
@@ -130,7 +130,7 @@
       "url": "registries/steam/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "de3beaf391a5f5db932d2c2c5433aa2aa838aa5294ca5bdcd60d8ef7d648aa17",
+      "sha256": "314a8ac7f8271856d92d05e4779c5703442db1efe962c8efcbfb9edfd3ee39b2",
       "tags": [
         "steam",
         "launch",
@@ -145,7 +145,7 @@
       "url": "registries/sunrise/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "c105b5386cd2d8543b5328e7e6463f024c555d1942ff58edab0529ac1facfff1",
+      "sha256": "21a66e21c12ab197494f637cd631d92398b1ed9165dceb943027ebde5ce9b38a",
       "tags": [
         "game",
         "instances"
@@ -158,7 +158,7 @@
       "url": "registries/terraria/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "71984980223e1f3426db5e2ae9597cdf9de79d7bb65c4196722cdee4139afced",
+      "sha256": "434c5c44b93c492e64687348c0e24db33858ed55318737df5e8e9612c2d54f37",
       "tags": [
         "game",
         "steam",
@@ -172,7 +172,7 @@
       "url": "registries/valheim/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "ffd51d46f313a6c2e88b2b457f96e234dc60113e6193040197bd47dc107626ce",
+      "sha256": "c9657d8b0643ba39be56a393067ff445c890652085d930e1aaf4dd82e572a819",
       "tags": [
         "game",
         "steam",
@@ -182,5 +182,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQCNO1UKywH5DABY6KX+JBALQMxW9Cr5Ad/Y1/rJ34+1IwIgAvBJ0Allnf6yl5lvPIjLKO4oTlWdXvG8zIIBCjTAsBE="
+  "signature": "MEYCIQCTGszmzwXgM6bNxWeFRNotCPGWI6NPXDi4NJa/5wCiMAIhAICIGbqyFDy1B4C+GoxpmGYRxyBWoaVzs0+wFGNbRs5z"
 }

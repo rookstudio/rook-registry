@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Terraria module registry",
-  "issuedAt": "2026-12-04T19:19:57.0000000+00:00",
-  "expiresAt": "2027-03-04T19:19:57.0000000+00:00",
+  "issuedAt": "2026-12-06T14:29:23.0000000+00:00",
+  "expiresAt": "2027-03-06T14:29:23.0000000+00:00",
   "modules": [
     {
       "id": "terraria",
@@ -12,8 +12,8 @@
       "displayName": "Terraria",
       "summary": "Steam-backed Terraria and tModLoader setup, Workshop mods and launch.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-04.4/terraria-2.0.1.tar.gz",
-        "sha256": "9d28415f359ff11e092617e9bb5a3399afb8f9f0cb4f745595b19109b7cba855"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.1/terraria-2.0.1.tar.gz",
+        "sha256": "2ea63df714c293912cfa37b0393d3b7125eb1104448ce4d9821b87c9b0123c40"
       },
       "dependencies": [],
       "optional": false,
@@ -29,5 +29,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQD1opPMjZgHdTipPefg7AR5GzkIGxt7oQxG1DEP7ypWeAIgF2JlmBuj+mnCuoomx8dviEthDr1rkAl5ddiQ2RoLtSk="
+  "signature": "MEYCIQCyCxgH36shWmSrX6Jicyx2Tyjnt/hsfdjtZX80s2GpigIhAMhIBm0B2pctvVTbwC0pBestFPXXN6xE3Uk9VBNx5MUE"
 }

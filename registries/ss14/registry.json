@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "kind": "re.module-registry",
+  "name": "Space Station 14 module registry",
+  "issuedAt": "2026-12-06T14:29:23.0000000+00:00",
+  "expiresAt": "2027-03-06T14:29:23.0000000+00:00",
+  "modules": [
+    {
+      "id": "ss14",
+      "version": "1.0.0",
+      "kind": "game",
+      "displayName": "Space Station 14",
+      "summary": "Hub and direct server play with native SS14 auth, Robust engine and content resolution, redial and content bundles.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.1/ss14-1.0.0.tar.gz",
+        "sha256": "1130b0a374fcc376c4d09672cb3da5aab00cb185abe232d82e92e1ba5d7afd4d"
+      },
+      "dependencies": [
+        {
+          "id": "accounts",
+          "range": ">=1.0.0"
+        }
+      ],
+      "optional": false,
+      "default": true,
+      "group": "games",
+      "tags": [
+        "ss14",
+        "robust",
+        "multiplayer",
+        "accounts"
+      ],
+      "license": "MIT",
+      "minHostApi": 2
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": "MEUCIH8tNPHeM0AfspCopLk2v6wpHCAWBztVfnqxe6vkducdAiEAl6UhcesuynDCm0vqtA3rdztka9EGeWaabKOKt5YiZ3s="
+}

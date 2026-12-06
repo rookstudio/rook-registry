@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry-index",
   "name": "Rook official registries",
-  "issuedAt": "2026-12-04T19:19:57.0000000+00:00",
-  "expiresAt": "2027-03-04T19:19:57.0000000+00:00",
+  "issuedAt": "2026-12-06T14:29:23.0000000+00:00",
+  "expiresAt": "2027-03-06T14:29:23.0000000+00:00",
   "registries": [
     {
       "id": "accounts",
@@ -11,7 +11,7 @@
       "url": "registries/accounts/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "c8d2be67eecad1e42a1f4f4db298ba416899d590f9c484ae775dcb1bb9221451",
+      "sha256": "86feac5e16bf2b85941c085b21c959635e7f1c44c640245757d08c063f617e0d",
       "tags": [
         "accounts",
         "microsoft",
@@ -20,12 +20,27 @@
       "homepage": "https://github.com/rookstudio/rook-modules"
     },
     {
+      "id": "drg",
+      "displayName": "Deep Rock Galactic",
+      "url": "registries/drg/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "c3ea81081e22784d4f295b2e28f2e330f2c7bdc6bdd8c42597c6f837d43236af",
+      "tags": [
+        "game",
+        "steam",
+        "pak",
+        "mods"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/drg"
+    },
+    {
       "id": "hytale",
       "displayName": "Hytale",
       "url": "registries/hytale/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "2ec25bb52423a9e9f24acee8b577a465d728882b06fa444c2ee5bc8009594168",
+      "sha256": "770b65a4364a484a6e43e82983d8a1bfb4505cdeca4b28d59354869633157345",
       "tags": [
         "game",
         "hytale",
@@ -39,7 +54,7 @@
       "url": "registries/library/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "2ceb81c5e5f1aba2c9e2aab3e9f6cf21431a231b775c6db93e21ab2cc85f1d3e",
+      "sha256": "1495e6c0800a0ebfb7dc3a57e31cc11e96da95932077c3b549fe14a9ebcdb230",
       "tags": [
         "local",
         "wine",
@@ -57,7 +72,7 @@
       "url": "registries/minecraft/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "d66bc1a09645e42e24a6e3b509b4f5b39acaa42ab7fd88524036d9f140530fb1",
+      "sha256": "222e6b3f8780829e6ec7862a078f4ac9442329a47ba0f84634550061aa918bcc",
       "tags": [
         "game",
         "java",
@@ -66,12 +81,27 @@
       "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft"
     },
     {
+      "id": "netplay",
+      "displayName": "Netplay",
+      "url": "registries/netplay/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "45a7fe3a08caff3c32625c18f3af9b0335a496d13c2effe964864b9fc038e33a",
+      "tags": [
+        "netplay",
+        "co-op",
+        "iroh",
+        "tunnel"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay"
+    },
+    {
       "id": "rimworld",
       "displayName": "RimWorld",
       "url": "registries/rimworld/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "8bd6312634cbfe97f3596892175f47ba7bda6feb08bbd8068dbe53c4ea7dc822",
+      "sha256": "7a9e7949db5e29cc2982817b90d6c585ae11639322dd815410d78fafe51a4498",
       "tags": [
         "game",
         "mods",
@@ -80,12 +110,27 @@
       "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/rimworld"
     },
     {
+      "id": "ss14",
+      "displayName": "Space Station 14",
+      "url": "registries/ss14/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "5ff7560fa556c052e5aae78011fd71c37025e2bce8cb32815921bade0f075bb9",
+      "tags": [
+        "game",
+        "ss14",
+        "robust",
+        "multiplayer"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/ss14"
+    },
+    {
       "id": "steam",
       "displayName": "Steam games",
       "url": "registries/steam/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "3940962872c369feb08b47b773da9e83c351f52831070c040e178eb00cbfacf0",
+      "sha256": "40effd40ed00ffa1344b5e00be7495ea437e80cc5b2f6fc3917d66c38c48a559",
       "tags": [
         "steam",
         "launch",
@@ -100,7 +145,7 @@
       "url": "registries/sunrise/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "8c3da0e605e126a7eca79a1645baff7fbf0e65175f672bad6b36ce5976b7097c",
+      "sha256": "7440835c1bc0701005633460c5819d6a3d4e2e0faee01bd998a3661307aaf03d",
       "tags": [
         "game",
         "instances"
@@ -113,7 +158,7 @@
       "url": "registries/terraria/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "bca643f8b9c589ec8e5682468d63ee4b77b581519196adebd357f8b490c074ab",
+      "sha256": "5743cf6b035fb4d54895e79245152c462adf2a502db84ef34aaa8b106e1a247f",
       "tags": [
         "game",
         "steam",
@@ -127,7 +172,7 @@
       "url": "registries/valheim/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "581ff81c3e8042f74e5aa7b764c6a3c92f584cf1fe80075f9c62b53cbd7542a3",
+      "sha256": "109af65621bc14c6fb1fa428f56fe7e74e8562ba6d699e3c741d0fc598f3bcf2",
       "tags": [
         "game",
         "steam",
@@ -137,5 +182,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIGiijhegIPhILHphbOQaOOQ6oMflpTQ2BacELAJpzKjBAiAdnFD/kdhC4VomZKS/UP4BU63zJCRtVfcJqKtfXy7hHw=="
+  "signature": "MEQCIH75/zxkN+3qHxYE3iL4cbMKX9CjYevWiSFKcXGVhp/3AiB749vM/s/BV5DfDVDVW4A33MJ3qwjuwUM70JKveA9QUQ=="
 }

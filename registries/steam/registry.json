@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Steam games module registry",
-  "issuedAt": "2026-12-04T19:19:57.0000000+00:00",
-  "expiresAt": "2027-03-04T19:19:57.0000000+00:00",
+  "issuedAt": "2026-12-06T14:29:23.0000000+00:00",
+  "expiresAt": "2027-03-06T14:29:23.0000000+00:00",
   "modules": [
     {
       "id": "steam",
@@ -12,8 +12,8 @@
       "displayName": "Steam games",
       "summary": "Inspect, install and launch any installed Steam game through Steam's own client.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-04.4/steam-2.0.1.tar.gz",
-        "sha256": "876fbea63890ed129749ced22d24f748916cc7c62be531e9dfa283eaede0415c"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-06.1/steam-2.0.1.tar.gz",
+        "sha256": "208e5f64239eebc711bcffa13fb50b8bf4d6b08ffe6df08acf4cd6fdb191c44c"
       },
       "dependencies": [],
       "optional": true,
@@ -33,5 +33,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQC/Xl1aYUH8360f5fUd+r2pgdb+RV6DlrUgW1NjZZ5QRgIgVxBwgQ6GlCntlruNSj28sqkx1/6GOeKq6PmC24tw8kg="
+  "signature": "MEUCIQDILve42uhypFVHuEzyYo3OgTiDNCia3JkMM6OOYd8SngIgHZ5bXQGjxpmgOmpCqUAlCUm2jkJxvBp0+sg54SBmrp8="
 }

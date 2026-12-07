@@ -153,7 +153,7 @@ The feed is empty unless operators withdraw relays. The tracked source is `relay
 }
 ```
 
-`revoked` is required and carries at most 128 entries. Each entry is an absolute `http` or `https`
+`revoked` is required and carries at most 64 entries. Each entry is an absolute `http` or `https`
 URL with a host, no credentials, no whitespace or control characters, and at most 512 characters.
 Duplicate URLs and unknown source fields are refused. The default publication is therefore an
 empty but signed document: an empty revocation set still publishes a signed feed.

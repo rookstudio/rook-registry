@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 
 KIND = "rook-relay-revocations"
 SCHEMA = 1
-MAX_REVOKED = 128
+MAX_REVOKED = 64
 MAX_URL = 512
 SIGNATURE_ALGORITHM = "ES256"
 SOURCE_KEYS = {"revoked", "ttlDays"}

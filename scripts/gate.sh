@@ -196,13 +196,13 @@ if [ ! -f "$revoked_source" ]; then
 elif ! jq -e '
   (type == "object") and
   ((keys - ["revoked", "ttlDays"]) | length == 0) and
-  (.revoked | type == "array" and length <= 128 and
+  (.revoked | type == "array" and length <= 64 and
     all(.[];
       (type == "string") and length > 0 and length <= 512
     )) and
   ((.ttlDays // 30) | type == "number" and . >= 1 and . <= 3650 and . == floor)
 ' "$revoked_source" >/dev/null; then
-  fail "$revoked_source: revoked must be at most 128 URL strings with a ttlDays between 1 and 3650"
+  fail "$revoked_source: revoked must be at most 64 URL strings with a ttlDays between 1 and 3650"
 fi
 
 if [ -f "$revoked_source" ]; then

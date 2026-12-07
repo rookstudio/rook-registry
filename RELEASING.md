@@ -54,8 +54,46 @@ Choose a new immutable tag for every publication. The script refuses a tag whose
 exists, so package bytes and pinned digests never change behind a published URL. Run
 `./scripts/gate.sh` first; do not publish from a tree that fails the gate.
 
+### Automated release from a tag
+
+Pushing a tag named `registry-v<date>.<n>`, for example `registry-v2026-12-07.1`, runs
+`.github/workflows/release.yml`. The tag must start with `registry-v`; other tags never publish.
+The workflow:
+
+1. checks out the tagged commit with full history and tags;
+2. fails unless the repository secret `REGISTRY_SIGNING_KEY` is set, writes it to a `0600`
+   temporary file, and removes that file on exit — the key is never echoed or uploaded;
+3. re-runs the offline `./scripts/gate.sh` and checks that `revocations.json` exists and parses;
+4. runs `./scripts/release-registry.sh "$GITHUB_REF_NAME" --key <temporary-key>`.
+
+`REGISTRY_SIGNING_KEY` holds the ECDSA P-256 registry private key whose public half is
+`keys/official-registry-public.pem`. Store it as an Actions secret at repository level; do not
+paste it into a workflow file. The run publishes:
+
+- a GitHub release for the tag with every staged `registries/*/packages/*.tar.gz` archive as an
+  immutable asset, and
+- one commit to the generated `registry` branch containing `index.json`, `revocations.json` and
+  `registries/*/registry.json`.
+
+Actions checks out tracked files only, and the staged archives are gitignored during normal
+development. The tagged tree must therefore already contain `registries/*/packages/*.tar.gz`
+(stage them locally and commit them into the release commit, for example with `git add -f`), or the
+preflight fails before anything is published. The manual fallback below runs from the staged
+working tree instead.
+
+The job has `contents: write`; the workflow default is `contents: read`. A
+`concurrency: registry-release` group with `cancel-in-progress: false` serializes publications, so
+two tag pushes cannot race on the branch or the release.
+
+`./scripts/check-release-workflow.sh` statically checks the workflow and this document without
+`gh` or network access.
+
+The manual command remains the fallback for a local run or a workflow outage. It accepts any new
+unique tag (including legacy `registry-*` names), publishes the same assets and branch documents,
+and requires an authenticated `gh` and the private key path:
+
 ```bash
-./scripts/release-registry.sh registry-2026-11-29.1 \
+./scripts/release-registry.sh registry-v2026-12-07.1 \
   --key /secure/registry-private.pem
 ```
 

@@ -1,0 +1,114 @@
+name: registry release
+
+on:
+  push:
+    tags:
+      - 'registry-v*'
+
+# Read-only by default; only the publish job gets write access to create the release and push the
+# generated registry branch.
+permissions:
+  contents: read
+
+# Two publications would race on the same `registry` branch and the immutable tag, so serialize
+# them instead of cancelling a run that may already have uploaded assets.
+concurrency:
+  group: registry-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the tagged sources with full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install release tooling
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends jq openssl python3
+          command -v gh >/dev/null || {
+            printf 'tooling: gh is required but is not on the runner\n' >&2
+            exit 1
+          }
+
+      # Fail on obvious problems before a release or branch commit exists. Deep verification
+      # (revocation signature, key match, package list) stays in scripts/release-registry.sh.
+      - name: Preflight the tag and staged documents
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF_NAME" in
+            registry-v*) ;;
+            *)
+              printf 'preflight: tag %s does not start with registry-v\n' "$GITHUB_REF_NAME" >&2
+              exit 1
+              ;;
+          esac
+
+          [ -f revocations.json ] || {
+            printf 'preflight: revocations.json is missing\n' >&2
+            exit 1
+          }
+
+          python3 - <<'PY'
+          import json
+          import sys
+
+          try:
+              with open("revocations.json", encoding="utf-8") as handle:
+                  document = json.load(handle)
+          except (OSError, ValueError) as error:
+              sys.exit(f"preflight: revocations.json is invalid: {error}")
+
+          required = ("kind", "schemaVersion", "issuedAt", "expiresAt", "revoked", "signature")
+          missing = [name for name in required if name not in document]
+          if missing:
+              sys.exit("preflight: revocations.json is missing " + ", ".join(missing))
+          PY
+
+          if [ -z "$(find registries -path '*/packages/*.tar.gz' -type f -print -quit)" ]; then
+            printf 'preflight: no staged */packages/*.tar.gz in the tagged tree; commit the archives or use the manual release path\n' >&2
+            exit 1
+          fi
+
+      - name: Run the offline registry gate
+        run: ./scripts/gate.sh
+
+      - name: Publish packages and registry documents
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REGISTRY_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${REGISTRY_SIGNING_KEY:-}" ]; then
+            printf 'publish: the REGISTRY_SIGNING_KEY repository secret is not set\n' >&2
+            exit 1
+          fi
+
+          umask 077
+          keyfile=$(mktemp "${RUNNER_TEMP:-/tmp}/registry-signing-key.XXXXXX")
+          cleanup() { rm -f "$keyfile"; }
+          trap cleanup EXIT
+
+          printf '%s\n' "$REGISTRY_SIGNING_KEY" > "$keyfile"
+          chmod 600 "$keyfile"
+          unset REGISTRY_SIGNING_KEY
+
+          grep -q 'PRIVATE KEY' "$keyfile" || {
+            printf 'publish: REGISTRY_SIGNING_KEY does not contain a PEM private key\n' >&2
+            exit 1
+          }
+
+          git config user.name "rook-registry release"
+          git config user.email "registry-release@rookstudio.invalid"
+
+          # GH_TOKEN authorizes `gh`; the checkout credential authorizes the registry branch push.
+          ./scripts/release-registry.sh "$GITHUB_REF_NAME" --key "$keyfile"

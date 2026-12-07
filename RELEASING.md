@@ -1,11 +1,11 @@
 # Releasing the official registry
 
 The registry is published from `rook-registry`. Packages are immutable GitHub release assets; the
-root index and child documents live on the generated `registry` branch. The launcher reads those
-documents from raw.githubusercontent.com, with a jsDelivr mirror, so discovery does not use the
-GitHub API. Official documents are signed with the registry key (`keys/official-registry-public.pem`);
-module packages are signed with the separate module key; revocations use the revocation key. The
-private keys stay outside this repository.
+root index, revocations and relay directory live on the generated `registry` branch. The launcher
+reads those documents from raw.githubusercontent.com, with a jsDelivr mirror, so discovery does not
+use the GitHub API. Official documents are signed with the registry key
+(`keys/official-registry-public.pem`); module packages are signed with the separate module key;
+revocations use the revocation key. The private keys stay outside this repository.
 
 ## Prerequisites
 
@@ -41,8 +41,10 @@ field.
 ## Gate
 
 Run the offline gate before touching the release pipeline. It validates every `source.json` and
-module entry, checks staged archives, and builds each child registry unsigned into a temporary
-directory. It needs neither the private key nor the network and must print `REGISTRY GATE GREEN`.
+module entry, checks staged archives, builds each child registry unsigned into a temporary
+directory, and validates `relays/source.json` while building the relay directory unsigned in the
+same temporary directory. It needs neither the private key nor the network and must print
+`REGISTRY GATE GREEN`.
 
 ```bash
 ./scripts/gate.sh
@@ -66,14 +68,20 @@ The workflow:
 3. re-runs the offline `./scripts/gate.sh` and checks that `revocations.json` exists and parses;
 4. runs `./scripts/release-registry.sh "$GITHUB_REF_NAME" --key <temporary-key>`.
 
+The same key signs the relay directory by default. The release script builds `relays.json` from
+`relays/source.json`, verifies the signature with `keys/official-registry-public.pem`, and
+publishes it with the other documents; if `relays/source.json` is absent the relay document is
+skipped with a warning. `--relay-key` and `--relay-public-key` select a separately held relay key
+instead.
+
 `REGISTRY_SIGNING_KEY` holds the ECDSA P-256 registry private key whose public half is
 `keys/official-registry-public.pem`. Store it as an Actions secret at repository level; do not
 paste it into a workflow file. The run publishes:
 
 - a GitHub release for the tag with every staged `registries/*/packages/*.tar.gz` archive as an
   immutable asset, and
-- one commit to the generated `registry` branch containing `index.json`, `revocations.json` and
-  `registries/*/registry.json`.
+- one commit to the generated `registry` branch containing `index.json`, `revocations.json`,
+  `relays.json` and `registries/*/registry.json`.
 
 Actions checks out tracked files only, and the staged archives are gitignored during normal
 development. The tagged tree must therefore already contain `registries/*/packages/*.tar.gz`
@@ -101,8 +109,11 @@ The script:
 
 1. builds every child registry and the root index with package URLs rooted at
    `https://github.com/rookstudio/rook-registry/releases/download/<tag>/`;
-2. creates the GitHub release and uploads every staged archive;
-3. commits only `index.json` and `registries/*/registry.json` to the `registry` branch.
+2. builds and signs `relays.json` from `relays/source.json` with the registry key (or
+   `--relay-key`/`--relay-public-key`) and verifies it before uploading;
+3. creates the GitHub release and uploads every staged archive;
+4. commits `index.json`, `revocations.json`, `relays.json` and `registries/*/registry.json` to the
+   `registry` branch.
 
 The private key never enters this repository. The launcher build embeds the matching public key, so
 official clients verify the release without environment configuration.
@@ -130,9 +141,10 @@ Use `--refresh` if a just-published document is still inside the five-minute cac
 
 ## Rollback and revocation
 
-Keep previous release assets: they are immutable, so an old index can be restored by republishing
-the `registry` branch at the previous document commit. Revocation uses the separate signed
-revocation feed (`revocations.json` on the registry branch), not deletion of the index or assets.
+Keep previous release assets: they are immutable, so an old index or relay directory can be
+restored by republishing the `registry` branch at the previous document commit. Revocation uses the
+separate signed revocation feed (`revocations.json` on the registry branch), not deletion of the
+index or assets.
 The launcher reads it from
 `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/revocations.json` with the
 jsDelivr mirror, unless `RL_MODULE_REVOCATIONS_URL` or a local `RL_MODULE_REVOCATIONS` replaces it.

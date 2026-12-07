@@ -94,6 +94,96 @@ for module in registries/*/modules/*.json; do
   fi
 done
 
+# Relay directory: validate the tracked source and build an unsigned document into the temporary
+# directory. A synthetic two-entry source pins the canonical timestamp and source order without
+# touching tracked files.
+relay_source=relays/source.json
+relay_out="$work/relays.json"
+relay_canonical="$work/relays.canonical"
+if [ ! -f "$relay_source" ]; then
+  fail "$relay_source: missing"
+elif ! jq -e '
+  (type == "object") and
+  ((keys - ["relays", "ttlDays"]) | length == 0) and
+  (.relays | type == "array" and length <= 16) and
+  ((.ttlDays // 30) | type == "number" and . >= 1 and . <= 3650 and . == floor) and
+  (all(.relays[];
+    (type == "object") and
+    ((keys - ["url", "region", "contact"]) | length == 0) and
+    (.url | type == "string" and length > 0 and length <= 512) and
+    ((.region // "") | type == "string" and length <= 64) and
+    ((.contact // "") | type == "string" and length <= 64)
+  ))
+' "$relay_source" >/dev/null; then
+  fail "$relay_source: relays must be at most 16 url/region/contact entries with a ttlDays between 1 and 3650"
+fi
+
+if [ -f "$relay_source" ]; then
+  if ! python3 scripts/build-relay-directory.py \
+      --source "$relay_source" --issued-at "$issued_at" --expires-days "$expires_days" \
+      --out "$relay_out" --canonical-out "$relay_canonical" >/dev/null; then
+    fail "relays: unsigned relay directory build failed"
+  else
+    relay_issued=$(jq -r '.issuedAt // empty' "$relay_out")
+    relay_expires=$(jq -r '.expiresAt // empty' "$relay_out")
+    [ "$relay_issued" = "2026-01-01T00:00:00.0000000Z" ] ||
+      fail "relays: issuedAt is '$relay_issued', not the invariant UTC O form"
+    [ "$relay_expires" = "2026-04-01T00:00:00.0000000Z" ] ||
+      fail "relays: expiresAt is '$relay_expires', not 90 days after issuedAt"
+    if ! jq -e '
+      .kind == "rook-relay-directory" and .schemaVersion == 1 and
+      .signatureAlgorithm == "ES256" and (.relays | type == "array")
+    ' "$relay_out" >/dev/null; then
+      fail "relays: document is missing kind, schemaVersion, signatureAlgorithm or relays"
+    fi
+
+    printf 'rook-relay-directory\nschemaVersion=1\nissuedAt=2026-01-01T00:00:00.0000000Z\nexpiresAt=2026-04-01T00:00:00.0000000Z\n' \
+      > "$work/relays-head.expected"
+    head -n 4 "$relay_canonical" > "$work/relays-head.actual"
+    cmp -s "$work/relays-head.expected" "$work/relays-head.actual" ||
+      fail "relays: canonical header does not match the documented shape"
+
+    expected_relays=$(jq -r '.relays[] | "relay=\(.url)\nregion=\(.region // "")\ncontact=\(.contact // "")"' "$relay_source")
+    actual_relays=$(tail -n +5 "$relay_canonical")
+    [ "$actual_relays" = "$expected_relays" ] ||
+      fail "relays: canonical relay order does not match source order"
+  fi
+fi
+
+# Synthetic self-test: two relays in descending order must stay in that order, with exact
+# canonical timestamps. It runs only in the temporary directory.
+order_source="$work/relays-order-source.json"
+order_canonical="$work/relays-order.canonical"
+cat > "$order_source" <<'JSON'
+{
+  "ttlDays": 30,
+  "relays": [
+    { "url": "https://second.example/", "region": "eu" },
+    { "url": "https://first.example/" }
+  ]
+}
+JSON
+if ! python3 scripts/build-relay-directory.py --source "$order_source" \
+    --issued-at "$issued_at" --out "$work/relays-order.json" \
+    --canonical-out "$order_canonical" >/dev/null; then
+  fail "relays: order self-test build failed"
+else
+  cat > "$work/relays-order.expected" <<'EOF'
+rook-relay-directory
+schemaVersion=1
+issuedAt=2026-01-01T00:00:00.0000000Z
+expiresAt=2026-01-31T00:00:00.0000000Z
+relay=https://second.example/
+region=eu
+contact=
+relay=https://first.example/
+region=
+contact=
+EOF
+  cmp -s "$work/relays-order.expected" "$order_canonical" ||
+    fail "relays: canonical timestamp or relay order self-test failed"
+fi
+
 for source_path in "${sources[@]}"; do
   registry_dir=${source_path%/source.json}
   registry_dir=${registry_dir#registries/}

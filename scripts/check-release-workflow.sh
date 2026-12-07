@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Static checks for the tag-triggered registry release workflow and its documentation.
+#
+# The helper never calls gh, a registry, or the network. It parses the workflow with PyYAML when
+# available and falls back to structural text checks otherwise, then verifies that RELEASING.md
+# documents the same tag prefix, signature secret, and manual command.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+command -v python3 >/dev/null || {
+  printf 'check-release-workflow: python3 is required\n' >&2
+  exit 1
+}
+
+exec python3 - <<'PY'
+import pathlib
+import re
+import sys
+
+workflow_path = pathlib.Path(".github/workflows/release.yml")
+releasing_path = pathlib.Path("RELEASING.md")
+errors = []
+
+
+def require(condition, message):
+    if not condition:
+        errors.append(message)
+
+
+if not workflow_path.is_file():
+    sys.exit("check-release-workflow: .github/workflows/release.yml is missing")
+
+text = workflow_path.read_text(encoding="utf-8")
+releasing = releasing_path.read_text(encoding="utf-8") if releasing_path.is_file() else ""
+
+# Text checks that hold whether or not a YAML parser is installed.
+require("registry-v*" in text, "workflow does not trigger on the registry-v* tag")
+require("secrets.REGISTRY_SIGNING_KEY" in text, "workflow does not read secrets.REGISTRY_SIGNING_KEY")
+require("GH_TOKEN" in text, "workflow does not set GH_TOKEN for gh")
+require("revocations.json" in text, "preflight does not check revocations.json")
+require("*/packages/*.tar.gz" in text, "preflight does not check staged packages")
+require("mktemp" in text, "workflow does not create a temporary key file")
+require("chmod 600" in text, "temporary key file is not chmod 600")
+require("umask 077" in text, "temporary key file is not created under a restrictive umask")
+require("trap cleanup EXIT" in text, "temporary key file is not removed by an EXIT trap")
+require("rm -f \"$keyfile\"" in text, "temporary key file is not removed")
+require("set -x" not in text, "workflow enables shell tracing near the signing key")
+require(
+    not re.search(
+        r"(?im)^[ \t]*(?:echo|printf)\b(?![^\n]*>\s*\"\$keyfile\")[^\n]*\$\{?REGISTRY_SIGNING_KEY",
+        text,
+    ),
+    "workflow appears to echo the signing key",
+)
+require("--key" in text, "workflow does not pass --key to the release script")
+require(
+    'scripts/release-registry.sh "$GITHUB_REF_NAME"' in text,
+    "workflow does not run release-registry.sh with $GITHUB_REF_NAME",
+)
+
+doc = None
+try:
+    import yaml
+except ImportError:  # pragma: no cover - environment dependent
+    print("check-release-workflow: PyYAML unavailable; YAML parse checks skipped", file=sys.stderr)
+else:
+    try:
+        doc = yaml.safe_load(text)
+    except yaml.YAMLError as error:
+        errors.append(f"workflow YAML does not parse: {error}")
+
+if doc is not None:
+    require(isinstance(doc, dict), "workflow root is not a mapping")
+    if isinstance(doc, dict):
+        triggers = doc.get("on")
+        if triggers is None:
+            # YAML 1.1 parsers such as PyYAML resolve the bare key `on` to boolean true.
+            triggers = doc.get(True)
+        push = (triggers or {}).get("push") if isinstance(triggers, dict) else None
+        tags = (push or {}).get("tags") if isinstance(push, dict) else None
+        require(isinstance(tags, list) and "registry-v*" in tags,
+                "workflow tag filter is not registry-v*")
+
+        permissions = doc.get("permissions") or {}
+        require(permissions.get("contents") == "read",
+                "top-level permissions.contents must be read")
+
+        concurrency = doc.get("concurrency") or {}
+        require(concurrency.get("group") == "registry-release",
+                "concurrency group must be registry-release")
+        require(concurrency.get("cancel-in-progress") is False,
+                "concurrency must not cancel an in-flight publication")
+
+        jobs = doc.get("jobs") or {}
+        publish = jobs.get("publish") or {}
+        job_permissions = publish.get("permissions") or {}
+        require(job_permissions.get("contents") == "write",
+                "publish job needs contents: write")
+
+        steps = publish.get("steps") or []
+        checkout = next(
+            (step for step in steps
+             if isinstance(step, dict) and str(step.get("uses", "")).startswith("actions/checkout@")),
+            None,
+        )
+        require(checkout is not None, "workflow does not check out the repository")
+        if checkout is not None:
+            require((checkout.get("with") or {}).get("fetch-depth") == 0,
+                    "checkout must use fetch-depth: 0")
+
+        release_steps = [
+            step for step in steps
+            if isinstance(step, dict) and "scripts/release-registry.sh" in str(step.get("run", ""))
+        ]
+        require(len(release_steps) == 1, "workflow must have exactly one release step")
+        if len(release_steps) == 1:
+            step = release_steps[0]
+            env = step.get("env") or {}
+            run = str(step.get("run", ""))
+            require(
+                any("secrets.REGISTRY_SIGNING_KEY" in str(value) for value in env.values()),
+                "release step does not receive secrets.REGISTRY_SIGNING_KEY",
+            )
+            require("GH_TOKEN" in env, "release step does not set GH_TOKEN")
+            require('release-registry.sh "$GITHUB_REF_NAME" --key "$keyfile"' in run,
+                    "release step does not pass the tagged name and temporary key path")
+
+for needle in ("REGISTRY_SIGNING_KEY", "registry-v", "release-registry.sh", "--key"):
+    require(needle in releasing, f"RELEASING.md does not mention {needle}")
+require(re.search(r"registry-v\d{4}-\d{2}-\d{2}\.\d+", releasing) is not None,
+        "RELEASING.md has no registry-v<date>.<n> tag example")
+require("contents: write" in releasing, "RELEASING.md does not state the write permission")
+
+if errors:
+    for message in errors:
+        print(f"check-release-workflow: error: {message}", file=sys.stderr)
+    sys.exit(1)
+
+print("RELEASE WORKFLOW OK")
+PY

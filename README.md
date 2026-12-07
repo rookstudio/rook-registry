@@ -37,6 +37,8 @@ index.schema.json
 keys/official-registry-public.pem  public half of the registry signing key
 keys/official-revocation-public.pem public half of the revocation signing key
 keys/README.md                     fingerprints and rotation rules
+relays/source.json                 tracked netplay relay directory source (empty by default)
+relays/revoked.json                tracked netplay relay revocation source (empty by default)
 registries/<publisher>/
   source.json                    publisher metadata and optional URL override
   modules/*.json                 module offers
@@ -44,6 +46,8 @@ registries/<publisher>/
   registry.json                  generated signed child registry (gitignored)
 scripts/build-registry.py        build one child registry
 scripts/build-registry-set.py    build every child and the index
+scripts/build-relay-directory.py build the signed relay directory
+scripts/build-relay-revocations.py build the signed relay revocation feed
 scripts/release-registry.sh      publish packages and documents
 scripts/sign-registry-set.sh     build and sign a release
 scripts/stage-packages.sh        distribute build archives into child directories
@@ -82,10 +86,12 @@ user will read.
 An unsigned development release omits `--key`; it is accepted only under permissive trust and is
 not the official path. The public half lives at `keys/official-registry-public.pem` and is embedded
 in `rl`, so official clients need no environment key. `index.json`, `revocations.json`,
-`relays.json` and `registries/*/registry.json` are generated on the `registry` branch by
+`relays.json`, `relay-revocations.json` and `registries/*/registry.json` are generated on the
+`registry` branch by
 `release-registry.sh`; they are never committed to `main`. `main` carries sources only, and `rook-registry` CI runs `scripts/gate.sh`, which validates
-every `source.json`, module entry and relay source, and builds each child registry and relay
-directory unsigned in a temporary directory when its packages are staged. CI neither signs nor
+every `source.json`, module entry, relay source and relay revocation source, and builds each child
+registry, relay directory and relay revocation feed unsigned in a temporary directory when its
+packages are staged. CI neither signs nor
 publishes; the gate needs neither the
 private key nor the network and never rewrites tracked files.
 

@@ -3,8 +3,10 @@
 #
 # Validates every registries/*/source.json and modules/*.json, checks that staged archives exist
 # when a packages/ directory is present, and builds every child registry unsigned into a temporary
-# copy with scripts/build-registry.py. The tracked tree is never rewritten, and the gate needs
-# neither the release key nor network access.
+# copy with scripts/build-registry.py. It also validates relays/source.json and relays/revoked.json
+# and builds the relay directory and relay revocation feed unsigned in the same temporary
+# directory. The tracked tree is never rewritten, and the gate needs neither the release key nor
+# network access.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -182,6 +184,102 @@ contact=
 EOF
   cmp -s "$work/relays-order.expected" "$order_canonical" ||
     fail "relays: canonical timestamp or relay order self-test failed"
+fi
+
+# Relay revocation feed: validate the tracked source, then build an unsigned document into the
+# temporary directory and pin its canonical header and source order.
+revoked_source=relays/revoked.json
+revoked_out="$work/relay-revocations.json"
+revoked_canonical="$work/relay-revocations.canonical"
+if [ ! -f "$revoked_source" ]; then
+  fail "$revoked_source: missing"
+elif ! jq -e '
+  (type == "object") and
+  ((keys - ["revoked", "ttlDays"]) | length == 0) and
+  (.revoked | type == "array" and length <= 128 and
+    all(.[];
+      (type == "string") and length > 0 and length <= 512
+    )) and
+  ((.ttlDays // 30) | type == "number" and . >= 1 and . <= 3650 and . == floor)
+' "$revoked_source" >/dev/null; then
+  fail "$revoked_source: revoked must be at most 128 URL strings with a ttlDays between 1 and 3650"
+fi
+
+if [ -f "$revoked_source" ]; then
+  if ! python3 scripts/build-relay-revocations.py \
+      --source "$revoked_source" --issued-at "$issued_at" --expires-days "$expires_days" \
+      --out "$revoked_out" --canonical-out "$revoked_canonical" >/dev/null; then
+    fail "relay revocations: unsigned build failed"
+  else
+    revoked_issued=$(jq -r '.issuedAt // empty' "$revoked_out")
+    revoked_expires=$(jq -r '.expiresAt // empty' "$revoked_out")
+    [ "$revoked_issued" = "2026-01-01T00:00:00.0000000Z" ] ||
+      fail "relay revocations: issuedAt is '$revoked_issued', not the invariant UTC O form"
+    [ "$revoked_expires" = "2026-04-01T00:00:00.0000000Z" ] ||
+      fail "relay revocations: expiresAt is '$revoked_expires', not 90 days after issuedAt"
+    if ! jq -e '
+      .kind == "rook-relay-revocations" and .schemaVersion == 1 and
+      .signatureAlgorithm == "ES256" and (.revoked | type == "array")
+    ' "$revoked_out" >/dev/null; then
+      fail "relay revocations: document is missing kind, schemaVersion, signatureAlgorithm or revoked"
+    fi
+
+    printf 'rook-relay-revocations\nschemaVersion=1\nissuedAt=2026-01-01T00:00:00.0000000Z\nexpiresAt=2026-04-01T00:00:00.0000000Z\n' \
+      > "$work/revoked-head.expected"
+    head -n 4 "$revoked_canonical" > "$work/revoked-head.actual"
+    cmp -s "$work/revoked-head.expected" "$work/revoked-head.actual" ||
+      fail "relay revocations: canonical header does not match the documented shape"
+
+    expected_revoked=$(jq -r '.revoked[] | "revoked=\(.)"' "$revoked_source")
+    actual_revoked=$(tail -n +5 "$revoked_canonical")
+    [ "$actual_revoked" = "$expected_revoked" ] ||
+      fail "relay revocations: canonical order does not match source order"
+  fi
+fi
+
+# Synthetic order and duplicate self-tests in the temporary directory. Descending URLs must stay
+# in source order; a repeated URL must be refused.
+revoked_order_source="$work/revoked-order-source.json"
+revoked_order_canonical="$work/revoked-order.canonical"
+cat > "$revoked_order_source" <<'JSON'
+{
+  "ttlDays": 30,
+  "revoked": [
+    "https://second.example/",
+    "https://first.example/"
+  ]
+}
+JSON
+if ! python3 scripts/build-relay-revocations.py --source "$revoked_order_source" \
+    --issued-at "$issued_at" --out "$work/revoked-order.json" \
+    --canonical-out "$revoked_order_canonical" >/dev/null; then
+  fail "relay revocations: order self-test build failed"
+else
+  cat > "$work/revoked-order.expected" <<'EOF'
+rook-relay-revocations
+schemaVersion=1
+issuedAt=2026-01-01T00:00:00.0000000Z
+expiresAt=2026-01-31T00:00:00.0000000Z
+revoked=https://second.example/
+revoked=https://first.example/
+EOF
+  cmp -s "$work/revoked-order.expected" "$revoked_order_canonical" ||
+    fail "relay revocations: canonical timestamp or order self-test failed"
+fi
+
+revoked_duplicate_source="$work/revoked-duplicate-source.json"
+cat > "$revoked_duplicate_source" <<'JSON'
+{
+  "ttlDays": 30,
+  "revoked": [
+    "https://duplicate.example/",
+    "https://duplicate.example/"
+  ]
+}
+JSON
+if python3 scripts/build-relay-revocations.py --source "$revoked_duplicate_source" \
+    --issued-at "$issued_at" --out "$work/revoked-duplicate.json" >/dev/null 2>&1; then
+  fail "relay revocations: duplicate self-test accepted a repeated URL"
 fi
 
 for source_path in "${sources[@]}"; do

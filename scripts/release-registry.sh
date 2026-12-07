@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Build and publish the official registry: module archives become immutable GitHub release
-# assets, while the index, revocations and relay directory are published to the static `registry`
-# branch. The launcher reads those documents over a plain CDN; it never calls the GitHub API.
+# assets, while the index, revocations, relay directory and relay revocation feed are published
+# to the static `registry` branch. The launcher reads those documents over a plain CDN; it never
+# calls the GitHub API.
 #
 # Usage: scripts/release-registry.sh <tag> [--key PEM] [--public-key PEM]
 #          [--relay-key PEM] [--relay-public-key PEM] [--repo owner/name] [--branch NAME]
-# Packages must already be staged under registries/*/packages/. The relay directory is built from
-# relays/source.json and signed with the registry key unless --relay-key overrides it; a missing
-# source skips it with a warning.
+# Packages must already be staged under registries/*/packages/. The relay directory and relay
+# revocation feed are built from relays/source.json and relays/revoked.json and signed with the
+# registry key unless --relay-key overrides it; a missing source skips that document with a
+# warning.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -144,13 +146,13 @@ then
   exit 1
 fi
 
-# Build the relay directory before any upload so a bad source or signature never creates a
-# release. The source is optional: a checkout without relays/source.json still publishes the
-# registry documents, with a warning.
+# Build the relay directory and revocation feed before any upload so a bad source or signature
+# never creates a release. Both sources are optional: a checkout without either still publishes
+# the registry documents, with a warning.
 relay_document=""
-if [ -f relays/source.json ]; then
+relay_revocations=""
+if [ -f relays/source.json ] || [ -f relays/revoked.json ]; then
   relay_scratch=$(mktemp -d "${TMPDIR:-/tmp}/rook-relay-directory.XXXXXX")
-  relay_document="$relay_scratch/relays.json"
   if [ -n "$relay_key" ]; then
     [ -f "$relay_key" ] && grep -q 'PRIVATE KEY' "$relay_key" || {
       printf 'release-registry: %s is not a relay private key\n' "$relay_key" >&2
@@ -160,6 +162,12 @@ if [ -f relays/source.json ]; then
       printf 'release-registry: relay public key %s is missing\n' "$relay_public_key" >&2
       exit 1
     }
+  fi
+fi
+
+if [ -f relays/source.json ]; then
+  relay_document="$relay_scratch/relays.json"
+  if [ -n "$relay_key" ]; then
     relay_build=(--source relays/source.json --out "$relay_document"
       --key "$relay_key" --public-key "$relay_public_key")
   else
@@ -169,6 +177,20 @@ if [ -f relays/source.json ]; then
   python3 scripts/build-relay-directory.py "${relay_build[@]}"
 else
   printf 'release-registry: warning: relays/source.json is absent; skipping the relay directory\n' >&2
+fi
+
+if [ -f relays/revoked.json ]; then
+  relay_revocations="$relay_scratch/relay-revocations.json"
+  if [ -n "$relay_key" ]; then
+    revocation_build=(--source relays/revoked.json --out "$relay_revocations"
+      --key "$relay_key" --public-key "$relay_public_key")
+  else
+    printf 'release-registry: no relay key; publishing an unsigned relay revocation feed\n' >&2
+    revocation_build=(--source relays/revoked.json --out "$relay_revocations")
+  fi
+  python3 scripts/build-relay-revocations.py "${revocation_build[@]}"
+else
+  printf 'release-registry: warning: relays/revoked.json is absent; skipping the relay revocation feed\n' >&2
 fi
 
 assets=()
@@ -215,6 +237,9 @@ fi
 if [ -n "$relay_document" ]; then
   cp "$relay_document" "$worktree/relays.json"
 fi
+if [ -n "$relay_revocations" ]; then
+  cp "$relay_revocations" "$worktree/relay-revocations.json"
+fi
 for registry in registries/*/registry.json; do
   [ -f "$registry" ] || continue
   id=$(basename "$(dirname "$registry")")
@@ -236,4 +261,8 @@ printf 'mirror: https://cdn.jsdelivr.net/gh/%s@%s/index.json\n' "$repo" "$branch
 if [ -n "$relay_document" ]; then
   printf 'relays: https://raw.githubusercontent.com/%s/%s/relays.json\n' "$repo" "$branch"
   printf 'relay mirror: https://cdn.jsdelivr.net/gh/%s@%s/relays.json\n' "$repo" "$branch"
+fi
+if [ -n "$relay_revocations" ]; then
+  printf 'relay revocations: https://raw.githubusercontent.com/%s/%s/relay-revocations.json\n' "$repo" "$branch"
+  printf 'relay revocation mirror: https://cdn.jsdelivr.net/gh/%s@%s/relay-revocations.json\n' "$repo" "$branch"
 fi

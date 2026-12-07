@@ -1,9 +1,9 @@
 # Releasing the official registry
 
 The registry is published from `rook-registry`. Packages are immutable GitHub release assets; the
-root index, revocations and relay directory live on the generated `registry` branch. The launcher
-reads those documents from raw.githubusercontent.com, with a jsDelivr mirror, so discovery does not
-use the GitHub API. Official documents are signed with the registry key
+root index, revocations, relay directory and relay revocation feed live on the generated `registry`
+branch. The launcher reads those documents from raw.githubusercontent.com, with a jsDelivr mirror,
+so discovery does not use the GitHub API. Official documents are signed with the registry key
 (`keys/official-registry-public.pem`); module packages are signed with the separate module key;
 revocations use the revocation key. The private keys stay outside this repository.
 
@@ -42,8 +42,9 @@ field.
 
 Run the offline gate before touching the release pipeline. It validates every `source.json` and
 module entry, checks staged archives, builds each child registry unsigned into a temporary
-directory, and validates `relays/source.json` while building the relay directory unsigned in the
-same temporary directory. It needs neither the private key nor the network and must print
+directory, and validates `relays/source.json` and `relays/revoked.json` while building the relay
+directory and relay revocation feed unsigned in the same temporary directory. It needs neither the
+private key nor the network and must print
 `REGISTRY GATE GREEN`.
 
 ```bash
@@ -68,11 +69,12 @@ The workflow:
 3. re-runs the offline `./scripts/gate.sh` and checks that `revocations.json` exists and parses;
 4. runs `./scripts/release-registry.sh "$GITHUB_REF_NAME" --key <temporary-key>`.
 
-The same key signs the relay directory by default. The release script builds `relays.json` from
-`relays/source.json`, verifies the signature with `keys/official-registry-public.pem`, and
-publishes it with the other documents; if `relays/source.json` is absent the relay document is
-skipped with a warning. `--relay-key` and `--relay-public-key` select a separately held relay key
-instead.
+The same key signs the relay directory and relay revocation feed by default. The release script
+builds `relays.json` from `relays/source.json` and `relay-revocations.json` from
+`relays/revoked.json`, verifies the signatures with `keys/official-registry-public.pem`, and
+publishes both with the other documents; if either source is absent that document is skipped with
+a warning. `--relay-key` and `--relay-public-key` select a separately held relay key instead. An
+empty revocation set still publishes a signed `relay-revocations.json`.
 
 `REGISTRY_SIGNING_KEY` holds the ECDSA P-256 registry private key whose public half is
 `keys/official-registry-public.pem`. Store it as an Actions secret at repository level; do not
@@ -81,7 +83,7 @@ paste it into a workflow file. The run publishes:
 - a GitHub release for the tag with every staged `registries/*/packages/*.tar.gz` archive as an
   immutable asset, and
 - one commit to the generated `registry` branch containing `index.json`, `revocations.json`,
-  `relays.json` and `registries/*/registry.json`.
+  `relays.json`, `relay-revocations.json` and `registries/*/registry.json`.
 
 Actions checks out tracked files only, and the staged archives are gitignored during normal
 development. The tagged tree must therefore already contain `registries/*/packages/*.tar.gz`
@@ -109,11 +111,12 @@ The script:
 
 1. builds every child registry and the root index with package URLs rooted at
    `https://github.com/rookstudio/rook-registry/releases/download/<tag>/`;
-2. builds and signs `relays.json` from `relays/source.json` with the registry key (or
-   `--relay-key`/`--relay-public-key`) and verifies it before uploading;
+2. builds and signs `relays.json` from `relays/source.json` and `relay-revocations.json` from
+   `relays/revoked.json` with the registry key (or
+   `--relay-key`/`--relay-public-key`) and verifies them before uploading;
 3. creates the GitHub release and uploads every staged archive;
-4. commits `index.json`, `revocations.json`, `relays.json` and `registries/*/registry.json` to the
-   `registry` branch.
+4. commits `index.json`, `revocations.json`, `relays.json`, `relay-revocations.json` and
+   `registries/*/registry.json` to the `registry` branch.
 
 The private key never enters this repository. The launcher build embeds the matching public key, so
 official clients verify the release without environment configuration.
@@ -156,6 +159,10 @@ exists:
 ```bash
 ./scripts/build-revocations.sh --key /secure/revocation-private.pem
 ```
+
+Relay withdrawal is independent of module revocation: add the relay URL to `relays/revoked.json`,
+rebuild and re-sign `relay-revocations.json` through the normal release. The tracked source ships
+empty, and an empty set still publishes a signed feed that revokes nothing.
 
 Record the release tag, package digests, key fingerprint when signed, and verification output in
 the release notes.

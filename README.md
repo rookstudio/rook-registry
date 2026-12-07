@@ -75,17 +75,18 @@ user will read.
 
 # Publish: package assets to one GitHub release, index and child documents to the `registry`
 # branch. The launcher reads them over raw.githubusercontent.com and jsDelivr, not the API.
-./scripts/release-registry.sh registry-2026-11-29.1 \
+./scripts/release-registry.sh registry-v2026-12-07.1 \
   --key /secure/registry-private.pem
 ```
 
 An unsigned development release omits `--key`; it is accepted only under permissive trust and is
 not the official path. The public half lives at `keys/official-registry-public.pem` and is embedded
-in `rl`, so official clients need no environment key. `index.json` and `registries/*/registry.json`
-are generated on the `registry` branch by `release-registry.sh`; they are never committed to
-`main`. `main` carries sources only, and `rook-registry` CI runs `scripts/gate.sh`, which validates
-every `source.json` and module entry and builds each child registry unsigned in a temporary
-directory when its packages are staged. CI neither signs nor publishes; the gate needs neither the
+in `rl`, so official clients need no environment key. `index.json`, `revocations.json`,
+`relays.json` and `registries/*/registry.json` are generated on the `registry` branch by
+`release-registry.sh`; they are never committed to `main`. `main` carries sources only, and `rook-registry` CI runs `scripts/gate.sh`, which validates
+every `source.json`, module entry and relay source, and builds each child registry and relay
+directory unsigned in a temporary directory when its packages are staged. CI neither signs nor
+publishes; the gate needs neither the
 private key nor the network and never rewrites tracked files.
 
 ## Launcher usage

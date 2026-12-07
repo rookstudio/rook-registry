@@ -1,0 +1,9 @@
+{
+  "id": "recipes",
+  "displayName": "Game packs",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["game-packs", "bepinex", "thunderstore"],
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes"
+}

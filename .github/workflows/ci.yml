@@ -1,16 +1,16 @@
 name: registry gate
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  merge_group:
 
 permissions:
   contents: read
 
 jobs:
   gate:
+    name: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +20,49 @@ jobs:
           sudo apt-get install -y --no-install-recommends jq python3
       - name: Validate registry sources and child registries
         run: ./scripts/gate.sh
+
+  workspace:
+    name: workspace
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rook-registry
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: rookstudio/rook
+          path: rook
+          ref: main
+
+      - uses: actions/checkout@v4
+        with:
+          repository: rookstudio/rook-core
+          path: rook-core
+          ref: main
+
+      - uses: actions/checkout@v4
+        with:
+          repository: rookstudio/rook-games
+          path: rook-games
+          ref: main
+
+      - uses: actions/checkout@v4
+        with:
+          repository: rookstudio/rook-modules
+          path: rook-modules
+          ref: main
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Hoxiee/Respect.CommandLine
+          path: Respect.CommandLine
+          ref: main
+
+      - uses: rookstudio/rook/workspace@main
+        with:
+          caller: rook-registry
+          base-sha: ${{ github.event.pull_request.base.sha || '' }}
+          build-consumers: 'false'

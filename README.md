@@ -20,7 +20,9 @@ the user.
 
 Content repositories:
 
-- [`rook-games`](https://github.com/rookstudio/rook-games) — official games, one directory each (`minecraft`, `sunrise`, `terraria`, `rimworld`, `valheim`, `hytale`, `ss14`);
+- [`rook-games`](https://github.com/rookstudio/rook-games) — official games that need compiled
+  behavior (`minecraft`, `sunrise`, `terraria`, `rimworld`, `hytale`, `ss14`, `drg`); typical
+  BepInEx/Thunderstore games are data packs in `rook-modules`' `recipes` module.
 - [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional account providers
   (`accounts.microsoft` and `accounts.elyby`), the generic `steam` game surface, the local
   `library` recipes, the game-neutral `netplay` provider, the optional `discord` Rich Presence

@@ -27,7 +27,6 @@ cd rook-registry
 ./scripts/stage-packages.sh ../rook-games/games/rimworld/artifacts/modules
 ./scripts/stage-packages.sh ../rook-games/games/sunrise/artifacts/modules
 ./scripts/stage-packages.sh ../rook-games/games/terraria/artifacts/modules
-./scripts/stage-packages.sh ../rook-games/games/valheim/artifacts/modules
 ./scripts/stage-packages.sh ../rook-games/games/ss14/artifacts/modules
 ./scripts/stage-packages.sh ../rook-games/games/drg/artifacts/modules
 ./scripts/stage-packages.sh ../rook-modules/artifacts/modules

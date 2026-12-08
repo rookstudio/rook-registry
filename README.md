@@ -41,6 +41,7 @@ bundled into this official index by default.
 
 ```text
 index.json                       generated root index, published on the `registry` branch (never `main`)
+revocations.json                 tracked signed withdrawal snapshot
 index.schema.json
 keys/official-registry-public.pem  public half of the registry signing key
 keys/official-revocation-public.pem public half of the revocation signing key
@@ -93,10 +94,12 @@ user will read.
 
 An unsigned development release omits `--key`; it is accepted under permissive trust, the default,
 and is not the official path. The public half lives at `keys/official-registry-public.pem` and is embedded
-in `rl`, so official clients need no environment key. `index.json`, `revocations.json`,
-`relays.json`, `relay-revocations.json` and `registries/*/registry.json` are generated on the
-`registry` branch by
-`release-registry.sh`; they are never committed to `main`. `main` carries sources only, and `rook-registry` CI runs `scripts/gate.sh`, which validates
+in `rl`, so official clients need no environment key. `index.json`, `relays.json`,
+`relay-revocations.json` and `registries/*/registry.json` are generated on the `registry` branch by
+`release-registry.sh`; they are never committed to `main`. `revocations.json` is the one tracked
+signed snapshot: clients need a verified withdrawal document even before the first release fetch,
+and a release replaces it deliberately. `main` carries sources plus that snapshot, and
+`rook-registry` CI runs `scripts/gate.sh`, which validates
 every `source.json`, module entry, relay source and relay revocation source, and builds each child
 registry, relay directory and relay revocation feed unsigned in a temporary directory when its
 packages are staged. CI neither signs nor

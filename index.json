@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry-index",
   "name": "Rook official registries",
-  "issuedAt": "2026-12-06T18:49:15.0000000+00:00",
-  "expiresAt": "2027-03-06T18:49:15.0000000+00:00",
+  "issuedAt": "2026-12-08T09:48:18.0000000+00:00",
+  "expiresAt": "2027-03-08T09:48:18.0000000+00:00",
   "registries": [
     {
       "id": "accounts",
@@ -11,7 +11,7 @@
       "url": "registries/accounts/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "6d3eb7ef15d6934ba2f405b5f6f3cc409a6c46acbd0e7af4434f9a918341677b",
+      "sha256": "6d84bbdb428c5e0e451018206ba446e043dab8c2fe4eb5345d951f684c26d8b6",
       "tags": [
         "accounts",
         "microsoft",
@@ -20,12 +20,27 @@
       "homepage": "https://github.com/rookstudio/rook-modules"
     },
     {
+      "id": "discord",
+      "displayName": "Discord Rich Presence",
+      "url": "registries/discord/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "e26888c8a80a8eb9e15570084522b95013cb5862d21984b39137e4c18125b6a2",
+      "tags": [
+        "discord",
+        "presence",
+        "activity",
+        "rich-presence"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord"
+    },
+    {
       "id": "drg",
       "displayName": "Deep Rock Galactic",
       "url": "registries/drg/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "e521d44e1b5720ded84ac7486fffd53bb64dd2a6a41c2027e4278fed39432922",
+      "sha256": "7e8c8abe610b38af310694629b10e509c610f78ab83b0162aed250d4dc814f24",
       "tags": [
         "game",
         "steam",
@@ -40,7 +55,7 @@
       "url": "registries/hytale/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "b46f6c5385730d992a2b5a2ab94a2583d5472b3c892b70545654a89df600a282",
+      "sha256": "47b6c6b3a40a7456b96b9f2653d8c361d546bb706ef6b2b4d4b70ec446e6f1fc",
       "tags": [
         "game",
         "hytale",
@@ -54,7 +69,7 @@
       "url": "registries/library/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "c7be4d3ed2f33a1f279456dd76298b9f12d0c5b2e03da594753e0ec11077883d",
+      "sha256": "06fd8ab19a36b2e1513acdb9bf4eb5589e27519c67d44d59424fc110da5b5eb6",
       "tags": [
         "local",
         "wine",
@@ -72,7 +87,7 @@
       "url": "registries/minecraft/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "5e512911fe7565c2e17fca0377fbab20cb296e04634160eb9ff65c9bb7761f6a",
+      "sha256": "168162fa25d128dc91877a8beb4789ac10d520378a1dc5314d3d38ec0b243fe2",
       "tags": [
         "game",
         "java",
@@ -86,7 +101,7 @@
       "url": "registries/netplay/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "3da50e97997f9ab9ef10c8a7d36d9279351663fa6900eef4aa86c29d8117e165",
+      "sha256": "abd984cc4290cd50cfd6cd3a12894fcd278953aa35a58cd3d0e128fe72d855b1",
       "tags": [
         "netplay",
         "co-op",
@@ -96,12 +111,26 @@
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay"
     },
     {
+      "id": "recipes",
+      "displayName": "Game packs",
+      "url": "registries/recipes/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "62cbe3004249ea0a37873d288dd2f0e3ba2ce25eb065c91d150f1bb0e8f8ec0f",
+      "tags": [
+        "game-packs",
+        "bepinex",
+        "thunderstore"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes"
+    },
+    {
       "id": "rimworld",
       "displayName": "RimWorld",
       "url": "registries/rimworld/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "b52276def6ed5ed075b988408686a989995ec7e3ea87b57ea5356c60baa3de27",
+      "sha256": "1b4c68ba46c71c335b83822f97cf4b272537d88a12bd11582fd398fba8c91f34",
       "tags": [
         "game",
         "mods",
@@ -115,7 +144,7 @@
       "url": "registries/ss14/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "f052a5b9b28cda843ab78b2cacbe0d081c7010af7283d1eb443efa82ae5cdbb7",
+      "sha256": "6edc067b3365db0d5e6f55daecf7d41e8611acf91d7a160ffb5432386ac4c824",
       "tags": [
         "game",
         "ss14",
@@ -130,7 +159,7 @@
       "url": "registries/steam/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "c999f3b8a9328b508665abf29291433cf80bfdb57b8d57e8676ad4d91649cf20",
+      "sha256": "afc56ad0e23f5ac99d781c7395260b093e1d3133c1d547a9082ea91b6e0f0600",
       "tags": [
         "steam",
         "launch",
@@ -145,7 +174,7 @@
       "url": "registries/sunrise/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "aa191098a42c7bee6e2f2d7b86a12dff8f46cefd9607fa022556247f79a24596",
+      "sha256": "fe8586040afb94caacc3a91e6191973e4d952183b3e6ed1fb863346ed3014da0",
       "tags": [
         "game",
         "instances"
@@ -158,29 +187,15 @@
       "url": "registries/terraria/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "ae5ba634e4723d4f3833761c7b8d79f86262633b79b645d62e50d466ecbafa71",
+      "sha256": "65364c06492a684cad4679c74ae2ff0963c1ed6467fb41d440da86713f99526a",
       "tags": [
         "game",
         "steam",
         "workshop"
       ],
       "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/terraria"
-    },
-    {
-      "id": "valheim",
-      "displayName": "Valheim",
-      "url": "registries/valheim/registry.json",
-      "publisher": "Rook Studio",
-      "tier": "official",
-      "sha256": "31ef820d01b138504c81ea4d93bd2aad61787d99a006400afd1b8c79f48c3502",
-      "tags": [
-        "game",
-        "steam",
-        "thunderstore"
-      ],
-      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/valheim"
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCICPnkGXoNbJXaeqG4mg9MhnN/NwHpE4siVoH7MWWb15sAiBy/f45/jY9FGwawWrwz7JiMthGU+gjfsDb63kiBfgovg=="
+  "signature": "MEQCIGlL0dO4TWTqO+e4VNvyxy48IWtPXcdFQtG5VzgWcmcmAiBRy0RzAdbpY2Ww0HeMOI1/UbADZjwN1pWBKJ+1Zmugjw=="
 }

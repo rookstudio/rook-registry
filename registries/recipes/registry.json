@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "kind": "re.module-registry",
+  "name": "Game packs module registry",
+  "issuedAt": "2026-12-08T09:48:18.0000000+00:00",
+  "expiresAt": "2027-03-08T09:48:18.0000000+00:00",
+  "modules": [
+    {
+      "id": "recipes",
+      "version": "1.0.2",
+      "kind": "extension",
+      "displayName": "Game packs",
+      "summary": "Data-driven support for closed families of similar games, with bundled official packs.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-08.1/recipes-1.0.2.tar.gz",
+        "sha256": "5831140747cb97b23de1551abeb7c12e9a43a8123f6749e6a94d9ef6ed041621"
+      },
+      "dependencies": [],
+      "optional": true,
+      "default": false,
+      "group": "providers",
+      "tags": [
+        "game-packs",
+        "bepinex",
+        "thunderstore",
+        "recipes"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
+      "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
+      "minHostApi": 2
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": "MEQCIC2lNMwM6KQhKvYOZ5PhdSEWQTBShVVtVbp5pAFU9jL1AiA/5XOeBexSMSPrr2wRMjlCGRpdWjKfVoHF4XyfGsZb+w=="
+}

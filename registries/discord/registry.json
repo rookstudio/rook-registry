@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "kind": "re.module-registry",
+  "name": "Discord Rich Presence module registry",
+  "issuedAt": "2026-12-08T09:48:18.0000000+00:00",
+  "expiresAt": "2027-03-08T09:48:18.0000000+00:00",
+  "modules": [
+    {
+      "id": "discord",
+      "version": "1.0.0",
+      "kind": "extension",
+      "displayName": "Discord Rich Presence",
+      "summary": "Publish the current game and play session to Discord Rich Presence through the local IPC pipe.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-2026-12-08.1/discord-1.0.0.tar.gz",
+        "sha256": "bcc678d7a47403c5e471e1d16764f23e130da367516eb324ffb76a160c72c979"
+      },
+      "dependencies": [],
+      "optional": true,
+      "default": false,
+      "group": "providers",
+      "tags": [
+        "discord",
+        "presence",
+        "activity",
+        "rich-presence"
+      ],
+      "license": "MIT",
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
+      "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
+      "minHostApi": 2
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": "MEUCIQCE6UE4dVZTVKMBHexQVcM5wukAkHjeUhsOV2xcy5kgdQIgEyLVl323QJOAQgdV9UZoXfyP8c5QjSUYspsSx8L4WlI="
+}

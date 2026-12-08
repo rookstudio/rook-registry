@@ -59,7 +59,7 @@ jobs:
         with:
           repository: Hoxiee/Respect.CommandLine
           path: Respect.CommandLine
-          ref: main
+          ref: 592078ead1a78ce9e6d8c6fdae2446cb0abc5121
 
       - uses: rookstudio/rook/workspace@main
         with:

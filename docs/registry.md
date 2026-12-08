@@ -22,9 +22,10 @@ Registries are ordered by `id`; tags are ordered ordinally. Missing nullable fie
 Text fields must not contain tabs or newlines. Timestamps use the invariant `O` form
 `YYYY-MM-DDTHH:MM:SS.fffffff+00:00` in UTC. `url` is absolute or relative to the index document.
 
-`scripts/build-registry-set.py` writes this text and signs it with OpenSSL. The child registry URL
-and its whole-document SHA-256 are signed together, so a static host cannot swap a registry for a
-different one.
+`scripts/build-registry-set.py` writes this text and signs it with OpenSSL. When the index records a
+child digest, the child URL and its whole-document SHA-256 are signed together, so a compromised
+static host cannot swap that child for a different one. A child without a recorded digest relies
+on its own signature.
 
 ## Child registry canonical text
 
@@ -47,8 +48,8 @@ ordered ordinally. Booleans are lowercase `true`/`false`; missing nullable field
 ## Loading and selection
 
 1. The launcher reads the index and verifies its signature and freshness.
-2. Each enabled child document is downloaded, checked against the index `sha256`, then verified as a
-   signed registry.
+2. Each enabled child document is downloaded, checked against the index `sha256` when the index
+   records one, then verified as a signed registry.
 3. A broken child is reported and skipped; remaining sources stay usable.
 4. Entries from all children form one catalog. Duplicate id/version offers must carry the same
    archive digest; a conflict is refused.
@@ -194,8 +195,8 @@ manifests use the separate module anchor. The launcher embeds both official publ
 `f65aea61b6f1f772811a6b1766f0f3ec73e01d98f9007e5d9cd6e03dfb5a074f`), so a default installation
 verifies the official release. `RL_REGISTRY_TRUST_KEY` or a deployment trust-key file replaces the
 anchor for another publisher. Under pinned trust every document must be signed and fresh; under
-permissive trust an unsigned document is accepted with a warning for development. Community
-sources can be added through another index; they are not implicitly trusted.
+permissive trust, the default, an unsigned document is accepted with a warning. Community sources
+can be added through another index; they are not implicitly trusted.
 
 The launcher caches each index and child document under its cache directory for five minutes. On a
 network failure it uses the cached document while it remains inside

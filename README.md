@@ -4,6 +4,12 @@ The official discovery source for Rook. The launcher ships without games or game
 this repository is a signed **index of independently published registries**, and each publisher
 owns its own module entries and package URLs.
 
+> **Project status: active development.** Rook is early-stage and the module host contract is
+> stabilizing. A registry entry is a distribution record, not a compatibility or support guarantee.
+> Read [`rook/STATUS.md`](https://github.com/rookstudio/rook/blob/main/STATUS.md) and the
+> [support matrix](https://github.com/rookstudio/rook/blob/main/docs/support-matrix.md) before
+> treating an entry as a supported integration.
+
 > **Publication status: released signed.** The default index is
 > `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/index.json`, with a
 > jsDelivr mirror when that host is unavailable. Both are static files, so the launcher never
@@ -85,8 +91,8 @@ user will read.
   --key /secure/registry-private.pem
 ```
 
-An unsigned development release omits `--key`; it is accepted only under permissive trust and is
-not the official path. The public half lives at `keys/official-registry-public.pem` and is embedded
+An unsigned development release omits `--key`; it is accepted under permissive trust, the default,
+and is not the official path. The public half lives at `keys/official-registry-public.pem` and is embedded
 in `rl`, so official clients need no environment key. `index.json`, `revocations.json`,
 `relays.json`, `relay-revocations.json` and `registries/*/registry.json` are generated on the
 `registry` branch by
@@ -127,9 +133,10 @@ is reported and skipped; the remaining catalog stays usable.
   package beside that child registry).
 - Every archive is verified against `package.sha256`, then the module manifest goes through the
   normal signing/staging gate.
-- The root index's child `sha256` is verified before the child signature, so a compromised static
-  host cannot swap a registry document without detection. An external child can omit the digest
-  while it is being brought up, but release registries should pin it.
+The root index's child `sha256` is verified before the child signature, so a signed child pinned by
+digest cannot be swapped by a compromised static host without detection. A child without a digest
+relies on its signature alone; an external child can omit the digest while it is being brought up,
+but release registries should pin it.
 
 ## Moving a registry to another repository
 
@@ -140,7 +147,8 @@ is reported and skipped; the remaining catalog stays usable.
 
 Third-party modules do not need to be in this registry. Users can install a local directory or
 `.zip`/`.tar.gz` package with `rl module install`; a community index is just another signed index or
-child registry URL.
+child registry URL. External module development is experimental at this stage; an entry here is not
+a promise of maintenance, compatibility or official support.
 
 ## Account providers
 
@@ -157,6 +165,7 @@ The index and each child registry use ECDSA P-256/SHA-256 over the canonical tex
 `f65aea61b6f1f772811a6b1766f0f3ec73e01d98f9007e5d9cd6e03dfb5a074f`), so a default installation
 verifies the official release. A deployment that signs with another key sets
 `RL_REGISTRY_TRUST_KEY` and `RL_MODULE_TRUST_KEY` to the matching public PEM. An unsigned document
-is accepted only under permissive trust for development.
+is accepted only under permissive trust, which is the default module and registry mode; pinned
+trust refuses it. The official release is signed.
 
 Do not commit private keys. A checked-in private key compromises every future official release.

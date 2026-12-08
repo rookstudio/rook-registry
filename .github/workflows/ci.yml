@@ -57,6 +57,12 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
+          repository: rookstudio/ReLib
+          path: libs/ReLib
+          ref: 643d04708804bd42cef5cb8a961ea88fbe0c8fb8
+
+      - uses: actions/checkout@v4
+        with:
           repository: Hoxiee/Respect.CommandLine
           path: Respect.CommandLine
           ref: 592078ead1a78ce9e6d8c6fdae2446cb0abc5121

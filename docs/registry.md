@@ -105,7 +105,17 @@ over the exact `index.json` bytes, then every pack digest, then the pack documen
 Symlinks, unlisted or missing files, uppercase digests, duplicate ids, unsafe names and a
 non-verifying signature are refused.
 
-The registry records which immutable modules release asset it publishes in a pin on `main`,
+The published feed is installable directly from the registry branch:
+
+```bash
+rl module audit
+rl feed install --from https://raw.githubusercontent.com/rookstudio/rook-registry/registry/recipe-packs --yes
+```
+
+The audit bootstraps the signed revocation cache that pack admission requires on a fresh profile;
+the feed command itself performs no other network request before verifying the feed.
+
+The registry records which immutable modules or feed release asset it publishes in a pin on `main`,
 `feeds/recipes.json`:
 
 ```json

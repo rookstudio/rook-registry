@@ -275,9 +275,9 @@ if document["id"] != path.stem:
     sys.exit(f"release-registry: {path}: id must be {path.stem!r}")
 if (
     not isinstance(document["release"], str)
-    or re.fullmatch(r"modules-v[0-9A-Za-z][0-9A-Za-z._-]*", document["release"]) is None
+    or re.fullmatch(r"(?:modules|feed)-v[0-9A-Za-z][0-9A-Za-z._-]*", document["release"]) is None
 ):
-    sys.exit(f"release-registry: {path}: release must be a modules-v* tag")
+    sys.exit(f"release-registry: {path}: release must be a modules-v* or feed-v* tag")
 if (
     not isinstance(document["asset"], str)
     or re.fullmatch(r"recipe-packs-[0-9A-Za-z._-]+\.tar\.gz", document["asset"]) is None
@@ -291,7 +291,7 @@ if (
 if document["sha256"] == "0" * 64:
     sys.exit(
         f"release-registry: {path}: this pin is an unpinned template; "
-        "pin the immutable modules release asset digest before a registry tag"
+        "pin the immutable feed release asset digest before a registry tag"
     )
 print("\t".join([document["release"], document["asset"], document["sha256"]]))
 PY

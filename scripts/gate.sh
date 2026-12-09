@@ -320,6 +320,17 @@ for sibling in ../rook-games ../rook-modules; do
     fail "$sibling/scripts/build-registry.py differs from the registry canonicalizer"
 done
 
+# Release-path checks. The static check proves the tag workflow and RELEASING.md still agree; the
+# harness runs the real release script against a local bare remote and a fake gh. Both stay
+# offline, so a release defect fails pull requests before a tag is ever pushed.
+if ! ./scripts/check-release-workflow.sh >/dev/null; then
+  fail "scripts/check-release-workflow.sh failed"
+fi
+if ! ./scripts/test-release-registry.sh >"$work/release-e2e.log" 2>&1; then
+  cat "$work/release-e2e.log" >&2
+  fail "scripts/test-release-registry.sh failed"
+fi
+
 if [ "$failed" -ne 0 ]; then
   printf 'REGISTRY GATE RED\n' >&2
   exit 1

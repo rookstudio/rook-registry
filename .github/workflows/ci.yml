@@ -18,6 +18,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends jq python3
+      - name: Check the release workflow contract
+        run: ./scripts/check-release-workflow.sh
       - name: Validate registry sources and child registries
         run: ./scripts/gate.sh
 

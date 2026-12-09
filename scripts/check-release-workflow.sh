@@ -19,6 +19,8 @@ import sys
 
 workflow_path = pathlib.Path(".github/workflows/release.yml")
 releasing_path = pathlib.Path("RELEASING.md")
+gate_path = pathlib.Path("scripts/gate.sh")
+harness_path = pathlib.Path("scripts/test-release-registry.sh")
 errors = []
 
 
@@ -32,6 +34,25 @@ if not workflow_path.is_file():
 
 text = workflow_path.read_text(encoding="utf-8")
 releasing = releasing_path.read_text(encoding="utf-8") if releasing_path.is_file() else ""
+
+# The offline gate must run both this static check and the end-to-end release harness, so a release
+# regression fails pull requests instead of only the push that creates a tag.
+require(gate_path.is_file(), "scripts/gate.sh is missing")
+gate_text = gate_path.read_text(encoding="utf-8") if gate_path.is_file() else ""
+require("./scripts/check-release-workflow.sh" in gate_text,
+        "scripts/gate.sh does not invoke scripts/check-release-workflow.sh")
+require("./scripts/test-release-registry.sh" in gate_text,
+        "scripts/gate.sh does not invoke scripts/test-release-registry.sh")
+require(harness_path.is_file(), "scripts/test-release-registry.sh is missing")
+
+# CI runs this check directly as well, so it still executes if the gate wiring regresses. The
+# harness proves the release behavior at runtime; this file only guards the wiring and the
+# workflow/document contract.
+ci_path = pathlib.Path(".github/workflows/ci.yml")
+require(ci_path.is_file(), ".github/workflows/ci.yml is missing")
+ci_text = ci_path.read_text(encoding="utf-8") if ci_path.is_file() else ""
+require("./scripts/check-release-workflow.sh" in ci_text,
+        ".github/workflows/ci.yml does not run scripts/check-release-workflow.sh directly")
 
 # Text checks that hold whether or not a YAML parser is installed.
 require("registry-v*" in text, "workflow does not trigger on the registry-v* tag")
@@ -125,7 +146,8 @@ if doc is not None:
             require('release-registry.sh "$GITHUB_REF_NAME" --key "$keyfile"' in run,
                     "release step does not pass the tagged name and temporary key path")
 
-for needle in ("REGISTRY_SIGNING_KEY", "registry-v", "release-registry.sh", "--key"):
+for needle in ("REGISTRY_SIGNING_KEY", "registry-v", "release-registry.sh", "--key",
+               "test-release-registry.sh"):
     require(needle in releasing, f"RELEASING.md does not mention {needle}")
 require(re.search(r"registry-v\d{4}-\d{2}-\d{2}\.\d+", releasing) is not None,
         "RELEASING.md has no registry-v<date>.<n> tag example")

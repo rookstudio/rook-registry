@@ -60,7 +60,8 @@ scripts/build-relay-revocations.py build the signed relay revocation feed
 scripts/release-registry.sh      publish packages and documents
 scripts/sign-registry-set.sh     build and sign a release
 scripts/stage-packages.sh        distribute build archives into child directories
-scripts/gate.sh                  offline source and child-registry validation
+scripts/gate.sh                  offline source/child validation and release checks
+scripts/test-release-registry.sh hermetic release end-to-end test
 registry.schema.json             child registry schema
 docs/registry.md                 canonical signing format
 ```
@@ -100,11 +101,11 @@ in `rl`, so official clients need no environment key. `index.json`, `relays.json
 signed snapshot: clients need a verified withdrawal document even before the first release fetch,
 and a release replaces it deliberately. `main` carries sources plus that snapshot, and
 `rook-registry` CI runs `scripts/gate.sh`, which validates
-every `source.json`, module entry, relay source and relay revocation source, and builds each child
+every `source.json`, module entry, relay source and relay revocation source, builds each child
 registry, relay directory and relay revocation feed unsigned in a temporary directory when its
-packages are staged. CI neither signs nor
-publishes; the gate needs neither the
-private key nor the network and never rewrites tracked files.
+packages are staged, and runs the hermetic release harness. The harness signs a throwaway fixture
+with generated keys and pushes it to a local bare remote; the gate uses no production key,
+publishes no real release, needs no network, and never rewrites tracked files.
 
 ## Launcher usage
 

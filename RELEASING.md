@@ -42,13 +42,35 @@ field.
 Run the offline gate before touching the release pipeline. It validates every `source.json` and
 module entry, checks staged archives, builds each child registry unsigned into a temporary
 directory, and validates `relays/source.json` and `relays/revoked.json` while building the relay
-directory and relay revocation feed unsigned in the same temporary directory. It needs neither the
-private key nor the network and must print
+directory and relay revocation feed unsigned in the same temporary directory. It then runs the
+static release-workflow check and the end-to-end release harness described below. It needs neither
+the private key nor the network and must print
 `REGISTRY GATE GREEN`.
 
 ```bash
 ./scripts/gate.sh
 ```
+
+### Release harness
+
+`./scripts/test-release-registry.sh` exercises `scripts/release-registry.sh` without network access
+or a real GitHub remote. It builds a throwaway repository with two staged registries, generates
+throwaway ECDSA P-256 registry and revocation keys with `openssl`, points `origin` at a bare local
+remote and puts a fake `gh` first in `PATH`. It then releases a test tag and checks that:
+
+- every staged `registries/*/packages/*.tar.gz` archive reaches the release payload;
+- the `registry` branch carries `index.json`, `registries/*/registry.json`, `revocations.json`,
+  `relays.json` and `relay-revocations.json`, and no package bytes;
+- every published document's embedded signature verifies with the matching test public key (the
+  harness extracts each signature to a `.sig` file and runs `openssl dgst -verify`);
+- the published package URLs and digests match the staged archives;
+- the private key never appears in the output;
+- a repeated tag is refused as immutable, leaving the branch and generated index unchanged, and a
+  later distinct tag appends one branch commit while keeping the earlier assets.
+
+Registry signatures are carried in each document's `signature` field; a release does not publish
+detached `.sig` assets. The harness is the offline regression for the release script and runs as
+part of `./scripts/gate.sh`.
 
 ## Publish
 
@@ -94,8 +116,8 @@ The job has `contents: write`; the workflow default is `contents: read`. A
 `concurrency: registry-release` group with `cancel-in-progress: false` serializes publications, so
 two tag pushes cannot race on the branch or the release.
 
-`./scripts/check-release-workflow.sh` statically checks the workflow and this document without
-`gh` or network access.
+`./scripts/check-release-workflow.sh` statically checks the workflow, this document and the gate
+wiring without `gh` or network access; CI runs it directly as well as through the gate.
 
 The manual command remains the fallback for a local run or a workflow outage. It accepts any new
 unique tag (including legacy `registry-*` names), publishes the same assets and branch documents,

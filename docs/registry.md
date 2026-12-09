@@ -112,16 +112,17 @@ The registry records which immutable modules release asset it publishes in a pin
 {
   "schemaVersion": 1,
   "id": "recipes",
-  "release": "modules-v2026-12-10.1",
-  "asset": "recipe-packs-modules-v2026-12-10.1.tar.gz",
-  "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  "release": "feed-v2026-12-10.1",
+  "asset": "recipe-packs-feed-v2026-12-10.1.tar.gz",
+  "sha256": "63babc5a28086f77c8c6e5cda56136f733bf2dfe648e81dd939260a61c75751b"
 }
 ```
 
 `release` is the `rook-modules` tag, `asset` is its `recipe-packs-*.tar.gz` asset, and `sha256` is
-the archive digest published beside the asset as `recipe-packs-<tag>.tar.gz.sha256`. The checked-in
-template uses 64 zeroes and is refused by a tagged release. Update order is: publish the modules
-release, commit the real pin, then push the registry tag. The release fetches the public
+the archive digest published beside the asset as `recipe-packs-<tag>.tar.gz.sha256`. A `feed-v*`
+release carries only the feed; a `modules-v*` release can carry the feed beside the module archives.
+An all-zero pin is refused by a tagged release; the current commit pins the real feed. Update order
+is: publish the feed (or modules) release, commit the real pin, then push the registry tag. The release fetches the public
 `https://github.com/rookstudio/rook-modules/releases/download/<tag>/<asset>` URL with `curl` (the
 registry workflow token needs no access to `rook-modules`), checks the archive digest, rejects
 unsafe archive members, extracts to a scratch directory, runs

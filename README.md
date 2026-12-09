@@ -106,8 +106,8 @@ cross-repository token), checks the digest, extracts it to a scratch directory, 
 `scripts/verify-pack-feed.py` against the module public key, and copies only `recipe-packs/` to the
 branch. `--pack-feed-dir <feed>` imports an already extracted
 feed for an offline or manual release instead of downloading. A tagged release refuses a pin whose
-SHA-256 is still the all-zero template: publish the `modules-v*` release first, commit the digest in
-`feeds/recipes.json`, then push the `registry-v*` tag. See
+An all-zero digest is refused: publish the `feed-v*` (or `modules-v*`) release first, commit the
+digest in `feeds/recipes.json`, then push the `registry-v*` tag. See
 [`docs/registry.md`](docs/registry.md#recipe-pack-feed).
 
 An unsigned development release omits `--key`; it is accepted under permissive trust, the default,

@@ -165,7 +165,7 @@ if doc is not None:
 
 for needle in ("REGISTRY_SIGNING_KEY", "registry-v", "release-registry.sh", "--key",
                "test-release-registry.sh", "feeds/recipes.json", "--pack-feed",
-               "recipe-packs", "official-module-public.pem", "modules-v"):
+               "recipe-packs", "official-module-public.pem", "modules-v", "feed-v"):
     require(needle in releasing, f"RELEASING.md does not mention {needle}")
 require(re.search(r"registry-v\d{4}-\d{2}-\d{2}\.\d+", releasing) is not None,
         "RELEASING.md has no registry-v<date>.<n> tag example")

@@ -43,25 +43,26 @@ field.
 
 ## Publish the recipe-pack feed
 
-The recipe-pack feed is signed pack data, not a module package. The `rook-modules` release
-publishes one immutable `recipe-packs-<modules-tag>.tar.gz` asset; this repository records which
-asset the registry branch must carry. The pin is one small JSON file:
+The recipe-pack feed is signed pack data, not a module package. A `rook-modules` release
+publishes one immutable `recipe-packs-<tag>.tar.gz` asset; this repository records which asset the
+registry branch must carry. A `feed-v*` release carries only the feed, while a `modules-v*` release
+can carry the feed beside the module archives. The pin is one small JSON file:
 
 ```json
 {
   "schemaVersion": 1,
   "id": "recipes",
-  "release": "modules-v2026-12-10.1",
-  "asset": "recipe-packs-modules-v2026-12-10.1.tar.gz",
-  "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  "release": "feed-v2026-12-10.1",
+  "asset": "recipe-packs-feed-v2026-12-10.1.tar.gz",
+  "sha256": "63babc5a28086f77c8c6e5cda56136f733bf2dfe648e81dd939260a61c75751b"
 }
 ```
 
-The checked-in file starts as an unpinned template: its digest is 64 zeroes, and the release
-refuses it. Update it in this order:
+Before the first publication the file can carry an all-zero template digest; a tagged release
+refuses it. The current commit pins the real feed. Update it in this order:
 
-1. Publish the `rook-modules` `modules-v*` release and copy the archive SHA-256 from the attached
-   `.sha256` asset or `sha256sum`.
+1. Publish the `rook-modules` `feed-v*` (or a `modules-v*` release carrying the same asset) and
+   copy the archive SHA-256 from the attached `.sha256` asset or `sha256sum`.
 2. Commit the real `release`, `asset` and lowercase `sha256` in `feeds/recipes.json`, and run
    `./scripts/gate.sh`.
 3. Push the `registry-v*` tag. The release fetches the pinned asset from the public

@@ -104,8 +104,10 @@ jobs:
               sys.exit("preflight: feeds/recipes.json is missing " + ", ".join(missing))
           if document.get("schemaVersion") != 1:
               sys.exit("preflight: feeds/recipes.json schemaVersion must be 1")
-          if not str(document.get("release", "")).startswith("modules-v"):
-              sys.exit("preflight: feeds/recipes.json release must be a modules-v* tag")
+          if not str(document.get("release", "")).startswith(("modules-v", "feed-v")):
+              sys.exit(
+                  "preflight: feeds/recipes.json release must be a modules-v* or feed-v* tag"
+              )
           asset = document.get("asset")
           if (
               not isinstance(asset, str)

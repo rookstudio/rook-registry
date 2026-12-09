@@ -149,7 +149,7 @@ JSON
 
 # Signed recipe-pack feed fixture: one external pack, an index over its exact bytes, a detached
 # DER signature encoded as base64, and a modules release archive whose digest the pin records.
-feed_tag=modules-v2026-12-09.1
+feed_tag=feed-v2026-12-09.1
 feed_asset="recipe-packs-$feed_tag.tar.gz"
 feed_source="$work/feed"
 feed_dir="$feed_source/recipe-packs"

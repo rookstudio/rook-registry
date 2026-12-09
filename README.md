@@ -15,8 +15,9 @@ owns its own module entries and package URLs.
 > jsDelivr mirror when that host is unavailable. Both are static files, so the launcher never
 > spends GitHub API quota on discovery. The index, child registries and official packages are
 > signed with the registry key in [`keys/official-registry-public.pem`](keys/official-registry-public.pem);
-> module manifests use the separate module anchor. The private keys stay outside this repository.
-> See [`RELEASING.md`](RELEASING.md).
+> module manifests use the separate module anchor. The optional recipe-pack feed is signed with
+> that module key and published under `recipe-packs/` on the same branch. The private keys stay
+> outside this repository. See [`RELEASING.md`](RELEASING.md).
 
 The index is deliberately small. A game can live in its own directory or repository and publish
 its own registry; adding it here is one entry, not a launcher release. The official games share
@@ -43,8 +44,10 @@ bundled into this official index by default.
 index.json                       generated root index, published on the `registry` branch (never `main`)
 revocations.json                 tracked signed withdrawal snapshot
 index.schema.json
+feeds/recipes.json               recipe-pack feed pin: modules release tag, asset name and SHA-256
 keys/official-registry-public.pem  public half of the registry signing key
 keys/official-revocation-public.pem public half of the revocation signing key
+keys/official-module-public.pem   module publisher anchor (module manifests and the pack feed)
 keys/README.md                     fingerprints and rotation rules
 relays/source.json                 tracked netplay relay directory source (empty by default)
 relays/revoked.json                tracked netplay relay revocation source (empty by default)
@@ -57,9 +60,10 @@ scripts/build-registry.py        build one child registry
 scripts/build-registry-set.py    build every child and the index
 scripts/build-relay-directory.py build the signed relay directory
 scripts/build-relay-revocations.py build the signed relay revocation feed
-scripts/release-registry.sh      publish packages and documents
+scripts/release-registry.sh      publish packages, documents and the recipe-pack feed
 scripts/sign-registry-set.sh     build and sign a release
 scripts/stage-packages.sh        distribute build archives into child directories
+scripts/verify-pack-feed.py      verify a signed recipe-packs/ feed directory
 scripts/gate.sh                  offline source/child validation and release checks
 scripts/test-release-registry.sh hermetic release end-to-end test
 registry.schema.json             child registry schema
@@ -88,10 +92,23 @@ user will read.
 ./scripts/build-registry-set.py
 
 # Publish: package assets to one GitHub release, index and child documents to the `registry`
-# branch. The launcher reads them over raw.githubusercontent.com and jsDelivr, not the API.
+# branch, and the pinned recipe-pack feed to `recipe-packs/`. The launcher reads the documents over
+# raw.githubusercontent.com and jsDelivr, not the API.
 ./scripts/release-registry.sh registry-v2026-12-07.1 \
-  --key /secure/registry-private.pem
+  --key /secure/registry-private.pem \
+  --pack-feed feeds/recipes.json
 ```
+
+`--pack-feed` names the pin that records the immutable `rook-modules` release asset and its
+SHA-256. The release fetches the public
+`https://github.com/rookstudio/rook-modules/releases/download/<tag>/<asset>` URL with `curl` (no
+cross-repository token), checks the digest, extracts it to a scratch directory, runs
+`scripts/verify-pack-feed.py` against the module public key, and copies only `recipe-packs/` to the
+branch. `--pack-feed-dir <feed>` imports an already extracted
+feed for an offline or manual release instead of downloading. A tagged release refuses a pin whose
+SHA-256 is still the all-zero template: publish the `modules-v*` release first, commit the digest in
+`feeds/recipes.json`, then push the `registry-v*` tag. See
+[`docs/registry.md`](docs/registry.md#recipe-pack-feed).
 
 An unsigned development release omits `--key`; it is accepted under permissive trust, the default,
 and is not the official path. The public half lives at `keys/official-registry-public.pem` and is embedded
@@ -103,9 +120,11 @@ and a release replaces it deliberately. `main` carries sources plus that snapsho
 `rook-registry` CI runs `scripts/gate.sh`, which validates
 every `source.json`, module entry, relay source and relay revocation source, builds each child
 registry, relay directory and relay revocation feed unsigned in a temporary directory when its
-packages are staged, and runs the hermetic release harness. The harness signs a throwaway fixture
-with generated keys and pushes it to a local bare remote; the gate uses no production key,
-publishes no real release, needs no network, and never rewrites tracked files.
+packages are staged, checks the `feeds/recipes.json` pin schema, and runs the hermetic release
+harness. The harness signs a throwaway fixture with generated registry, revocation and module keys,
+builds a one-pack feed and its pinned release archive, and pushes it to a local bare remote; the
+gate uses no production key, publishes no real release, needs no network, and never rewrites
+tracked files.
 
 ## Launcher usage
 

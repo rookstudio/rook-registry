@@ -78,6 +78,21 @@ require(
     'scripts/release-registry.sh "$GITHUB_REF_NAME"' in text,
     "workflow does not run release-registry.sh with $GITHUB_REF_NAME",
 )
+# The recipe-pack feed is signed pack data copied to the registry branch. A tagged release must
+# name its pin and the module public key, or it could publish an unverified or missing feed.
+require("feeds/recipes.json" in text, "workflow does not reference feeds/recipes.json")
+require("--pack-feed feeds/recipes.json" in text,
+        "workflow does not pass --pack-feed feeds/recipes.json")
+require("keys/official-module-public.pem" in text,
+        "workflow does not check keys/official-module-public.pem")
+require("recipe-packs" in text, "workflow does not mention the recipe-packs feed")
+
+for required_path in (
+    pathlib.Path("feeds/recipes.json"),
+    pathlib.Path("keys/official-module-public.pem"),
+    pathlib.Path("scripts/verify-pack-feed.py"),
+):
+    require(required_path.is_file(), f"{required_path} is missing")
 
 doc = None
 try:
@@ -145,9 +160,12 @@ if doc is not None:
             require("GH_TOKEN" in env, "release step does not set GH_TOKEN")
             require('release-registry.sh "$GITHUB_REF_NAME" --key "$keyfile"' in run,
                     "release step does not pass the tagged name and temporary key path")
+            require("--pack-feed feeds/recipes.json" in run,
+                    "release step does not pin the recipe-pack feed")
 
 for needle in ("REGISTRY_SIGNING_KEY", "registry-v", "release-registry.sh", "--key",
-               "test-release-registry.sh"):
+               "test-release-registry.sh", "feeds/recipes.json", "--pack-feed",
+               "recipe-packs", "official-module-public.pem", "modules-v"):
     require(needle in releasing, f"RELEASING.md does not mention {needle}")
 require(re.search(r"registry-v\d{4}-\d{2}-\d{2}\.\d+", releasing) is not None,
         "RELEASING.md has no registry-v<date>.<n> tag example")

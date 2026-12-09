@@ -2,18 +2,29 @@
 # Hermetic end-to-end test for scripts/release-registry.sh.
 #
 # The harness builds a throwaway repository with two tiny staged registries, generates throwaway
-# ECDSA P-256 registry and revocation keys with openssl, points `origin` at a bare local remote and
-# puts a fake `gh` first in PATH. It then runs the real release script for a test tag and checks:
+# ECDSA P-256 registry, revocation and module keys with openssl, builds a one-pack signed
+# recipe-pack feed fixture together with its pinned modules release archive, points `origin` at a
+# bare local remote and puts fake `gh` and `curl` first in PATH. It then runs the real release
+# script for test tags and checks:
 #
 #   * every staged archive reaches the release payload;
-#   * the registry branch carries index.json, every child registry, revocations.json, relays.json
-#     and relay-revocations.json, and no package bytes;
+#   * the registry branch carries index.json, every child registry, revocations.json, relays.json,
+#     relay-revocations.json, the exact recipe-packs/ feed files, and no package bytes;
 #   * every document's in-band signature is extracted to `<document>.sig` and verified with
-#     openssl against the matching test public key;
-#   * published package URLs and digests match the staged archives;
-#   * private key material never reaches the output;
+#     openssl against the matching test public key, including the feed signature against the
+#     module key;
+#   * the feed is fetched from the public modules release URL with curl, never a cross-repository
+#     API call, and `--pack-feed-dir` performs no download;
+#   * published package URLs and digests match the staged archives, every feed digest matches its
+#     pack bytes, and the downloaded archive digest matches feeds/recipes.json;
+#   * release-level failures (template pin, wrong digest, unsafe archive members, wrong signing
+#     key) are refused before any release or branch effect;
+#   * private key material never reaches the output or the registry branch;
+#   * the verifier refuses a tampered digest, an extra file, a symlink, an uppercase digest, a
+#     missing signature and invalid base64;
 #   * a repeated tag is refused as immutable without changing the branch or generated index;
-#   * a later distinct tag appends one commit and keeps the earlier release assets intact.
+#   * a later distinct tag appends one commit and keeps the earlier release assets intact;
+#   * an offline `--pack-feed-dir` release imports the same feed without a download.
 #
 # Nothing touches the network or a real GitHub remote. The temporary tree is always removed.
 set -euo pipefail
@@ -63,15 +74,22 @@ openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/registry.pem
 openssl pkey -in "$work/private/registry.pem" -pubout -out "$repo/keys/official-registry-public.pem" 2>/dev/null
 openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/revocation.pem" 2>/dev/null
 openssl pkey -in "$work/private/revocation.pem" -pubout -out "$repo/keys/official-revocation-public.pem" 2>/dev/null
+openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/module.pem" 2>/dev/null
+openssl pkey -in "$work/private/module.pem" -pubout -out "$repo/keys/official-module-public.pem" 2>/dev/null
+openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/module-wrong.pem" 2>/dev/null
 
 assert_p256 -in "$work/private/registry.pem"
 assert_p256 -pubin -in "$repo/keys/official-registry-public.pem"
 assert_p256 -in "$work/private/revocation.pem"
 assert_p256 -pubin -in "$repo/keys/official-revocation-public.pem"
+assert_p256 -in "$work/private/module.pem"
+assert_p256 -pubin -in "$repo/keys/official-module-public.pem"
+assert_p256 -in "$work/private/module-wrong.pem"
 
 pem_body_prefix() { grep -v '^-----' "$1" | tr -d '\n' | cut -c1-40; }
 registry_secret=$(pem_body_prefix "$work/private/registry.pem")
 revocation_secret=$(pem_body_prefix "$work/private/revocation.pem")
+module_secret=$(pem_body_prefix "$work/private/module.pem")
 
 make_registry() {
   local id=$1 kind=$2 label=$3 dir payload
@@ -128,6 +146,68 @@ JSON
 "$repo/scripts/build-revocations.sh" \
   --key "$work/private/revocation.pem" \
   --public-key "$repo/keys/official-revocation-public.pem" >/dev/null
+
+# Signed recipe-pack feed fixture: one external pack, an index over its exact bytes, a detached
+# DER signature encoded as base64, and a modules release archive whose digest the pin records.
+feed_tag=modules-v2026-12-09.1
+feed_asset="recipe-packs-$feed_tag.tar.gz"
+feed_source="$work/feed"
+feed_dir="$feed_source/recipe-packs"
+feed_releases="$work/feed-releases"
+feed_pack_id=external-demo
+mkdir -p "$feed_dir" "$feed_releases/$feed_tag"
+cat > "$feed_dir/$feed_pack_id.json" <<JSON
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "id": "$feed_pack_id",
+  "version": "1.2.3",
+  "displayName": "External demo pack",
+  "game": {
+    "storageKey": "$feed_pack_id"
+  }
+}
+JSON
+python3 - "$feed_dir" <<'PY'
+import hashlib
+import json
+import pathlib
+import sys
+
+feed = pathlib.Path(sys.argv[1])
+pack = json.loads((feed / "external-demo.json").read_bytes())
+raw = (feed / "external-demo.json").read_bytes()
+index = {
+    "schema": 1,
+    "packs": [
+        {
+            "id": pack["id"],
+            "version": pack["version"],
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "file": "external-demo.json",
+        }
+    ],
+}
+(feed / "index.json").write_text(
+    json.dumps(index, indent=2, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n"
+)
+PY
+openssl dgst -sha256 -sign "$work/private/module.pem" \
+  -out "$work/feed-index.sig.der" "$feed_dir/index.json"
+base64 -w0 "$work/feed-index.sig.der" > "$feed_dir/index.sig"
+printf '\n' >> "$feed_dir/index.sig"
+tar -C "$feed_source" -czf "$feed_releases/$feed_tag/$feed_asset" recipe-packs
+feed_digest=$(sha256sum "$feed_releases/$feed_tag/$feed_asset" | cut -d' ' -f1)
+mkdir -p "$repo/feeds"
+cat > "$repo/feeds/recipes.json" <<JSON
+{
+  "schemaVersion": 1,
+  "id": "recipes",
+  "release": "$feed_tag",
+  "asset": "$feed_asset",
+  "sha256": "$feed_digest"
+}
+JSON
 
 git -C "$repo" init -q
 git -C "$repo" symbolic-ref HEAD refs/heads/main
@@ -255,21 +335,76 @@ case "${1:-}" in
 esac
 SH
 chmod +x "$fakebin/gh"
+
+cat > "$fakebin/curl" <<'SH'
+#!/usr/bin/env bash
+# Offline stand-in for curl: maps the public modules release URL to the fixture archive and logs
+# the invocation. The release must never need a cross-repository API token.
+set -u
+printf '%s\n' "$*" >> "$CURL_LOG"
+out=""
+url=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --output)
+      [ "$#" -ge 2 ] || { printf 'fake curl: --output needs a path\n' >&2; exit 2; }
+      out=$2
+      shift 2
+      ;;
+    --proto|--retry)
+      [ "$#" -ge 2 ] || { printf 'fake curl: %s needs a value\n' "$1" >&2; exit 2; }
+      shift 2
+      ;;
+    --fail|--location|--tlsv1.2|--silent|--show-error)
+      shift
+      ;;
+    -*)
+      printf 'fake curl: unexpected flag %s\n' "$1" >&2
+      exit 2
+      ;;
+    *)
+      [ -z "$url" ] || { printf 'fake curl: more than one URL\n' >&2; exit 2; }
+      url=$1
+      shift
+      ;;
+  esac
+done
+case "$url" in
+  https://github.com/rookstudio/rook-modules/releases/download/*)
+    tail=${url#https://github.com/rookstudio/rook-modules/releases/download/}
+    ;;
+  *)
+    printf 'fake curl: unexpected feed URL %s\n' "$url" >&2
+    exit 22
+    ;;
+esac
+[ -n "$out" ] || { printf 'fake curl: no --output path\n' >&2; exit 2; }
+src="$CURL_FEEDS/$tail"
+[ -f "$src" ] || { printf 'fake curl: feed asset %s is missing\n' "$src" >&2; exit 22; }
+cp -- "$src" "$out"
+SH
+chmod +x "$fakebin/curl"
 : > "$work/gh.log"
 : > "$work/gh.tags"
+: > "$work/curl.log"
 
 release() {
+  local tag=$1
+  shift
   (
     cd "$repo" &&
       PATH="$fakebin:$PATH" \
       GH_LOG="$work/gh.log" \
       GH_TAGS="$work/gh.tags" \
       GH_ASSETS="$assets" \
-      ./scripts/release-registry.sh "$1" \
+      CURL_LOG="$work/curl.log" \
+      CURL_FEEDS="$feed_releases" \
+      ./scripts/release-registry.sh "$tag" \
         --key "$work/private/registry.pem" \
         --public-key keys/official-registry-public.pem \
         --repo test/repo \
-        --branch registry
+        --branch registry \
+        "$@"
   )
 }
 
@@ -283,6 +418,9 @@ assert_file_has_no_key_material() {
   }
   [ -z "$revocation_secret" ] || {
     grep -aqF -- "$revocation_secret" "$file" && die "$label contains revocation key material"
+  }
+  [ -z "$module_secret" ] || {
+    grep -aqF -- "$module_secret" "$file" && die "$label contains module key material"
   }
   return 0
 }
@@ -316,6 +454,9 @@ assert_assets() {
 expected_branch_documents() {
   printf '%s\n' \
     index.json \
+    recipe-packs/external-demo.json \
+    recipe-packs/index.json \
+    recipe-packs/index.sig \
     registries/alpha/registry.json \
     registries/beta/registry.json \
     relay-revocations.json \
@@ -352,6 +493,7 @@ verify_branch() {
   python3 - "$work/published" \
     "$repo/keys/official-registry-public.pem" \
     "$repo/keys/official-revocation-public.pem" \
+    "$repo/keys/official-module-public.pem" \
     "$repo" "$tag" <<'PY'
 import base64
 import hashlib
@@ -365,8 +507,9 @@ from pathlib import Path
 published = Path(sys.argv[1])
 registry_key = Path(sys.argv[2])
 revocation_key = Path(sys.argv[3])
-repo = Path(sys.argv[4])
-tag = sys.argv[5]
+module_key = Path(sys.argv[4])
+repo = Path(sys.argv[5])
+tag = sys.argv[6]
 errors = []
 
 
@@ -591,6 +734,82 @@ if relay_revocations is not None:
     verify("relay-revocations.json", relay_revocations,
            canonical_relay_revocations(relay_revocations), registry_key, raw_p1363=True)
 
+feed_root = published / "recipe-packs"
+feed_expected = {"index.json", "index.sig"}
+if not feed_root.is_dir():
+    errors.append("recipe-packs/ is missing from the registry branch")
+else:
+    feed_names = {path.name for path in feed_root.iterdir()}
+    index_path = feed_root / "index.json"
+    signature_path = feed_root / "index.sig"
+    if not index_path.is_file() or not signature_path.is_file():
+        errors.append("recipe-packs/ is missing index.json or index.sig")
+    else:
+        index_bytes = index_path.read_bytes()
+        try:
+            feed_index = json.loads(index_bytes)
+        except ValueError as error:
+            errors.append(f"recipe-packs/index.json is invalid: {error}")
+            feed_index = None
+        if isinstance(feed_index, dict):
+            check(feed_index.get("schema") == 1, "feed index schema is not 1")
+            packs = feed_index.get("packs")
+            check(isinstance(packs, list) and len(packs) == 1,
+                  "feed index does not list exactly one pack")
+            ids = set()
+            for entry in packs if isinstance(packs, list) else []:
+                if not isinstance(entry, dict):
+                    errors.append("feed index entry is not an object")
+                    continue
+                pack_id = entry.get("id")
+                name = entry.get("file")
+                check(isinstance(pack_id, str) and pack_id not in ids,
+                      f"feed index repeats or loses pack id {pack_id!r}")
+                if isinstance(pack_id, str):
+                    ids.add(pack_id)
+                if not isinstance(name, str):
+                    errors.append("feed index entry has no file")
+                    continue
+                feed_expected.add(name)
+                pack_path = feed_root / name
+                check(pack_path.is_file(), f"recipe-packs/{name} is missing")
+                if pack_path.is_file():
+                    raw = pack_path.read_bytes()
+                    check(entry.get("sha256") == hashlib.sha256(raw).hexdigest(),
+                          f"recipe-packs/{name} digest does not match the index")
+                    try:
+                        pack = json.loads(raw)
+                    except ValueError as error:
+                        errors.append(f"recipe-packs/{name} is invalid: {error}")
+                    else:
+                        check(pack.get("id") == pack_id,
+                              f"recipe-packs/{name} id does not match the index")
+                        check(pack.get("version") == entry.get("version"),
+                              f"recipe-packs/{name} version does not match the index")
+        try:
+            signature = base64.b64decode(
+                signature_path.read_text(encoding="ascii").strip(), validate=True
+            )
+        except (ValueError, base64.binascii.Error, UnicodeDecodeError) as error:
+            errors.append(f"recipe-packs/index.sig is not base64: {error}")
+        else:
+            with tempfile.TemporaryDirectory() as directory:
+                signature_file = Path(directory) / "index.sig"
+                signature_file.write_bytes(signature)
+                result = subprocess.run(
+                    ["openssl", "dgst", "-sha256", "-verify", str(module_key),
+                     "-signature", str(signature_file), str(index_path)],
+                    capture_output=True,
+                )
+            if result.returncode != 0:
+                errors.append(
+                    "recipe-packs/index.sig does not verify with the module public key"
+                )
+            else:
+                print("signature: recipe-packs/index.sig OK")
+    check(feed_names == feed_expected,
+          "recipe-packs/ does not carry exactly the indexed feed files")
+
 if errors:
     for message in errors:
         print(f"test-release-registry: error: {message}", file=sys.stderr)
@@ -599,9 +818,12 @@ PY
 
   documents=$(find "$work/published" -name '*.json' -type f | wc -l)
   signatures=$(find "$work/published" -name '*.sig' -type f | wc -l)
-  [ "$documents" -gt 0 ] || die "the registry branch published no documents"
-  [ "$documents" -eq "$signatures" ] ||
-    die "published $documents documents but only $signatures .sig files"
+  feed_documents=$(find "$work/published/recipe-packs" -name '*.json' -type f 2>/dev/null | wc -l)
+  [ "$documents" -gt 1 ] || die "the registry branch published no documents"
+  # Each in-band document carries its own signature field; the feed adds one detached index.sig
+  # for all of its pack documents.
+  [ "$signatures" -eq "$((documents - feed_documents + 1))" ] ||
+    die "published $documents documents (${feed_documents} feed) but only $signatures .sig files"
 }
 
 assert_no_key_material() {
@@ -621,8 +843,92 @@ assert_gh_invocations() {
   [ "$count" -eq 1 ] || die "gh release create did not pass exactly one --repo test/repo"
 }
 
+assert_feed_download() {
+  local expected="https://github.com/rookstudio/rook-modules/releases/download/$feed_tag/$feed_asset"
+  grep -qF -- "$expected" "$work/curl.log" ||
+    die "the release did not fetch $expected with curl"
+  grep -qF -- '--fail --location --proto =https --tlsv1.2 --retry 3' "$work/curl.log" ||
+    die "the feed download did not use the hardened curl flags"
+  grep -qF -- 'release download' "$work/gh.log" &&
+    die "the release attempted a cross-repository gh release download"
+  return 0
+}
+
+download_count() { wc -l < "$work/curl.log"; }
+
+assert_feed_pin() {
+  local release asset digest
+  read -r release asset digest < <(python3 - "$repo/feeds/recipes.json" <<'PY'
+import json
+import sys
+
+document = json.loads(open(sys.argv[1], encoding="utf-8").read())
+print(document["release"], document["asset"], document["sha256"])
+PY
+)
+  [ "$release" = "$feed_tag" ] || die "the fixture pin release is $release, not $feed_tag"
+  [ "$asset" = "$feed_asset" ] || die "the fixture pin asset is $asset, not $feed_asset"
+  [ "$digest" = "$feed_digest" ] || die "the pin digest does not match the fixture archive"
+  [ "$(sha256sum "$feed_releases/$release/$asset" | cut -d' ' -f1)" = "$digest" ] ||
+    die "the pinned feed archive digest does not match the archive"
+}
+
+verify_feed() {
+  python3 "$repo/scripts/verify-pack-feed.py" \
+    --feed "$1" --public-key "$repo/keys/official-module-public.pem"
+}
+
+expect_feed_rejected() {
+  local label=$1 dir=$2
+  if verify_feed "$dir" >/dev/null 2>&1; then
+    die "the feed verifier accepted $label"
+  fi
+}
+
+feed_case="$work/feed-case"
+reset_feed_case() {
+  rm -rf "$feed_case"
+  cp -a "$feed_dir" "$feed_case"
+}
+
+verify_feed "$feed_dir" >/dev/null || die "the fixture feed failed verification"
+
+reset_feed_case
+printf ' ' >> "$feed_case/external-demo.json"
+expect_feed_rejected "a tampered pack digest" "$feed_case"
+
+reset_feed_case
+: > "$feed_case/unlisted.json"
+expect_feed_rejected "an unlisted feed file" "$feed_case"
+
+reset_feed_case
+ln -s index.json "$feed_case/link.json"
+expect_feed_rejected "a symlink feed entry" "$feed_case"
+
+reset_feed_case
+python3 - "$feed_case/index.json" <<'PY'
+import json
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+document = json.loads(path.read_bytes())
+document["packs"][0]["sha256"] = document["packs"][0]["sha256"].upper()
+path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8", newline="\n")
+PY
+expect_feed_rejected "an uppercase digest" "$feed_case"
+
+reset_feed_case
+rm "$feed_case/index.sig"
+expect_feed_rejected "a missing signature" "$feed_case"
+
+reset_feed_case
+printf 'not base64!\n' > "$feed_case/index.sig"
+expect_feed_rejected "invalid signature base64" "$feed_case"
+rm -rf "$feed_case"
+
 tag=registry-v2026-12-09.1
-if ! release "$tag" > "$work/run.out" 2> "$work/run.err"; then
+if ! release "$tag" --pack-feed feeds/recipes.json > "$work/run.out" 2> "$work/run.err"; then
   printf 'test-release-registry: release %s failed\n' "$tag" >&2
   cat "$work/run.out" "$work/run.err" >&2
   exit 1
@@ -630,9 +936,143 @@ fi
 assert_no_key_material "$work/run.out" "$work/run.err"
 
 assert_assets "$tag"
+assert_feed_pin
 assert_branch_documents
 verify_branch "$tag"
 assert_gh_invocations "$tag"
+assert_feed_download
+
+pins_root="$work/pins"
+
+make_pin() {
+  local dir=$1 release_tag=$2 asset=$3 digest=$4
+  mkdir -p "$dir"
+  cat > "$dir/recipes.json" <<JSON
+{
+  "schemaVersion": 1,
+  "id": "recipes",
+  "release": "$release_tag",
+  "asset": "$asset",
+  "sha256": "$digest"
+}
+JSON
+  printf '%s\n' "$dir/recipes.json"
+}
+
+make_bad_archive() {
+  local archive=$1 mode=$2
+  python3 - "$archive" "$mode" <<'PY'
+import io
+import sys
+import tarfile
+
+path, mode = sys.argv[1], sys.argv[2]
+data = b'{"schema":1,"kind":"game-pack","id":"bad","version":"1.0.0","game":{"storageKey":"bad"}}\n'
+
+
+def add(tar, name, kind="file"):
+    info = tarfile.TarInfo(name)
+    if kind == "file":
+        info.size = len(data)
+        info.mode = 0o644
+        tar.addfile(info, io.BytesIO(data))
+    elif kind == "sym":
+        info.type = tarfile.SYMTYPE
+        info.linkname = "index.json"
+        info.mode = 0o777
+        tar.addfile(info)
+    elif kind == "hard":
+        info.type = tarfile.LNKTYPE
+        info.linkname = "recipe-packs/index.json"
+        info.mode = 0o644
+        tar.addfile(info)
+
+
+with tarfile.open(path, "w:gz") as tar:
+    if mode == "parent":
+        add(tar, "recipe-packs/../evil.json")
+    elif mode == "absolute":
+        add(tar, "/recipe-packs/index.json")
+    elif mode == "symlink":
+        add(tar, "recipe-packs/link.json", "sym")
+    elif mode == "hardlink":
+        add(tar, "recipe-packs/hard.json", "hard")
+    elif mode == "nested":
+        add(tar, "recipe-packs/sub/index.json")
+    elif mode == "outside":
+        add(tar, "evil/index.json")
+    else:
+        raise SystemExit(f"unknown mode {mode}")
+PY
+}
+
+expect_feed_failure() {
+  local label=$1 tag=$2 expected=$3 pin=$4
+  local branch_before tags_before index_before status
+  branch_before=$(git --git-dir="$remote" rev-parse "$branch_ref")
+  tags_before=$(wc -l < "$work/gh.tags")
+  index_before=$(sha256sum "$repo/index.json" | cut -d' ' -f1)
+  set +e
+  release "$tag" --pack-feed "$pin" > "$work/fail.out" 2> "$work/fail.err"
+  status=$?
+  set -e
+  [ "$status" -ne 0 ] || die "$label was accepted"
+  grep -qF -- "$expected" "$work/fail.err" || {
+    printf 'test-release-registry: %s: missing error %s\n' "$label" "$expected" >&2
+    cat "$work/fail.out" "$work/fail.err" >&2
+    die "$label did not fail for the expected reason"
+  }
+  [ "$(git --git-dir="$remote" rev-parse "$branch_ref")" = "$branch_before" ] ||
+    die "$label moved the registry branch"
+  [ "$(wc -l < "$work/gh.tags")" -eq "$tags_before" ] || die "$label created a release"
+  [ ! -d "$assets/$tag" ] || die "$label published assets"
+  [ "$(sha256sum "$repo/index.json" | cut -d' ' -f1)" = "$index_before" ] ||
+    die "$label rebuilt the generated index"
+  assert_no_key_material "$work/fail.out" "$work/fail.err"
+}
+
+template_pin=$(make_pin "$pins_root/template" "$feed_tag" "$feed_asset" "$(printf '0%.0s' {1..64})")
+curl_before=$(download_count)
+expect_feed_failure "template pin" registry-vbad-template.1 "unpinned template" "$template_pin"
+[ "$(download_count)" -eq "$curl_before" ] ||
+  die "the template pin triggered a feed download"
+
+wrong_digest_pin=$(make_pin "$pins_root/wrong-digest" "$feed_tag" "$feed_asset" "$(printf '1%.0s' {1..64})")
+expect_feed_failure "wrong pin digest" registry-vbad-digest.1 \
+  "does not match the pin" "$wrong_digest_pin"
+
+for mode in parent absolute symlink hardlink nested outside; do
+  bad_tag="modules-vbad-$mode.1"
+  bad_asset="recipe-packs-$bad_tag.tar.gz"
+  mkdir -p "$feed_releases/$bad_tag"
+  make_bad_archive "$feed_releases/$bad_tag/$bad_asset" "$mode"
+  bad_digest=$(sha256sum "$feed_releases/$bad_tag/$bad_asset" | cut -d' ' -f1)
+  bad_pin=$(make_pin "$pins_root/archive-$mode" "$bad_tag" "$bad_asset" "$bad_digest")
+  case "$mode" in
+    parent|absolute) expected="unsafe member" ;;
+    symlink|hardlink) expected="is a link" ;;
+    nested) expected="nested member" ;;
+    outside) expected="outside recipe-packs/" ;;
+  esac
+  expect_feed_failure "archive $mode" "registry-vbad-$mode.1" "$expected" "$bad_pin"
+done
+
+wrong_feed_source="$work/wrong-feed"
+mkdir -p "$wrong_feed_source"
+cp -a "$feed_dir" "$wrong_feed_source/recipe-packs"
+openssl dgst -sha256 -sign "$work/private/module-wrong.pem" \
+  -out "$work/wrong-index.sig.der" "$wrong_feed_source/recipe-packs/index.json"
+base64 -w0 "$work/wrong-index.sig.der" > "$wrong_feed_source/recipe-packs/index.sig"
+printf '\n' >> "$wrong_feed_source/recipe-packs/index.sig"
+wrong_tag=modules-vbad-signature.1
+wrong_asset="recipe-packs-$wrong_tag.tar.gz"
+mkdir -p "$feed_releases/$wrong_tag"
+tar -C "$wrong_feed_source" -czf "$feed_releases/$wrong_tag/$wrong_asset" recipe-packs
+wrong_feed_digest=$(sha256sum "$feed_releases/$wrong_tag/$wrong_asset" | cut -d' ' -f1)
+wrong_key_pin=$(make_pin "$pins_root/wrong-key" "$wrong_tag" "$wrong_asset" "$wrong_feed_digest")
+expect_feed_failure "wrong feed signing key" registry-vbad-signature.1 \
+  "does not verify" "$wrong_key_pin"
+
 
 branch_before=$(git --git-dir="$remote" rev-parse "$branch_ref")
 index_before=$(sha256sum "$repo/index.json" | cut -d' ' -f1)
@@ -641,7 +1081,7 @@ creates_before=$(grep -cF -- "release create $tag " "$work/gh.log" || true)
 [ "$creates_before" -ge 1 ] || die "fake gh never saw a release creation"
 
 set +e
-release "$tag" > "$work/again.out" 2> "$work/again.err"
+release "$tag" --pack-feed feeds/recipes.json > "$work/again.out" 2> "$work/again.err"
 again_status=$?
 set -e
 [ "$again_status" -ne 0 ] || die "a second release with the immutable tag $tag was accepted"
@@ -660,7 +1100,7 @@ assert_no_key_material "$work/again.out" "$work/again.err"
   die "the repeated release did not check gh release view before publishing"
 
 tag2=registry-v2026-12-09.2
-if ! release "$tag2" > "$work/run2.out" 2> "$work/run2.err"; then
+if ! release "$tag2" --pack-feed feeds/recipes.json > "$work/run2.out" 2> "$work/run2.err"; then
   printf 'test-release-registry: release %s failed\n' "$tag2" >&2
   cat "$work/run2.out" "$work/run2.err" >&2
   exit 1
@@ -668,6 +1108,7 @@ fi
 assert_no_key_material "$work/run2.out" "$work/run2.err"
 assert_assets "$tag"
 assert_assets "$tag2"
+assert_feed_pin
 assert_branch_documents
 [ "$(git --git-dir="$remote" rev-list --count "$branch_ref")" -eq 2 ] ||
   die "the second release did not append exactly one branch commit"
@@ -675,5 +1116,26 @@ assert_branch_documents
   die "the second release rewrote the branch history instead of appending"
 verify_branch "$tag2"
 assert_gh_invocations "$tag2"
+assert_feed_download
+
+branch_before3=$(git --git-dir="$remote" rev-parse "$branch_ref")
+downloads_before3=$(download_count)
+tag3=registry-v2026-12-09.3
+if ! release "$tag3" --pack-feed-dir "$feed_dir" > "$work/run3.out" 2> "$work/run3.err"; then
+  printf 'test-release-registry: offline release %s failed\n' "$tag3" >&2
+  cat "$work/run3.out" "$work/run3.err" >&2
+  exit 1
+fi
+assert_no_key_material "$work/run3.out" "$work/run3.err"
+[ "$(download_count)" -eq "$downloads_before3" ] ||
+  die "the --pack-feed-dir release performed a feed download"
+assert_assets "$tag3"
+assert_branch_documents
+[ "$(git --git-dir="$remote" rev-list --count "$branch_ref")" -eq 3 ] ||
+  die "the offline --pack-feed-dir release did not append exactly one branch commit"
+[ "$(git --git-dir="$remote" rev-parse "$branch_ref^")" = "$branch_before3" ] ||
+  die "the offline release rewrote the branch history instead of appending"
+verify_branch "$tag3"
+assert_gh_invocations "$tag3"
 
 printf 'RELEASE REGISTRY E2E OK\n'

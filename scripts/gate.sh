@@ -323,6 +323,52 @@ done
 # Release-path checks. The static check proves the tag workflow and RELEASING.md still agree; the
 # harness runs the real release script against a local bare remote and a fake gh. Both stay
 # offline, so a release defect fails pull requests before a tag is ever pushed.
+if ! python3 - feeds/recipes.json <<'PY'
+import json
+import pathlib
+import re
+import sys
+
+path = pathlib.Path(sys.argv[1])
+try:
+    document = json.loads(path.read_text(encoding="utf-8"))
+except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    sys.exit(f"{path}: {error}")
+if not isinstance(document, dict):
+    sys.exit(f"{path}: pin must be an object")
+expected = ["asset", "id", "release", "schemaVersion", "sha256"]
+if sorted(document) != expected:
+    sys.exit(f"{path}: pin must carry exactly " + ", ".join(expected))
+if document["schemaVersion"] != 1 or isinstance(document["schemaVersion"], bool):
+    sys.exit(f"{path}: schemaVersion must be 1")
+if document["id"] != path.stem:
+    sys.exit(f"{path}: id must be {path.stem!r}")
+if (
+    not isinstance(document["release"], str)
+    or re.fullmatch(r"modules-v[0-9A-Za-z][0-9A-Za-z._-]*", document["release"]) is None
+):
+    sys.exit(f"{path}: release must be a modules-v* tag")
+if (
+    not isinstance(document["asset"], str)
+    or re.fullmatch(r"recipe-packs-[0-9A-Za-z._-]+\.tar\.gz", document["asset"]) is None
+):
+    sys.exit(f"{path}: asset must be a recipe-packs-*.tar.gz basename")
+if (
+    not isinstance(document["sha256"], str)
+    or re.fullmatch(r"[0-9a-f]{64}", document["sha256"]) is None
+):
+    sys.exit(f"{path}: sha256 must be 64 lowercase hex characters")
+if document["sha256"] == "0" * 64:
+    print(
+        "gate: warning: feeds/recipes.json is an unpinned template; "
+        "a tagged release refuses it until the modules asset digest is committed",
+        file=sys.stderr,
+    )
+PY
+then
+  fail "feeds/recipes.json is invalid"
+fi
+
 if ! ./scripts/check-release-workflow.sh >/dev/null; then
   fail "scripts/check-release-workflow.sh failed"
 fi

@@ -6,16 +6,23 @@
 #
 # Usage: scripts/release-registry.sh <tag> [--key PEM] [--public-key PEM]
 #          [--relay-key PEM] [--relay-public-key PEM] [--repo owner/name] [--branch NAME]
+#          [--pack-feed PIN] [--pack-feed-dir DIR] [--pack-feed-repo owner/name]
 # Packages must already be staged under registries/*/packages/. The relay directory and relay
 # revocation feed are built from relays/source.json and relays/revoked.json and signed with the
 # registry key unless --relay-key overrides it; a missing source skips that document with a
 # warning.
+#
+# The recipe-pack feed is signed pack data, not a package kind. A tagged release imports it from
+# the immutable modules release asset named by --pack-feed (default feeds/recipes.json), verifies
+# the archive digest, the feed signature and every pack digest, and copies the feed to
+# recipe-packs/ on the registry branch. --pack-feed-dir imports an already extracted feed for an
+# offline or manual release.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 tag=${1:-}
 [ -n "$tag" ] || {
-  printf 'Usage: %s <tag> [--key PEM] [--public-key PEM] [--relay-key PEM] [--relay-public-key PEM] [--repo owner/name] [--branch NAME]\n' "$0" >&2
+  printf 'Usage: %s <tag> [--key PEM] [--public-key PEM] [--relay-key PEM] [--relay-public-key PEM] [--repo owner/name] [--branch NAME] [--pack-feed PIN] [--pack-feed-dir DIR] [--pack-feed-repo owner/name]\n' "$0" >&2
   exit 2
 }
 shift
@@ -25,6 +32,11 @@ public_key="keys/official-registry-public.pem"
 relay_key=""
 relay_public_key=""
 revocation_public_key="keys/official-revocation-public.pem"
+pack_public_key="keys/official-module-public.pem"
+pack_feed="feeds/recipes.json"
+pack_feed_given=0
+pack_feed_dir=""
+pack_feed_repo="rookstudio/rook-modules"
 repo="rookstudio/rook-registry"
 branch="registry"
 while [ "$#" -gt 0 ]; do
@@ -59,6 +71,22 @@ while [ "$#" -gt 0 ]; do
       branch="$2"
       shift 2
       ;;
+    --pack-feed)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --pack-feed needs a pin path\n' >&2; exit 2; }
+      pack_feed="$2"
+      pack_feed_given=1
+      shift 2
+      ;;
+    --pack-feed-dir)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --pack-feed-dir needs a feed directory\n' >&2; exit 2; }
+      pack_feed_dir="$2"
+      shift 2
+      ;;
+    --pack-feed-repo)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --pack-feed-repo needs owner/name\n' >&2; exit 2; }
+      pack_feed_repo="$2"
+      shift 2
+      ;;
     *)
       printf 'release-registry: unknown argument %s\n' "$1" >&2
       exit 2
@@ -70,16 +98,19 @@ done
 [ -n "$relay_public_key" ] || relay_public_key="$public_key"
 
 relay_scratch=""
+feed_scratch=""
 worktree=""
 cleanup() {
   [ -z "$worktree" ] || {
     git worktree remove --force "$worktree" >/dev/null 2>&1 || rm -rf "$worktree"
   }
   [ -z "$relay_scratch" ] || rm -rf "$relay_scratch"
+  [ -z "$feed_scratch" ] || rm -rf "$feed_scratch"
 }
 trap cleanup EXIT
 
 command -v gh >/dev/null || { printf 'release-registry: gh is required\n' >&2; exit 1; }
+command -v curl >/dev/null || { printf 'release-registry: curl is required\n' >&2; exit 1; }
 command -v python3 >/dev/null || { printf 'release-registry: python3 is required\n' >&2; exit 1; }
 command -v openssl >/dev/null || { printf 'release-registry: openssl is required\n' >&2; exit 1; }
 
@@ -193,6 +224,165 @@ else
   printf 'release-registry: warning: relays/revoked.json is absent; skipping the relay revocation feed\n' >&2
 fi
 
+# Import the signed recipe-pack feed before any release or branch effect. The feed is pinned by a
+# modules release asset digest, so a bad download, a tampered archive or a missing signature fails
+# the release before a tag is created. The archive is scratch only: only recipe-packs/ documents
+# reach the registry branch.
+if [ -n "$pack_feed_dir" ] && [ "$pack_feed_given" -eq 1 ]; then
+  printf 'release-registry: pass either --pack-feed or --pack-feed-dir, not both\n' >&2
+  exit 2
+fi
+[ -f "$pack_public_key" ] || {
+  printf 'release-registry: module public key %s is missing\n' "$pack_public_key" >&2
+  exit 1
+}
+
+feed_dir=""
+if [ -n "$pack_feed_dir" ]; then
+  [ -d "$pack_feed_dir" ] || {
+    printf 'release-registry: pack feed directory %s is missing\n' "$pack_feed_dir" >&2
+    exit 1
+  }
+  feed_dir=$(cd "$pack_feed_dir" && pwd -P)
+  printf 'release-registry: importing the pack feed from %s\n' "$feed_dir" >&2
+else
+  [ -f "$pack_feed" ] || {
+    printf 'release-registry: pack feed pin %s is missing; pass --pack-feed or --pack-feed-dir\n' "$pack_feed" >&2
+    exit 1
+  }
+  if ! pin=$(python3 - "$pack_feed" <<'PY'
+import json
+import pathlib
+import re
+import sys
+
+path = pathlib.Path(sys.argv[1])
+try:
+    document = json.loads(path.read_text(encoding="utf-8"))
+except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    sys.exit(f"release-registry: {path}: {error}")
+if not isinstance(document, dict):
+    sys.exit(f"release-registry: {path}: pin must be an object")
+expected = ["asset", "id", "release", "schemaVersion", "sha256"]
+if sorted(document) != expected:
+    sys.exit(
+        f"release-registry: {path}: pin must carry exactly "
+        + ", ".join(expected)
+    )
+if document["schemaVersion"] != 1 or isinstance(document["schemaVersion"], bool):
+    sys.exit(f"release-registry: {path}: schemaVersion must be 1")
+if document["id"] != path.stem:
+    sys.exit(f"release-registry: {path}: id must be {path.stem!r}")
+if (
+    not isinstance(document["release"], str)
+    or re.fullmatch(r"modules-v[0-9A-Za-z][0-9A-Za-z._-]*", document["release"]) is None
+):
+    sys.exit(f"release-registry: {path}: release must be a modules-v* tag")
+if (
+    not isinstance(document["asset"], str)
+    or re.fullmatch(r"recipe-packs-[0-9A-Za-z._-]+\.tar\.gz", document["asset"]) is None
+):
+    sys.exit(f"release-registry: {path}: asset must be a recipe-packs-*.tar.gz basename")
+if (
+    not isinstance(document["sha256"], str)
+    or re.fullmatch(r"[0-9a-f]{64}", document["sha256"]) is None
+):
+    sys.exit(f"release-registry: {path}: sha256 must be 64 lowercase hex characters")
+if document["sha256"] == "0" * 64:
+    sys.exit(
+        f"release-registry: {path}: this pin is an unpinned template; "
+        "pin the immutable modules release asset digest before a registry tag"
+    )
+print("\t".join([document["release"], document["asset"], document["sha256"]]))
+PY
+  ); then
+    exit 1
+  fi
+  IFS=$'\t' read -r feed_release feed_asset feed_digest <<< "$pin"
+
+  feed_scratch=$(mktemp -d "${TMPDIR:-/tmp}/rook-pack-feed.XXXXXX")
+  download="$feed_scratch/download"
+  extract="$feed_scratch/extract"
+  mkdir -p "$download" "$extract"
+
+  # The tagged registry workflow authenticates with a repository-scoped token, which cannot read
+  # another repository. The modules release asset is public, so fetch its canonical URL with curl
+  # and bind it by digest; no token and no cross-repository API call.
+  feed_url="https://github.com/$pack_feed_repo/releases/download/$feed_release/$feed_asset"
+  archive="$download/$feed_asset"
+  curl --fail --location --proto '=https' --tlsv1.2 --retry 3 --silent --show-error \
+    --output "$archive" "$feed_url"
+  [ -f "$archive" ] || {
+    printf 'release-registry: %s did not download %s from %s\n' "$feed_release" "$feed_asset" "$pack_feed_repo" >&2
+    exit 1
+  }
+  downloaded=$(find "$download" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
+  [ "$downloaded" = "$feed_asset" ] || {
+    printf 'release-registry: the pack feed download carried unexpected files: %s\n' "$downloaded" >&2
+    exit 1
+  }
+  actual=$(sha256sum "$archive" | cut -d' ' -f1)
+  [ "$actual" = "$feed_digest" ] || {
+    printf 'release-registry: %s digest %s does not match the pin %s\n' "$feed_asset" "$actual" "$feed_digest" >&2
+    exit 1
+  }
+
+  # Reject unsafe archive members before extraction: exactly one recipe-packs/ directory with flat
+  # regular files, no links, no absolute or parent-relative names, no nested directories.
+  if ! python3 - "$archive" <<'PY'
+import sys
+import tarfile
+
+path = sys.argv[1]
+try:
+    archive = tarfile.open(path)
+except (OSError, tarfile.TarError) as error:
+    sys.exit(f"release-registry: {path}: {error}")
+with archive:
+    members = archive.getmembers()
+if not members:
+    sys.exit(f"release-registry: {path}: archive is empty")
+files = []
+seen = set()
+for member in members:
+    name = member.name
+    if "\0" in name or name.startswith("/"):
+        sys.exit(f"release-registry: {path}: unsafe member {name!r}")
+    parts = name.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        sys.exit(f"release-registry: {path}: unsafe member {name!r}")
+    if parts[0] != "recipe-packs":
+        sys.exit(f"release-registry: {path}: member {name!r} is outside recipe-packs/")
+    if member.issym() or member.islnk():
+        sys.exit(f"release-registry: {path}: member {name!r} is a link")
+    if member.isdir():
+        if parts != ["recipe-packs"]:
+            sys.exit(f"release-registry: {path}: nested directory {name!r} is not allowed")
+        continue
+    if not member.isfile():
+        sys.exit(f"release-registry: {path}: member {name!r} is not a regular file")
+    if len(parts) != 2:
+        sys.exit(f"release-registry: {path}: nested member {name!r} is not allowed")
+    if parts[1] in seen:
+        sys.exit(f"release-registry: {path}: duplicate member {name!r}")
+    seen.add(parts[1])
+    files.append(parts[1])
+if not files:
+    sys.exit(f"release-registry: {path}: archive carries no feed files")
+PY
+  then
+    exit 1
+  fi
+  tar -xzf "$archive" -C "$extract" --no-same-owner
+  feed_dir="$extract/recipe-packs"
+  [ -d "$feed_dir" ] || {
+    printf 'release-registry: %s did not extract recipe-packs/\n' "$feed_asset" >&2
+    exit 1
+  }
+fi
+
+python3 scripts/verify-pack-feed.py --feed "$feed_dir" --public-key "$pack_public_key" >&2
+
 assets=()
 while IFS= read -r -d '' archive; do
   assets+=("$archive")
@@ -240,6 +430,9 @@ fi
 if [ -n "$relay_revocations" ]; then
   cp "$relay_revocations" "$worktree/relay-revocations.json"
 fi
+rm -rf "$worktree/recipe-packs"
+mkdir -p "$worktree/recipe-packs"
+cp -a "$feed_dir/." "$worktree/recipe-packs/"
 for registry in registries/*/registry.json; do
   [ -f "$registry" ] || continue
   id=$(basename "$(dirname "$registry")")
@@ -266,3 +459,5 @@ if [ -n "$relay_revocations" ]; then
   printf 'relay revocations: https://raw.githubusercontent.com/%s/%s/relay-revocations.json\n' "$repo" "$branch"
   printf 'relay revocation mirror: https://cdn.jsdelivr.net/gh/%s@%s/relay-revocations.json\n' "$repo" "$branch"
 fi
+printf 'recipe packs: https://raw.githubusercontent.com/%s/%s/recipe-packs/index.json\n' "$repo" "$branch"
+printf 'recipe pack mirror: https://cdn.jsdelivr.net/gh/%s@%s/recipe-packs/index.json\n' "$repo" "$branch"

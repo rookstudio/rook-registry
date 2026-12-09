@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry-index",
   "name": "Rook official registries",
-  "issuedAt": "2026-12-08T09:48:18.0000000+00:00",
-  "expiresAt": "2027-03-08T09:48:18.0000000+00:00",
+  "issuedAt": "2026-12-09T23:10:13.0000000+00:00",
+  "expiresAt": "2027-03-09T23:10:13.0000000+00:00",
   "registries": [
     {
       "id": "accounts",
@@ -11,7 +11,7 @@
       "url": "registries/accounts/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "6d84bbdb428c5e0e451018206ba446e043dab8c2fe4eb5345d951f684c26d8b6",
+      "sha256": "ec90c093b6b5750546bc07ab422f82a49946606e2e636451a2d67920353a3bc8",
       "tags": [
         "accounts",
         "microsoft",
@@ -25,7 +25,7 @@
       "url": "registries/discord/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "e26888c8a80a8eb9e15570084522b95013cb5862d21984b39137e4c18125b6a2",
+      "sha256": "3b9a0ac91b1a88e8be504bdf057ff33b4a5ba8e70e19e85941cc3e84bce7925e",
       "tags": [
         "discord",
         "presence",
@@ -40,7 +40,7 @@
       "url": "registries/drg/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "7e8c8abe610b38af310694629b10e509c610f78ab83b0162aed250d4dc814f24",
+      "sha256": "e3827e3fce7544a6b54a83836f44a492a28a4f79cabf2aa7cd207c8fb9cf0048",
       "tags": [
         "game",
         "steam",
@@ -55,7 +55,7 @@
       "url": "registries/hytale/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "47b6c6b3a40a7456b96b9f2653d8c361d546bb706ef6b2b4d4b70ec446e6f1fc",
+      "sha256": "d48252a8ead3d04110b6cd8970e12b44f562ba486ee8b361995392afbf6ca579",
       "tags": [
         "game",
         "hytale",
@@ -69,7 +69,7 @@
       "url": "registries/library/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "06fd8ab19a36b2e1513acdb9bf4eb5589e27519c67d44d59424fc110da5b5eb6",
+      "sha256": "bd8e85398570c502f1bf8e1e90b6e364825815a35fff75a6d4da509259b12444",
       "tags": [
         "local",
         "wine",
@@ -87,7 +87,7 @@
       "url": "registries/minecraft/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "168162fa25d128dc91877a8beb4789ac10d520378a1dc5314d3d38ec0b243fe2",
+      "sha256": "4110b869595b1187cbd144e7df2e1baa055e9dba898cbaa15a2990e28b2ee00f",
       "tags": [
         "game",
         "java",
@@ -101,7 +101,7 @@
       "url": "registries/netplay/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "abd984cc4290cd50cfd6cd3a12894fcd278953aa35a58cd3d0e128fe72d855b1",
+      "sha256": "912aebb394999193606b59030f60b3e478876852dfac40f8837f3b1fc52407f9",
       "tags": [
         "netplay",
         "co-op",
@@ -116,7 +116,7 @@
       "url": "registries/recipes/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "62cbe3004249ea0a37873d288dd2f0e3ba2ce25eb065c91d150f1bb0e8f8ec0f",
+      "sha256": "5ddeb099286a37bd3d3d3056bfb2d6c0fdc22bba0a9a9d0f39357e808688f3e3",
       "tags": [
         "game-packs",
         "bepinex",
@@ -130,7 +130,7 @@
       "url": "registries/rimworld/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "1b4c68ba46c71c335b83822f97cf4b272537d88a12bd11582fd398fba8c91f34",
+      "sha256": "3c2b7c2d271ea55469f58c5856be1a07726cbd3177d20abf2a302b449eddb282",
       "tags": [
         "game",
         "mods",
@@ -144,7 +144,7 @@
       "url": "registries/ss14/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "6edc067b3365db0d5e6f55daecf7d41e8611acf91d7a160ffb5432386ac4c824",
+      "sha256": "5b596a9676c7e881c9cf2bb864648d6a8110824a20f854d5d32c9f61d5dc48b6",
       "tags": [
         "game",
         "ss14",
@@ -159,7 +159,7 @@
       "url": "registries/steam/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "afc56ad0e23f5ac99d781c7395260b093e1d3133c1d547a9082ea91b6e0f0600",
+      "sha256": "91b282985d9258e1cca1f4309103f8150b149380797243c363cf40773834a1cb",
       "tags": [
         "steam",
         "launch",
@@ -174,7 +174,7 @@
       "url": "registries/sunrise/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "fe8586040afb94caacc3a91e6191973e4d952183b3e6ed1fb863346ed3014da0",
+      "sha256": "69fc87c59760d71c0304f85c714e15b0bc1bdd2347d8b9cfcbf236c48ee688f5",
       "tags": [
         "game",
         "instances"
@@ -187,7 +187,7 @@
       "url": "registries/terraria/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "65364c06492a684cad4679c74ae2ff0963c1ed6467fb41d440da86713f99526a",
+      "sha256": "6484567bdd0a04022a66c119db1e03542149ca3f70793778c7d0a0d49b2f19b7",
       "tags": [
         "game",
         "steam",
@@ -197,5 +197,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIGlL0dO4TWTqO+e4VNvyxy48IWtPXcdFQtG5VzgWcmcmAiBRy0RzAdbpY2Ww0HeMOI1/UbADZjwN1pWBKJ+1Zmugjw=="
+  "signature": "MEUCIQDVnTOmVb2lQ78bQ/qGc4NZfwYG5mOhW+6yS4ZiqGFdZAIgMwjyksV7J3E5zQ2ktibuHqABK3iYt0tTNb4iIH1TYk4="
 }

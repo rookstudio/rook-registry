@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "skul-the-hero-slayer",
+  "version": "1.0.3",
+  "displayName": "Skul: The Hero Slayer",
+  "aliases": [
+    "SkulTheHeroSlayer"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "skul-the-hero-slayer"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 1147560
+      }
+    ],
+    "processNames": [
+      "Skul.exe"
+    ],
+    "executables": [
+      "Skul.exe"
+    ],
+    "userDataFolder": "Skul_Data",
+    "storageKey": "skul-the-hero-slayer"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "skul-the-hero-slayer"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "BepInEx",
+      "name": "BepInExPack_Skul",
+      "version": "5.4.2100",
+      "sha256": "e9303ab6a00590ef95309927b06def03b798184b9bd41cb9c8f1319119747391"
+    },
+    "rootFolder": "BepInExPack",
+    "extraRoots": [
+      "2020.3.34"
+    ],
+    "topLevelFiles": [
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      "2020.3.34/Microsoft.CSharp.dll",
+      "2020.3.34/Mono.Posix.dll",
+      "2020.3.34/Mono.Security.dll",
+      "2020.3.34/System.Configuration.dll",
+      "2020.3.34/System.Core.dll",
+      "2020.3.34/System.Data.dll",
+      "2020.3.34/System.Net.Http.dll",
+      "2020.3.34/System.Numerics.dll",
+      "2020.3.34/System.Runtime.Serialization.dll",
+      "2020.3.34/System.Security.dll",
+      "2020.3.34/System.Xml.Linq.dll",
+      "2020.3.34/System.Xml.dll",
+      "2020.3.34/System.dll",
+      "2020.3.34/UnityEngine.AIModule.dll",
+      "2020.3.34/UnityEngine.AccessibilityModule.dll",
+      "2020.3.34/UnityEngine.AndroidJNIModule.dll",
+      "2020.3.34/UnityEngine.AnimationModule.dll",
+      "2020.3.34/UnityEngine.AssetBundleModule.dll",
+      "2020.3.34/UnityEngine.AudioModule.dll",
+      "2020.3.34/UnityEngine.ClothModule.dll",
+      "2020.3.34/UnityEngine.ClusterInputModule.dll",
+      "2020.3.34/UnityEngine.ClusterRendererModule.dll",
+      "2020.3.34/UnityEngine.CoreModule.dll",
+      "2020.3.34/UnityEngine.CrashReportingModule.dll",
+      "2020.3.34/UnityEngine.DSPGraphModule.dll",
+      "2020.3.34/UnityEngine.DirectorModule.dll",
+      "2020.3.34/UnityEngine.GIModule.dll",
+      "2020.3.34/UnityEngine.GameCenterModule.dll",
+      "2020.3.34/UnityEngine.GridModule.dll",
+      "2020.3.34/UnityEngine.HotReloadModule.dll",
+      "2020.3.34/UnityEngine.IMGUIModule.dll",
+      "2020.3.34/UnityEngine.ImageConversionModule.dll",
+      "2020.3.34/UnityEngine.InputLegacyModule.dll",
+      "2020.3.34/UnityEngine.InputModule.dll",
+      "2020.3.34/UnityEngine.JSONSerializeModule.dll",
+      "2020.3.34/UnityEngine.LocalizationModule.dll",
+      "2020.3.34/UnityEngine.ParticleSystemModule.dll",
+      "2020.3.34/UnityEngine.PerformanceReportingModule.dll",
+      "2020.3.34/UnityEngine.Physics2DModule.dll",
+      "2020.3.34/UnityEngine.PhysicsModule.dll",
+      "2020.3.34/UnityEngine.ProfilerModule.dll",
+      "2020.3.34/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+      "2020.3.34/UnityEngine.ScreenCaptureModule.dll",
+      "2020.3.34/UnityEngine.SharedInternalsModule.dll",
+      "2020.3.34/UnityEngine.SpriteMaskModule.dll",
+      "2020.3.34/UnityEngine.SpriteShapeModule.dll",
+      "2020.3.34/UnityEngine.StreamingModule.dll",
+      "2020.3.34/UnityEngine.SubstanceModule.dll",
+      "2020.3.34/UnityEngine.SubsystemsModule.dll",
+      "2020.3.34/UnityEngine.TLSModule.dll",
+      "2020.3.34/UnityEngine.TerrainModule.dll",
+      "2020.3.34/UnityEngine.TerrainPhysicsModule.dll",
+      "2020.3.34/UnityEngine.TextCoreModule.dll",
+      "2020.3.34/UnityEngine.TextRenderingModule.dll",
+      "2020.3.34/UnityEngine.TilemapModule.dll",
+      "2020.3.34/UnityEngine.UIElementsModule.dll",
+      "2020.3.34/UnityEngine.UIElementsNativeModule.dll",
+      "2020.3.34/UnityEngine.UIModule.dll",
+      "2020.3.34/UnityEngine.UNETModule.dll",
+      "2020.3.34/UnityEngine.UmbraModule.dll",
+      "2020.3.34/UnityEngine.UnityAnalyticsModule.dll",
+      "2020.3.34/UnityEngine.UnityConnectModule.dll",
+      "2020.3.34/UnityEngine.UnityCurlModule.dll",
+      "2020.3.34/UnityEngine.UnityTestProtocolModule.dll",
+      "2020.3.34/UnityEngine.UnityWebRequestAssetBundleModule.dll",
+      "2020.3.34/UnityEngine.UnityWebRequestAudioModule.dll",
+      "2020.3.34/UnityEngine.UnityWebRequestModule.dll",
+      "2020.3.34/UnityEngine.UnityWebRequestTextureModule.dll",
+      "2020.3.34/UnityEngine.UnityWebRequestWWWModule.dll",
+      "2020.3.34/UnityEngine.VFXModule.dll",
+      "2020.3.34/UnityEngine.VRModule.dll",
+      "2020.3.34/UnityEngine.VehiclesModule.dll",
+      "2020.3.34/UnityEngine.VideoModule.dll",
+      "2020.3.34/UnityEngine.VirtualTexturingModule.dll",
+      "2020.3.34/UnityEngine.WindModule.dll",
+      "2020.3.34/UnityEngine.XRModule.dll",
+      "2020.3.34/UnityEngine.dll",
+      "2020.3.34/mscorlib.dll",
+      "2020.3.34/netstandard.dll",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

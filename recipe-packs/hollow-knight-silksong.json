@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "hollow-knight-silksong",
+  "version": "1.0.4",
+  "displayName": "Hollow Knight: Silksong",
+  "aliases": [
+    "HollowKnightSilksong"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "hollow-knight-silksong"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 1030300
+      }
+    ],
+    "processNames": [
+      "Hollow Knight Silksong.exe",
+      "Hollow Knight Silksong.app",
+      "Hollow Knight Silksong"
+    ],
+    "executables": [
+      "Hollow Knight Silksong.exe",
+      "Hollow Knight Silksong.app",
+      "Hollow Knight Silksong"
+    ],
+    "userDataFolder": "Hollow Knight Silksong_Data",
+    "storageKey": "hollow-knight-silksong"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "hollow-knight-silksong"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "silksong_modding",
+      "name": "BepInExPack_Silksong",
+      "version": "1.0.3",
+      "sha256": "a343275c6953ff12233e059d6d406fbdb9faf795fa695f12d5e7ad5c70fb6da7"
+    },
+    "rootFolder": "BepInExPack",
+    "extraRoots": [],
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "libdoorstop.dylib",
+      "libdoorstop.so",
+      "run_bepinex.sh",
+      "steam_appid.txt",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "libdoorstop.dylib",
+      "libdoorstop.so",
+      "run_bepinex.sh",
+      "steam_appid.txt",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

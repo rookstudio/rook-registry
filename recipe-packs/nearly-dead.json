@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "nearly-dead",
+  "version": "1.0.2",
+  "displayName": "Nearly Dead",
+  "aliases": [
+    "NearlyDead"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "nearly-dead"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex6.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 1268900
+      }
+    ],
+    "processNames": [
+      "Nearly Dead.exe"
+    ],
+    "executables": [
+      "Nearly Dead.exe"
+    ],
+    "userDataFolder": "Nearly Dead_Data",
+    "storageKey": "nearly-dead"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "nearly-dead"
+  },
+  "loader": {
+    "primitive": "bepinex6.loader",
+    "package": {
+      "owner": "BepInEx",
+      "name": "BepInExPack_NearlyDead",
+      "version": "1.0.0",
+      "sha256": "c12ae58d3a597ed4e47b9a5c73b85fceb9bea937ee4f8dd50b6a3f50a71779c7"
+    },
+    "rootFolder": "BepInExPack_NearlyDead",
+    "extraRoots": [
+      "mono"
+    ],
+    "topLevelFiles": [
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/AssemblyUnhollower.dll",
+      "BepInEx/core/BepInEx.Core.dll",
+      "BepInEx/core/BepInEx.Core.xml",
+      "BepInEx/core/BepInEx.IL2CPP.dll",
+      "BepInEx/core/BepInEx.IL2CPP.dll.config",
+      "BepInEx/core/BepInEx.Preloader.Core.dll",
+      "BepInEx/core/BepInEx.Preloader.Core.xml",
+      "BepInEx/core/Cpp2IL.Core.dll",
+      "BepInEx/core/Iced.dll",
+      "BepInEx/core/Il2Cpp.TlsAdapter.dll",
+      "BepInEx/core/Il2CppDumper.dll",
+      "BepInEx/core/IndexRange.dll",
+      "BepInEx/core/LibCpp2IL.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/SemanticVersioning.dll",
+      "BepInEx/core/UnhollowerBaseLib.dll",
+      "BepInEx/core/UnhollowerRuntimeLib.dll",
+      "doorstop_config.ini",
+      "mono/Managed/Microsoft.Bcl.AsyncInterfaces.dll",
+      "mono/Managed/Microsoft.CSharp.dll",
+      "mono/Managed/Mono.Posix.dll",
+      "mono/Managed/Mono.Security.dll",
+      "mono/Managed/System.Buffers.dll",
+      "mono/Managed/System.Configuration.dll",
+      "mono/Managed/System.Core.dll",
+      "mono/Managed/System.Data.dll",
+      "mono/Managed/System.IO.Compression.FileSystem.dll",
+      "mono/Managed/System.IO.Compression.dll",
+      "mono/Managed/System.Memory.dll",
+      "mono/Managed/System.Net.Http.dll",
+      "mono/Managed/System.Numerics.Vectors.dll",
+      "mono/Managed/System.Numerics.dll",
+      "mono/Managed/System.Reflection.Emit.ILGeneration.dll",
+      "mono/Managed/System.Reflection.Emit.Lightweight.dll",
+      "mono/Managed/System.Reflection.Emit.dll",
+      "mono/Managed/System.Runtime.CompilerServices.Unsafe.dll",
+      "mono/Managed/System.Runtime.Serialization.dll",
+      "mono/Managed/System.Text.Encodings.Web.dll",
+      "mono/Managed/System.Text.Json.dll",
+      "mono/Managed/System.Threading.Tasks.Extensions.dll",
+      "mono/Managed/System.Xml.dll",
+      "mono/Managed/System.dll",
+      "mono/Managed/mscorlib.dll",
+      "mono/Managed/netstandard.dll",
+      "mono/MonoBleedingEdge/EmbedRuntime/MonoPosixHelper.dll",
+      "mono/MonoBleedingEdge/EmbedRuntime/libmono-btls-shared.dll",
+      "mono/MonoBleedingEdge/EmbedRuntime/mono-2.0-sgen.dll",
+      "mono/MonoBleedingEdge/etc/mono/2.0/Browsers/Compat.browser",
+      "mono/MonoBleedingEdge/etc/mono/2.0/DefaultWsdlHelpGenerator.aspx",
+      "mono/MonoBleedingEdge/etc/mono/2.0/machine.config",
+      "mono/MonoBleedingEdge/etc/mono/2.0/settings.map",
+      "mono/MonoBleedingEdge/etc/mono/2.0/web.config",
+      "mono/MonoBleedingEdge/etc/mono/4.0/Browsers/Compat.browser",
+      "mono/MonoBleedingEdge/etc/mono/4.0/DefaultWsdlHelpGenerator.aspx",
+      "mono/MonoBleedingEdge/etc/mono/4.0/machine.config",
+      "mono/MonoBleedingEdge/etc/mono/4.0/settings.map",
+      "mono/MonoBleedingEdge/etc/mono/4.0/web.config",
+      "mono/MonoBleedingEdge/etc/mono/4.5/Browsers/Compat.browser",
+      "mono/MonoBleedingEdge/etc/mono/4.5/DefaultWsdlHelpGenerator.aspx",
+      "mono/MonoBleedingEdge/etc/mono/4.5/machine.config",
+      "mono/MonoBleedingEdge/etc/mono/4.5/settings.map",
+      "mono/MonoBleedingEdge/etc/mono/4.5/web.config",
+      "mono/MonoBleedingEdge/etc/mono/browscap.ini",
+      "mono/MonoBleedingEdge/etc/mono/config",
+      "mono/MonoBleedingEdge/etc/mono/mconfig/config.xml",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

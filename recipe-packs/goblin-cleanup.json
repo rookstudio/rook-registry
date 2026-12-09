@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "goblin-cleanup",
+  "version": "1.0.3",
+  "displayName": "Goblin Cleanup",
+  "aliases": [
+    "GoblinCleanup"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "goblin-cleanup"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 2748340
+      }
+    ],
+    "processNames": [
+      "Goblin Cleanup.exe"
+    ],
+    "executables": [
+      "Goblin Cleanup.exe"
+    ],
+    "userDataFolder": "Goblin Cleanup_Data",
+    "storageKey": "goblin-cleanup"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "goblin-cleanup"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "GoblinCleanupModding",
+      "name": "BepInExPack_GoblinCleanup",
+      "version": "5.4.230501",
+      "sha256": "06e658c2924d1ba357b807ea2d9b92444e514f278d91330ae1799ded6727f052"
+    },
+    "rootFolder": "BepInExPack",
+    "extraRoots": [
+      "UnstrippedCorlib"
+    ],
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "UnstrippedCorlib/Mono.Security.dll",
+      "UnstrippedCorlib/System.ComponentModel.Composition.dll",
+      "UnstrippedCorlib/System.Configuration.dll",
+      "UnstrippedCorlib/System.Core.dll",
+      "UnstrippedCorlib/System.Data.DataSetExtensions.dll",
+      "UnstrippedCorlib/System.Data.dll",
+      "UnstrippedCorlib/System.Drawing.dll",
+      "UnstrippedCorlib/System.EnterpriseServices.dll",
+      "UnstrippedCorlib/System.IO.Compression.FileSystem.dll",
+      "UnstrippedCorlib/System.IO.Compression.dll",
+      "UnstrippedCorlib/System.Net.Http.dll",
+      "UnstrippedCorlib/System.Numerics.dll",
+      "UnstrippedCorlib/System.Runtime.Serialization.dll",
+      "UnstrippedCorlib/System.Security.dll",
+      "UnstrippedCorlib/System.ServiceModel.Internals.dll",
+      "UnstrippedCorlib/System.Transactions.dll",
+      "UnstrippedCorlib/System.Xml.Linq.dll",
+      "UnstrippedCorlib/System.Xml.dll",
+      "UnstrippedCorlib/System.dll",
+      "UnstrippedCorlib/UnityEngine.AIModule.dll",
+      "UnstrippedCorlib/UnityEngine.ARModule.dll",
+      "UnstrippedCorlib/UnityEngine.AccessibilityModule.dll",
+      "UnstrippedCorlib/UnityEngine.AndroidJNIModule.dll",
+      "UnstrippedCorlib/UnityEngine.AnimationModule.dll",
+      "UnstrippedCorlib/UnityEngine.AssetBundleModule.dll",
+      "UnstrippedCorlib/UnityEngine.AudioModule.dll",
+      "UnstrippedCorlib/UnityEngine.ClothModule.dll",
+      "UnstrippedCorlib/UnityEngine.ClusterInputModule.dll",
+      "UnstrippedCorlib/UnityEngine.ClusterRendererModule.dll",
+      "UnstrippedCorlib/UnityEngine.CommandStateObserverModule.dll",
+      "UnstrippedCorlib/UnityEngine.ContentLoadModule.dll",
+      "UnstrippedCorlib/UnityEngine.CoreModule.dll",
+      "UnstrippedCorlib/UnityEngine.CrashReportingModule.dll",
+      "UnstrippedCorlib/UnityEngine.DSPGraphModule.dll",
+      "UnstrippedCorlib/UnityEngine.DirectorModule.dll",
+      "UnstrippedCorlib/UnityEngine.GameCenterModule.dll",
+      "UnstrippedCorlib/UnityEngine.GraphToolsFoundationModule.dll",
+      "UnstrippedCorlib/UnityEngine.GridModule.dll",
+      "UnstrippedCorlib/UnityEngine.HierarchyCoreModule.dll",
+      "UnstrippedCorlib/UnityEngine.IMGUIModule.dll",
+      "UnstrippedCorlib/UnityEngine.ImageConversionModule.dll",
+      "UnstrippedCorlib/UnityEngine.InputForUIModule.dll",
+      "UnstrippedCorlib/UnityEngine.InputLegacyModule.dll",
+      "UnstrippedCorlib/UnityEngine.InputModule.dll",
+      "UnstrippedCorlib/UnityEngine.JSONSerializeModule.dll",
+      "UnstrippedCorlib/UnityEngine.LocalizationModule.dll",
+      "UnstrippedCorlib/UnityEngine.MarshallingModule.dll",
+      "UnstrippedCorlib/UnityEngine.MultiplayerModule.dll",
+      "UnstrippedCorlib/UnityEngine.NVIDIAModule.dll",
+      "UnstrippedCorlib/UnityEngine.ParticleSystemModule.dll",
+      "UnstrippedCorlib/UnityEngine.PerformanceReportingModule.dll",
+      "UnstrippedCorlib/UnityEngine.Physics2DModule.dll",
+      "UnstrippedCorlib/UnityEngine.PhysicsModule.dll",
+      "UnstrippedCorlib/UnityEngine.PropertiesModule.dll",
+      "UnstrippedCorlib/UnityEngine.ScreenCaptureModule.dll",
+      "UnstrippedCorlib/UnityEngine.SharedInternalsModule.dll",
+      "UnstrippedCorlib/UnityEngine.SpriteMaskModule.dll",
+      "UnstrippedCorlib/UnityEngine.SpriteShapeModule.dll",
+      "UnstrippedCorlib/UnityEngine.StreamingModule.dll",
+      "UnstrippedCorlib/UnityEngine.SubsystemsModule.dll",
+      "UnstrippedCorlib/UnityEngine.TLSModule.dll",
+      "UnstrippedCorlib/UnityEngine.TerrainModule.dll",
+      "UnstrippedCorlib/UnityEngine.TerrainPhysicsModule.dll",
+      "UnstrippedCorlib/UnityEngine.TextCoreFontEngineModule.dll",
+      "UnstrippedCorlib/UnityEngine.TextCoreTextEngineModule.dll",
+      "UnstrippedCorlib/UnityEngine.TextRenderingModule.dll",
+      "UnstrippedCorlib/UnityEngine.TilemapModule.dll",
+      "UnstrippedCorlib/UnityEngine.UIElementsModule.dll",
+      "UnstrippedCorlib/UnityEngine.UIModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityAnalyticsCommonModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityAnalyticsModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityConnectModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityCurlModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityWebRequestAssetBundleModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityWebRequestAudioModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityWebRequestModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityWebRequestTextureModule.dll",
+      "UnstrippedCorlib/UnityEngine.UnityWebRequestWWWModule.dll",
+      "UnstrippedCorlib/UnityEngine.VFXModule.dll",
+      "UnstrippedCorlib/UnityEngine.VRModule.dll",
+      "UnstrippedCorlib/UnityEngine.VehiclesModule.dll",
+      "UnstrippedCorlib/UnityEngine.VideoModule.dll",
+      "UnstrippedCorlib/UnityEngine.VirtualTexturingModule.dll",
+      "UnstrippedCorlib/UnityEngine.WindModule.dll",
+      "UnstrippedCorlib/UnityEngine.XRModule.dll",
+      "UnstrippedCorlib/UnityEngine.dll",
+      "UnstrippedCorlib/mscorlib.dll",
+      "UnstrippedCorlib/netstandard.dll",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

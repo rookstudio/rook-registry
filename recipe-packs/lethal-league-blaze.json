@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "lethal-league-blaze",
+  "version": "1.0.4",
+  "displayName": "Lethal League Blaze",
+  "aliases": [
+    "LethalLeagueBlaze"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "lethal-league-blaze"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 553310
+      }
+    ],
+    "processNames": [
+      "LLBlaze.exe",
+      "LLBlaze.x86_64",
+      "LLBlaze.x86",
+      "LLBlaze.app"
+    ],
+    "executables": [
+      "LLBlaze.exe",
+      "LLBlaze.x86_64",
+      "LLBlaze.x86",
+      "LLBlaze.app"
+    ],
+    "userDataFolder": "LLBlaze_Data",
+    "storageKey": "lethal-league-blaze"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "lethal-league-blaze"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "BepInEx",
+      "name": "BepInExPack_LLBlaze",
+      "version": "5.4.1900",
+      "sha256": "ef22021a3e666e2c1ed4141c99c7a51feca0d1baed9ccd446375ce82738a042d"
+    },
+    "rootFolder": "BepInExPack_LLBlaze",
+    "extraRoots": [],
+    "topLevelFiles": [
+      "doorstop_config.ini",
+      "start_game_bepinex.sh",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "doorstop_libs/libdoorstop_x64.dylib",
+      "doorstop_libs/libdoorstop_x64.so",
+      "doorstop_libs/libdoorstop_x86.dylib",
+      "doorstop_libs/libdoorstop_x86.so",
+      "start_game_bepinex.sh",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

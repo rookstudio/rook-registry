@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "starsand",
+  "version": "1.0.4",
+  "displayName": "Starsand",
+  "aliases": null,
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "starsand"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 1380220
+      }
+    ],
+    "processNames": [
+      "Starsand.exe"
+    ],
+    "executables": [
+      "Starsand.exe"
+    ],
+    "userDataFolder": "Starsand_Data",
+    "storageKey": "starsand"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "starsand"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "BepInEx",
+      "name": "BepInExPack_Starsand",
+      "version": "5.4.16",
+      "sha256": "8b2c9c8706e171a9fc10011fcb41405209fc988d8fa075ca54c155a68353461d"
+    },
+    "rootFolder": "BepInExPack_Starsand",
+    "extraRoots": [],
+    "topLevelFiles": [
+      "doorstop_config.ini",
+      "start_game_bepinex.sh",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "doorstop_libs/libdoorstop_x64.dylib",
+      "doorstop_libs/libdoorstop_x64.so",
+      "doorstop_libs/libdoorstop_x86.dylib",
+      "doorstop_libs/libdoorstop_x86.so",
+      "start_game_bepinex.sh",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

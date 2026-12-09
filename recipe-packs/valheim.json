@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "valheim",
+  "version": "1.0.0",
+  "displayName": "Valheim",
+  "aliases": [
+    "valheim"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-05",
+    "label": "valheim"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile",
+      "unity.local-low",
+      "launch.direct"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 892970
+      }
+    ],
+    "processNames": [
+      "valheim",
+      "valheim.x86_64",
+      "valheim.exe"
+    ],
+    "executables": [
+      "valheim.x86_64",
+      "valheim.exe"
+    ],
+    "userDataFolder": "valheim_Data",
+    "storageKey": "valheim"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "valheim"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "denikson",
+      "name": "BepInExPack_Valheim",
+      "version": "5.4.2360",
+      "sha256": "6bca77b1016acfe0ffaebb6534c84b12ae8d12e5a96abbf59ec6e4526204fc6f"
+    },
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "start_game_bepinex.sh",
+      "start_server_bepinex.sh",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "doorstop_libs/libdoorstop_x64.dylib",
+      "doorstop_libs/libdoorstop_x64.so",
+      "start_game_bepinex.sh",
+      "start_server_bepinex.sh",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile"
+  },
+  "storage": {
+    "primitive": "unity.local-low",
+    "company": "IronGate",
+    "product": "Valheim"
+  },
+  "launch": {
+    "default": "direct",
+    "modes": [
+      "direct",
+      "steam-handoff"
+    ],
+    "script": "start_game_bepinex.sh"
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed",
+  "art": {
+    "kind": "png32/v1",
+    "width": 32,
+    "height": 32,
+    "sha256": "cb3ffbfaea0f04e5cd5b82fe49ace1fed92cadde99605cd9988c2cabe999bc5c",
+    "data": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAT0lEQVR42mN4tiXq/0BiBhCxIEoXJ96UY48X49NLSP+oA0YdMOoAuANoZQEh/aMOGHXAqAMGjwNGS8JRB4w6YNQBoyXhqANGHTDgDhhIDABsDlrASkDt0AAAAABJRU5ErkJggg=="
+  }
+}

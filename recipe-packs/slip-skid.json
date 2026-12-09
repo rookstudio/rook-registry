@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "slip-skid",
+  "version": "1.0.2",
+  "displayName": "Slip \u0026 Skid",
+  "aliases": [
+    "SlipSkid"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "slip-skid"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex6.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 2651350
+      }
+    ],
+    "processNames": [
+      "Slip \u0026 Skid.exe",
+      "Slip \u0026 Skid"
+    ],
+    "executables": [
+      "Slip \u0026 Skid.exe",
+      "Slip \u0026 Skid"
+    ],
+    "userDataFolder": "Slip \u0026 Skid_Data",
+    "storageKey": "slip-skid"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "slip-skid"
+  },
+  "loader": {
+    "primitive": "bepinex6.loader",
+    "package": {
+      "owner": "SlipSkid_Modding",
+      "name": "BepInExPack_SlipSkid",
+      "version": "6.0.697",
+      "sha256": "5ccfd4ebcb102706b973bf3379ff98dfb53bb966b72c9760ac4fb55d789d5350"
+    },
+    "rootFolder": "BepInExPack",
+    "extraRoots": [
+      "unstripped_corlib"
+    ],
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "BepInEx/config/.keep",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/AssetRipper.Primitives.dll",
+      "BepInEx/core/BepInEx.Core.dll",
+      "BepInEx/core/BepInEx.Preloader.Core.dll",
+      "BepInEx/core/BepInEx.Unity.Common.dll",
+      "BepInEx/core/BepInEx.Unity.Mono.Preloader.dll",
+      "BepInEx/core/BepInEx.Unity.Mono.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/SemanticVersioning.dll",
+      "BepInEx/patchers/.keep",
+      "BepInEx/plugins/.keep",
+      "doorstop_config.ini",
+      "unstripped_corlib/System.Core.dll",
+      "unstripped_corlib/System.dll",
+      "unstripped_corlib/UnityEngine.CoreModule.dll",
+      "unstripped_corlib/mscorlib.dll",
+      "unstripped_corlib/netstandard.dll",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "grime",
+  "version": "1.0.3",
+  "displayName": "GRIME",
+  "aliases": null,
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "grime"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 1123050
+      }
+    ],
+    "processNames": [
+      "GRIME.exe",
+      "GRIME.app"
+    ],
+    "executables": [
+      "GRIME.exe",
+      "GRIME.app"
+    ],
+    "userDataFolder": "GRIME_Data",
+    "storageKey": "grime"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "grime"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "grime_modding",
+      "name": "BepInExPack_Grime",
+      "version": "1.0.3",
+      "sha256": "a78e913bc4d1e510e532074c4e1e2dc9bf192ed3729208940580a550ff9e67b3"
+    },
+    "rootFolder": "BepInExPack",
+    "extraRoots": [
+      "unstripped-libs"
+    ],
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "BepInEx/patchers/GrimePreloadPatchers.dll",
+      "BepInEx/patchers/GrimePreloadPatchers.pdb",
+      "doorstop_config.ini",
+      "unstripped-libs/Mono.Security.dll",
+      "unstripped-libs/System.ComponentModel.Composition.dll",
+      "unstripped-libs/System.Configuration.dll",
+      "unstripped-libs/System.Core.dll",
+      "unstripped-libs/System.Numerics.dll",
+      "unstripped-libs/System.Runtime.dll",
+      "unstripped-libs/System.Security.dll",
+      "unstripped-libs/System.Xml.dll",
+      "unstripped-libs/System.dll",
+      "unstripped-libs/UnityEngine.AIModule.dll",
+      "unstripped-libs/UnityEngine.AccessibilityModule.dll",
+      "unstripped-libs/UnityEngine.AndroidJNIModule.dll",
+      "unstripped-libs/UnityEngine.AnimationModule.dll",
+      "unstripped-libs/UnityEngine.AssetBundleModule.dll",
+      "unstripped-libs/UnityEngine.AudioModule.dll",
+      "unstripped-libs/UnityEngine.ClothModule.dll",
+      "unstripped-libs/UnityEngine.ClusterInputModule.dll",
+      "unstripped-libs/UnityEngine.ClusterRendererModule.dll",
+      "unstripped-libs/UnityEngine.CoreModule.dll",
+      "unstripped-libs/UnityEngine.CrashReportingModule.dll",
+      "unstripped-libs/UnityEngine.DSPGraphModule.dll",
+      "unstripped-libs/UnityEngine.DirectorModule.dll",
+      "unstripped-libs/UnityEngine.GIModule.dll",
+      "unstripped-libs/UnityEngine.GameCenterModule.dll",
+      "unstripped-libs/UnityEngine.GridModule.dll",
+      "unstripped-libs/UnityEngine.HotReloadModule.dll",
+      "unstripped-libs/UnityEngine.IMGUIModule.dll",
+      "unstripped-libs/UnityEngine.ImageConversionModule.dll",
+      "unstripped-libs/UnityEngine.InputLegacyModule.dll",
+      "unstripped-libs/UnityEngine.InputModule.dll",
+      "unstripped-libs/UnityEngine.JSONSerializeModule.dll",
+      "unstripped-libs/UnityEngine.LocalizationModule.dll",
+      "unstripped-libs/UnityEngine.ParticleSystemModule.dll",
+      "unstripped-libs/UnityEngine.PerformanceReportingModule.dll",
+      "unstripped-libs/UnityEngine.Physics2DModule.dll",
+      "unstripped-libs/UnityEngine.PhysicsModule.dll",
+      "unstripped-libs/UnityEngine.ProfilerModule.dll",
+      "unstripped-libs/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+      "unstripped-libs/UnityEngine.ScreenCaptureModule.dll",
+      "unstripped-libs/UnityEngine.SharedInternalsModule.dll",
+      "unstripped-libs/UnityEngine.SpriteMaskModule.dll",
+      "unstripped-libs/UnityEngine.SpriteShapeModule.dll",
+      "unstripped-libs/UnityEngine.StreamingModule.dll",
+      "unstripped-libs/UnityEngine.SubstanceModule.dll",
+      "unstripped-libs/UnityEngine.SubsystemsModule.dll",
+      "unstripped-libs/UnityEngine.TLSModule.dll",
+      "unstripped-libs/UnityEngine.TerrainModule.dll",
+      "unstripped-libs/UnityEngine.TerrainPhysicsModule.dll",
+      "unstripped-libs/UnityEngine.TextCoreFontEngineModule.dll",
+      "unstripped-libs/UnityEngine.TextCoreTextEngineModule.dll",
+      "unstripped-libs/UnityEngine.TextRenderingModule.dll",
+      "unstripped-libs/UnityEngine.TilemapModule.dll",
+      "unstripped-libs/UnityEngine.UI.dll",
+      "unstripped-libs/UnityEngine.UIElementsModule.dll",
+      "unstripped-libs/UnityEngine.UIElementsNativeModule.dll",
+      "unstripped-libs/UnityEngine.UIModule.dll",
+      "unstripped-libs/UnityEngine.UNETModule.dll",
+      "unstripped-libs/UnityEngine.UmbraModule.dll",
+      "unstripped-libs/UnityEngine.UnityAnalyticsCommonModule.dll",
+      "unstripped-libs/UnityEngine.UnityAnalyticsModule.dll",
+      "unstripped-libs/UnityEngine.UnityConnectModule.dll",
+      "unstripped-libs/UnityEngine.UnityCurlModule.dll",
+      "unstripped-libs/UnityEngine.UnityTestProtocolModule.dll",
+      "unstripped-libs/UnityEngine.UnityWebRequestAssetBundleModule.dll",
+      "unstripped-libs/UnityEngine.UnityWebRequestAudioModule.dll",
+      "unstripped-libs/UnityEngine.UnityWebRequestModule.dll",
+      "unstripped-libs/UnityEngine.UnityWebRequestTextureModule.dll",
+      "unstripped-libs/UnityEngine.UnityWebRequestWWWModule.dll",
+      "unstripped-libs/UnityEngine.VFXModule.dll",
+      "unstripped-libs/UnityEngine.VRModule.dll",
+      "unstripped-libs/UnityEngine.VehiclesModule.dll",
+      "unstripped-libs/UnityEngine.VideoModule.dll",
+      "unstripped-libs/UnityEngine.VirtualTexturingModule.dll",
+      "unstripped-libs/UnityEngine.WindModule.dll",
+      "unstripped-libs/UnityEngine.XRModule.dll",
+      "unstripped-libs/UnityEngine.dll",
+      "unstripped-libs/mscorlib.dll",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

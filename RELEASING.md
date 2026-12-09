@@ -43,6 +43,11 @@ field.
 
 ## Publish the recipe-pack feed
 
+A deliberate clean-start reset deletes releases, tags and the generated `registry` branch;
+see [`rook/workspace/release-reset.md`](../rook/workspace/release-reset.md) for the
+cross-repository runbook. The monotonic version guard has no previous baseline after the
+branch is deleted, so the reset must be explicit and backed up.
+
 The recipe-pack feed is signed pack data, not a module package. A `rook-modules` release
 publishes one immutable `recipe-packs-<tag>.tar.gz` asset; this repository records which asset the
 registry branch must carry. A `feed-v*` release carries only the feed, while a `modules-v*` release

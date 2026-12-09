@@ -61,6 +61,7 @@ scripts/build-registry-set.py    build every child and the index
 scripts/build-relay-directory.py build the signed relay directory
 scripts/build-relay-revocations.py build the signed relay revocation feed
 scripts/release-registry.sh      publish packages, documents and the recipe-pack feed
+scripts/check-registry-versions.py  refuse version regressions and mutable package digests
 scripts/sign-registry-set.sh     build and sign a release
 scripts/stage-packages.sh        distribute build archives into child directories
 scripts/verify-pack-feed.py      verify a signed recipe-packs/ feed directory

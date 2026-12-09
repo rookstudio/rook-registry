@@ -99,6 +99,7 @@ done
 
 relay_scratch=""
 feed_scratch=""
+previous_scratch=""
 worktree=""
 cleanup() {
   [ -z "$worktree" ] || {
@@ -106,6 +107,7 @@ cleanup() {
   }
   [ -z "$relay_scratch" ] || rm -rf "$relay_scratch"
   [ -z "$feed_scratch" ] || rm -rf "$feed_scratch"
+  [ -z "$previous_scratch" ] || rm -rf "$previous_scratch"
 }
 trap cleanup EXIT
 
@@ -113,6 +115,7 @@ command -v gh >/dev/null || { printf 'release-registry: gh is required\n' >&2; e
 command -v curl >/dev/null || { printf 'release-registry: curl is required\n' >&2; exit 1; }
 command -v python3 >/dev/null || { printf 'release-registry: python3 is required\n' >&2; exit 1; }
 command -v openssl >/dev/null || { printf 'release-registry: openssl is required\n' >&2; exit 1; }
+command -v tar >/dev/null || { printf 'release-registry: tar is required\n' >&2; exit 1; }
 
 if [ -n "$key" ]; then
   [ -f "$key" ] && grep -q 'PRIVATE KEY' "$key" || {
@@ -403,6 +406,20 @@ if [ -n "$key" ]; then
   build+=(--key "$key")
 fi
 ./scripts/build-registry-set.py "${build[@]}"
+
+# The registry is monotonic. Compare the freshly built child registries with the last published
+# branch before creating a release: an existing module may move forward, or be republished with the
+# same bytes, but it may not go backwards or change bytes under an unchanged version. The branch is
+# the source of truth and the comparison is read-only, so a refusal leaves the release and branch
+# untouched.
+published_sha=$(git ls-remote --heads origin "$branch" | awk 'NR == 1 { print $1 }')
+if [ -n "$published_sha" ]; then
+  git fetch --quiet origin "$branch"
+  previous_scratch=$(mktemp -d "${TMPDIR:-/tmp}/rook-registry-previous.XXXXXX")
+  git archive --format=tar FETCH_HEAD registries | tar -x -C "$previous_scratch"
+  python3 scripts/check-registry-versions.py \
+    --previous "$previous_scratch" --current .
+fi
 
 gh release create "$tag" "${assets[@]}" --repo "$repo" \
   --title "Rook module registry $tag" \

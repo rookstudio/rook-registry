@@ -132,7 +132,10 @@ The registry records which immutable modules or feed release asset it publishes 
 the archive digest published beside the asset as `recipe-packs-<tag>.tar.gz.sha256`. A `feed-v*`
 release carries only the feed; a `modules-v*` release can carry the feed beside the module archives.
 An all-zero pin is refused by a tagged release; the current commit pins the real feed. Update order
-is: publish the feed (or modules) release, commit the real pin, then push the registry tag. The release fetches the public
+is: publish the feed (or modules) release, commit the real pin, then push the registry tag. Before
+creating the release, the publisher also compares the built child registries with the live
+`registry` branch: a module may move to a newer version, but a downgrade or a changed package digest
+under the same version is refused. The release fetches the public
 `https://github.com/rookstudio/rook-modules/releases/download/<tag>/<asset>` URL with `curl` (the
 registry workflow token needs no access to `rook-modules`), checks the archive digest, rejects
 unsafe archive members, extracts to a scratch directory, runs

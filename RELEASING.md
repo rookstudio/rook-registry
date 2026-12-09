@@ -65,10 +65,15 @@ refuses it. The current commit pins the real feed. Update it in this order:
    copy the archive SHA-256 from the attached `.sha256` asset or `sha256sum`.
 2. Commit the real `release`, `asset` and lowercase `sha256` in `feeds/recipes.json`, and run
    `./scripts/gate.sh`.
-3. Push the `registry-v*` tag. The release fetches the pinned asset from the public
+3. Push the `registry-v*` tag. Before creating the release, `scripts/release-registry.sh`
+   extracts `registries/` from the live `registry` branch and runs
+   `scripts/check-registry-versions.py`. A module may move to a newer version, but a downgrade or a
+   changed package digest under the same version is refused before any release or branch mutation.
+   Removing a module is allowed and reported as a warning.
+4. The release fetches the pinned asset from the public
    `https://github.com/rookstudio/rook-modules/releases/download/<tag>/<asset>` URL with `curl`,
-   verifies its digest, extracts it and verifies the feed before any release or branch mutation.
-   The registry workflow's token never needs access to `rook-modules`.
+   verifies its digest, extracts it and verifies the feed. The registry workflow's token never
+   needs access to `rook-modules`.
 
 To inspect a feed locally before the pin commit:
 

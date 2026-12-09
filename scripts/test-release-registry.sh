@@ -1031,6 +1031,31 @@ expect_feed_failure() {
   assert_no_key_material "$work/fail.out" "$work/fail.err"
 }
 
+expect_version_failure() {
+  local label=$1 tag=$2 expected=$3
+  local branch_before tags_before creates_before status
+  branch_before=$(git --git-dir="$remote" rev-parse "$branch_ref")
+  tags_before=$(wc -l < "$work/gh.tags")
+  creates_before=$(grep -cF -- "release create $tag " "$work/gh.log" || true)
+  set +e
+  release "$tag" --pack-feed-dir "$feed_dir" > "$work/version-fail.out" 2> "$work/version-fail.err"
+  status=$?
+  set -e
+  [ "$status" -ne 0 ] || die "$label was accepted"
+  grep -qF -- "$expected" "$work/version-fail.err" || {
+    printf 'test-release-registry: %s: missing error %s\n' "$label" "$expected" >&2
+    cat "$work/version-fail.out" "$work/version-fail.err" >&2
+    die "$label did not fail for the expected reason"
+  }
+  [ "$(git --git-dir="$remote" rev-parse "$branch_ref")" = "$branch_before" ] ||
+    die "$label moved the registry branch"
+  [ "$(wc -l < "$work/gh.tags")" -eq "$tags_before" ] || die "$label created a release"
+  [ ! -d "$assets/$tag" ] || die "$label published assets"
+  [ "$(grep -cF -- "release create $tag " "$work/gh.log" || true)" = "$creates_before" ] ||
+    die "$label invoked gh release create"
+  assert_no_key_material "$work/version-fail.out" "$work/version-fail.err"
+}
+
 template_pin=$(make_pin "$pins_root/template" "$feed_tag" "$feed_asset" "$(printf '0%.0s' {1..64})")
 curl_before=$(download_count)
 expect_feed_failure "template pin" registry-vbad-template.1 "unpinned template" "$template_pin"
@@ -1137,5 +1162,32 @@ assert_branch_documents
   die "the offline release rewrote the branch history instead of appending"
 verify_branch "$tag3"
 assert_gh_invocations "$tag3"
+
+# The version guard refuses regressions before a release or branch mutation. It runs after the
+# child registries are rebuilt, so these failures may rewrite the generated index; no release or
+# branch effect is allowed.
+alpha_entry="$repo/registries/alpha/modules/alpha.json"
+cp "$alpha_entry" "$work/alpha-entry.json"
+mkdir -p "$work/alpha-0.9.0"
+printf '{"id":"alpha","version":"0.9.0"}\n' > "$work/alpha-0.9.0/module.json"
+tar -C "$work/alpha-0.9.0" -czf "$repo/registries/alpha/packages/alpha-0.9.0.tar.gz" module.json
+python3 - "$alpha_entry" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+document = json.loads(open(path, encoding="utf-8").read())
+document["version"] = "0.9.0"
+document["package"]["url"] = "packages/alpha-0.9.0.tar.gz"
+open(path, "w", encoding="utf-8").write(json.dumps(document, indent=2) + "\n")
+PY
+expect_version_failure "registry downgrade" registry-vbad-downgrade.1 "would downgrade"
+cp "$work/alpha-entry.json" "$alpha_entry"
+rm -f "$repo/registries/alpha/packages/alpha-0.9.0.tar.gz"
+
+mkdir -p "$work/alpha-mutable"
+printf '{"id":"alpha","version":"1.0.0","mutable":true}\n' > "$work/alpha-mutable/module.json"
+tar -C "$work/alpha-mutable" -czf "$repo/registries/alpha/packages/alpha-1.0.0.tar.gz" module.json
+expect_version_failure "mutable same version" registry-vbad-mutable.1 "changes package digest"
 
 printf 'RELEASE REGISTRY E2E OK\n'

@@ -88,8 +88,8 @@ def validate_entry(entry: dict, path: Path) -> None:
     if not isinstance(package.get("sha256"), str) or not _SHA256.fullmatch(package["sha256"]):
         raise SystemExit(f"{path}: package.sha256 must be 64 hexadecimal characters")
     minimum = entry.get("minHostApi", 1)
-    if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 1 or minimum > 2:
-        raise SystemExit(f"{path}: minHostApi must be an integer between 1 and 2")
+    if isinstance(minimum, bool) or not isinstance(minimum, int) or minimum < 1 or minimum > 3:
+        raise SystemExit(f"{path}: minHostApi must be an integer between 1 and 3")
     for key in ("optional", "default"):
         if key in entry and not isinstance(entry[key], bool):
             raise SystemExit(f"{path}: {key} must be a boolean")

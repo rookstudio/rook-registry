@@ -132,6 +132,8 @@ if doc is not None:
         job_permissions = publish.get("permissions") or {}
         require(job_permissions.get("contents") == "write",
                 "publish job needs contents: write")
+        require(publish.get("environment") == "production",
+                "publish job must use the protected production environment")
 
         steps = publish.get("steps") or []
         checkout = next(

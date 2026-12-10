@@ -20,6 +20,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Declared protected environment: configure required reviewers and a wait timer in the
+    # repository settings. The workflow cannot create that protection itself.
+    environment: production
     permissions:
       contents: write
     steps:

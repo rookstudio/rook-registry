@@ -1,25 +1,19 @@
 {
   "id": "accounts.microsoft",
-  "version": "1.0.0",
+  "version": "0.1.0-pre",
   "kind": "extension",
   "displayName": "Microsoft sign-in",
   "summary": "Optional Microsoft/Xbox device-code sign-in and refresh for Minecraft Java sessions.",
   "package": {
-    "url": "packages/accounts.microsoft-1.0.0.tar.gz"
+    "url": "packages/accounts.microsoft-0.1.0-pre.tar.gz"
   },
   "dependencies": [
-    {
-      "id": "accounts",
-      "range": ">=1.0.0"
-    }
+    {"id": "accounts", "range": ">=1.0.0"}
   ],
   "optional": true,
   "default": false,
   "group": "accounts",
-  "tags": [
-    "accounts",
-    "microsoft"
-  ],
+  "tags": ["accounts", "microsoft"],
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.Microsoft",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.Microsoft",

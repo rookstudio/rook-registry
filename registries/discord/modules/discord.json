@@ -1,11 +1,11 @@
 {
   "id": "discord",
-  "version": "1.0.0",
+  "version": "0.1.0-pre",
   "kind": "extension",
   "displayName": "Discord Rich Presence",
   "summary": "Publish the current game and play session to Discord Rich Presence through the local IPC pipe.",
   "package": {
-    "url": "packages/discord-1.0.0.tar.gz"
+    "url": "packages/discord-0.1.0-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,

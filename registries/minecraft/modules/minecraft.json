@@ -1,26 +1,19 @@
 {
   "id": "minecraft",
-  "version": "1.1.0",
+  "version": "0.1.0-pre",
   "kind": "game",
   "displayName": "Minecraft",
-  "summary": "Java Edition instances, loaders, mods, packs, snapshots and supervised launch.",
+  "summary": "Java Edition instances, loaders, mods, packs, worlds, diagnostics and supervised launch.",
   "package": {
-    "url": "packages/minecraft-1.1.0.tar.gz"
+    "url": "packages/minecraft-0.1.0-pre.tar.gz"
   },
   "dependencies": [
-    {
-      "id": "accounts",
-      "range": ">=1.0.0"
-    }
+    {"id": "accounts", "range": ">=1.0.0"}
   ],
   "optional": false,
   "default": true,
   "group": "games",
-  "tags": [
-    "java",
-    "mods",
-    "packs"
-  ],
+  "tags": ["java", "mods", "packs"],
   "license": "MPL-2.0",
   "minHostApi": 3
 }

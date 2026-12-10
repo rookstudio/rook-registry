@@ -1,11 +1,11 @@
 {
   "id": "minecraft",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "game",
   "displayName": "Minecraft",
   "summary": "Java Edition instances, loaders, mods, packs, snapshots and supervised launch.",
   "package": {
-    "url": "packages/minecraft-1.0.0.tar.gz"
+    "url": "packages/minecraft-1.1.0.tar.gz"
   },
   "dependencies": [
     {
@@ -22,5 +22,5 @@
     "packs"
   ],
   "license": "MPL-2.0",
-  "minHostApi": 2
+  "minHostApi": 3
 }

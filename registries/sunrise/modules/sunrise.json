@@ -1,19 +1,25 @@
 {
   "id": "sunrise",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "game",
   "displayName": "Sunrise",
   "summary": "Install, prepare, manage and launch Sunrise instances through the shared process boundary.",
   "package": {
-    "url": "packages/sunrise-1.0.0.tar.gz"
+    "url": "packages/sunrise-1.1.0.tar.gz"
   },
   "dependencies": [
-    {"id": "accounts", "range": ">=1.0.0"}
+    {
+      "id": "accounts",
+      "range": ">=1.0.0"
+    }
   ],
   "optional": false,
   "default": true,
   "group": "games",
-  "tags": ["client", "instances"],
+  "tags": [
+    "client",
+    "instances"
+  ],
   "license": "MPL-2.0",
-  "minHostApi": 2
+  "minHostApi": 3
 }

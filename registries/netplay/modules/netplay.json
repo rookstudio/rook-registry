@@ -17,7 +17,7 @@
     "iroh",
     "tunnel"
   ],
-  "license": "MIT",
+  "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
   "minHostApi": 2

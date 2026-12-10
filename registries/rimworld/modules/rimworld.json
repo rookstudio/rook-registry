@@ -12,6 +12,6 @@
   "default": true,
   "group": "games",
   "tags": ["mods", "load-order"],
-  "license": "MIT",
+  "license": "MPL-2.0",
   "minHostApi": 2
 }

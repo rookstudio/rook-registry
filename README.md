@@ -193,3 +193,9 @@ is accepted only under permissive trust, which is the default module and registr
 trust refuses it. The official release is signed.
 
 Do not commit private keys. A checked-in private key compromises every future official release.
+
+## License
+
+[Apache-2.0](LICENSE) for the tooling and schemas, CC0-1.0 for Rook-authored registry metadata,
+CC-BY-4.0 for documentation. Third-party metadata keeps its source license. See
+[LICENSING.md](LICENSING.md).

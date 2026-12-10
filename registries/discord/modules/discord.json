@@ -17,7 +17,7 @@
     "activity",
     "rich-presence"
   ],
-  "license": "MIT",
+  "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
   "minHostApi": 2

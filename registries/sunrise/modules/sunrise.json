@@ -14,6 +14,6 @@
   "default": true,
   "group": "games",
   "tags": ["client", "instances"],
-  "license": "MIT",
+  "license": "MPL-2.0",
   "minHostApi": 2
 }

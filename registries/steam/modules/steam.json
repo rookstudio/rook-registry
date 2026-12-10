@@ -18,7 +18,7 @@
     "doctor",
     "artwork"
   ],
-  "license": "MIT",
+  "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam",
   "minHostApi": 2

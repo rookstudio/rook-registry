@@ -17,7 +17,7 @@
     "thunderstore",
     "recipes"
   ],
-  "license": "MIT",
+  "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
   "minHostApi": 2

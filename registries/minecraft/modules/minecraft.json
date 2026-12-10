@@ -21,6 +21,6 @@
     "mods",
     "packs"
   ],
-  "license": "MIT",
+  "license": "MPL-2.0",
   "minHostApi": 2
 }

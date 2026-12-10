@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Hytale module registry",
-  "issuedAt": "2026-12-09T23:10:13.0000000+00:00",
-  "expiresAt": "2027-03-09T23:10:13.0000000+00:00",
+  "issuedAt": "2026-12-10T11:07:46.0000000+00:00",
+  "expiresAt": "2027-03-10T11:07:46.0000000+00:00",
   "modules": [
     {
       "id": "hytale",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "kind": "game",
       "displayName": "Hytale",
       "summary": "Standalone Hytale install, user mirrors, offline instances, profiles, mods and supervised launch.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-10.1/hytale-1.0.0.tar.gz",
-        "sha256": "51fed479916bb11ed63b20d8f408e0a52f2fc531a34ae3e85349358a285c3c40"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-10.2/hytale-1.2.0.tar.gz",
+        "sha256": "aae3bb4c92f7729a2e709d133098410553cfef087eaabcd29a7376d239d6ddd4"
       },
       "dependencies": [],
       "optional": false,
@@ -24,10 +24,10 @@
         "offline",
         "mods"
       ],
-      "license": "MIT",
-      "minHostApi": 2
+      "license": "MPL-2.0",
+      "minHostApi": 3
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQCZdZxXFT38c94thIE0t/s8L8WvH6fu7LkgdruYLMeQfQIhAJSSg8Ou2Xlpf64/OthK4YVusdRpzfDZ0lHsDqP4AE0F"
+  "signature": "MEUCIFV0BFdtO5cxxDK3Hi149O46TDydpa8Mgwtkzsyfqp/QAiEArTu0Wupd9BIa5biRaH4raYdAPMKJbI6tfP/xAhMqbww="
 }

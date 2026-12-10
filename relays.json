@@ -1,9 +1,9 @@
 {
   "kind": "rook-relay-directory",
   "schemaVersion": 1,
-  "issuedAt": "2026-12-09T23:10:11.0000000Z",
-  "expiresAt": "2027-01-08T23:10:11.0000000Z",
+  "issuedAt": "2026-12-10T11:07:45.0000000Z",
+  "expiresAt": "2027-01-09T11:07:45.0000000Z",
   "relays": [],
   "signatureAlgorithm": "ES256",
-  "signature": "W6--Uhwk0awRL1GWITTSFf7WuFRXd0216FaQbxspxbZNV4R_HP_EgJJgqniaUBsADkBYta1F3OpN_PLZ9iwdnQ"
+  "signature": "fCETHGyshuMBZf9NK2Tsf2IF8az-TBL4ihwetduFDij5EBsA8AuENNobSjXLakWEJE1vh25e8UQeuKctEBB8jQ"
 }

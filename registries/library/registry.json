@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "kind": "re.module-registry",
   "name": "Local game library module registry",
-  "issuedAt": "2026-12-09T23:10:13.0000000+00:00",
-  "expiresAt": "2027-03-09T23:10:13.0000000+00:00",
+  "issuedAt": "2026-12-10T11:07:46.0000000+00:00",
+  "expiresAt": "2027-03-10T11:07:46.0000000+00:00",
   "modules": [
     {
       "id": "library",
@@ -12,7 +12,7 @@
       "displayName": "Local game library",
       "summary": "Manage local launch recipes with logos, updates, imports and diagnostics.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-10.1/library-1.0.1.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-10.2/library-1.0.1.tar.gz",
         "sha256": "d6c10c901206e7c7be0287b3c5928bf8b93dbd75b7dc19edd4d0aad782a2040f"
       },
       "dependencies": [],
@@ -28,12 +28,12 @@
         "import",
         "doctor"
       ],
-      "license": "MIT",
+      "license": "MPL-2.0",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
-      "minHostApi": 2
+      "minHostApi": 3
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIHEA4yMRWgt+fzMFU0zofsX8SjS9H8/MthEs2Jqv8e7OAiEA6IE/T1yx/GUlugieR257076vn4e8bTSNLUj/gUVpovc="
+  "signature": "MEQCH1Ap68G1+/fJuOWACM3ffISxyesKopFlhi924Vh9eYkCIQCjz+gozAtOHrB/CVZ4xZdcAljXKxrLolYtvURZ2+gk4A=="
 }

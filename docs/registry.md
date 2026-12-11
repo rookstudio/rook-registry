@@ -45,6 +45,11 @@ Entries are ordered by `id`, then `version`. Dependencies are ordered by id, the
 ordered ordinally. Booleans are lowercase `true`/`false`; missing nullable fields are empty.
 `package.url` is absolute or relative to the child registry document.
 
+`kind` is `game`, `extension` or `assets`. An `assets` offer is a data-only theme or locale archive:
+it has no module assembly or `module.json`. The launcher still verifies the registry signature and
+`package.sha256`, then routes the archive to the asset installer. Asset entries may not declare
+dependencies and are never mixed with executable modules in one install resolution.
+
 ## Loading and selection
 
 1. The launcher reads the index and verifies its signature and freshness.

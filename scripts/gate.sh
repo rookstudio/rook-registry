@@ -67,7 +67,7 @@ for module in registries/*/modules/*.json; do
   if ! jq -e '
     (.id | type == "string" and length > 0) and
     (.version | type == "string" and test("^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$")) and
-    (.kind == "game" or .kind == "extension") and
+    (.kind == "game" or .kind == "extension" or .kind == "assets") and
     (.package | type == "object") and
     (.package.url | type == "string" and length > 0) and
     (.minHostApi | type == "number" and . >= 1 and . == floor)

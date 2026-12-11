@@ -71,8 +71,8 @@ def validate_entry(entry: dict, path: Path) -> None:
         raise SystemExit(f"{path}: id is not a safe module id")
     if not isinstance(entry.get("version"), str) or not _VERSION.fullmatch(entry["version"]):
         raise SystemExit(f"{path}: version is not a semantic version")
-    if entry.get("kind") not in ("game", "extension"):
-        raise SystemExit(f"{path}: kind must be game or extension")
+    if entry.get("kind") not in ("game", "extension", "assets"):
+        raise SystemExit(f"{path}: kind must be game, extension or assets")
     _text(entry.get("displayName"), f"{path}: displayName", 120, required=True)
     _text(entry.get("summary"), f"{path}: summary", 512, required=True)
     for key, maximum in (("group", 64), ("license", 64)):

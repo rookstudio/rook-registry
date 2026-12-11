@@ -1,0 +1,27 @@
+{
+  "id": "library.import",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Import local recipes",
+  "summary": "Read another launcher's files and add local recipes without modifying the source.",
+  "package": {
+    "url": "packages/library.import-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "import",
+    "lutris",
+    "steam",
+    "heroic",
+    "gog",
+    "bottles",
+    "retroarch"
+  ],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Import",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Import",
+  "minHostApi": 3
+}

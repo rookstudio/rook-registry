@@ -1,0 +1,23 @@
+{
+  "id": "library.install",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Install local library recipes",
+  "summary": "Plan and run typed, checksum-verified installer recipes for local games.",
+  "package": {
+    "url": "packages/library.install-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "installer",
+    "recipe",
+    "download"
+  ],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Install",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Install",
+  "minHostApi": 3
+}

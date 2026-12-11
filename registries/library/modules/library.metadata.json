@@ -1,0 +1,24 @@
+{
+  "id": "library.metadata",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Artwork and online metadata",
+  "summary": "Cache local artwork and fill missing metadata from opt-in online providers.",
+  "package": {
+    "url": "packages/library.metadata-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "metadata",
+    "artwork",
+    "igdb",
+    "steamgriddb"
+  ],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Metadata",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Metadata",
+  "minHostApi": 3
+}

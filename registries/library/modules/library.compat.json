@@ -1,0 +1,26 @@
+{
+  "id": "library.compat",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Wine/Proton runners and prefix components",
+  "summary": "Manage managed Wine/Proton runners, DXVK/VKD3D components and Wine prefix tools.",
+  "package": {
+    "url": "packages/library.compat-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "wine",
+    "proton",
+    "dxvk",
+    "vkd3d",
+    "prefix",
+    "runner"
+  ],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Compat",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Compat",
+  "minHostApi": 3
+}

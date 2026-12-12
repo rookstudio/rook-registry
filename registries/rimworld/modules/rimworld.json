@@ -3,7 +3,7 @@
   "version": "0.1.0-pre",
   "kind": "game",
   "displayName": "RimWorld",
-  "summary": "Store-less RimWorld discovery, load-order sorting, profiles and mod import.",
+  "summary": "RimWorld 1.6/1.7 discovery, dependency-aware load order, community rules, profiles, Workshop updates and direct launch.",
   "package": {
     "url": "packages/rimworld-0.1.0-pre.tar.gz"
   },
@@ -11,7 +11,12 @@
   "optional": false,
   "default": true,
   "group": "games",
-  "tags": ["mods", "load-order"],
+  "tags": [
+    "mods",
+    "load-order",
+    "workshop",
+    "rules"
+  ],
   "license": "MPL-2.0",
   "minHostApi": 3
 }

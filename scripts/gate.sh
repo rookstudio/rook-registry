@@ -96,6 +96,23 @@ for module in registries/*/modules/*.json; do
   fi
 done
 
+# Package gate: when archives are staged, the launcher must read every one. JSON shape and file
+# existence are not enough for executable code. The strict key is required here, so a local draft
+# with unsigned packages is refused; pass RL_BINARY from a current rook build.
+if [ -n "$(find registries -path '*/packages/*.tar.gz' -type f -print -quit 2>/dev/null)" ]; then
+  [ -n "${RL_BINARY:-}" ] || {
+    fail "staged packages need RL_BINARY (a current rl with module registry check)"
+    RL_BINARY=""
+  }
+  if [ -n "${RL_BINARY:-}" ]; then
+    # Structural, ABI and packaging checks here; the release path repeats the same native gate
+    # with the official key and refuses every unsigned package before a tag or release exists.
+    ./scripts/verify-packages.sh --allow-unsigned --require-all \
+      --trust-key keys/official-module-public.pem ||
+      fail "staged packages failed the native publication gate"
+  fi
+fi
+
 # Relay directory: validate the tracked source and build an unsigned document into the temporary
 # directory. A synthetic two-entry source pins the canonical timestamp and source order without
 # touching tracked files.

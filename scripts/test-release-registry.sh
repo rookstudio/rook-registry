@@ -384,6 +384,26 @@ src="$CURL_FEEDS/$tail"
 cp -- "$src" "$out"
 SH
 chmod +x "$fakebin/curl"
+
+# The release harness exercises release mechanics, not the native package checker. Stand in for
+# `rl module registry check`; the real checker has its own unit and platform-gate coverage. Set
+# FAKE_RL_REJECT=1 to prove a rejected package stops the release before any tag or branch effect.
+cat > "$fakebin/rl" <<'SH'
+#!/usr/bin/env bash
+set -u
+case "$*" in
+  *"module registry check --help") exit 0 ;;
+  *"module registry check"*)
+    if [ "${FAKE_RL_REJECT:-0}" = 1 ]; then
+      printf 'fake rl: package rejected\n' >&2
+      exit 1
+    fi
+    exit 0
+    ;;
+esac
+exit 0
+SH
+chmod +x "$fakebin/rl"
 : > "$work/gh.log"
 : > "$work/gh.tags"
 : > "$work/curl.log"
@@ -399,6 +419,8 @@ release() {
       GH_ASSETS="$assets" \
       CURL_LOG="$work/curl.log" \
       CURL_FEEDS="$feed_releases" \
+      RL_BINARY="$fakebin/rl" \
+      FAKE_RL_REJECT="${FAKE_RL_REJECT:-0}" \
       ./scripts/release-registry.sh "$tag" \
         --key "$work/private/registry.pem" \
         --public-key keys/official-registry-public.pem \
@@ -1102,6 +1124,19 @@ expect_feed_failure "wrong feed signing key" registry-vbad-signature.1 \
 branch_before=$(git --git-dir="$remote" rev-parse "$branch_ref")
 index_before=$(sha256sum "$repo/index.json" | cut -d' ' -f1)
 index_mtime_before=$(stat -c %y "$repo/index.json")
+# The native package gate is before the tag: a rejected package must not create a release or a
+# branch commit, even when the JSON registry and feed are otherwise valid.
+if FAKE_RL_REJECT=1 release registry-vbad-package.1 --pack-feed feeds/recipes.json \
+    > "$work/package-fail.out" 2> "$work/package-fail.err"; then
+  die "a rejected package passed the publication gate"
+fi
+grep -qF -- "failed the publication gate" "$work/package-fail.err" || {
+  cat "$work/package-fail.out" "$work/package-fail.err" >&2
+  die "the rejected package did not explain the publication gate"
+}
+[ "$(grep -cF -- "release create registry-vbad-package.1 " "$work/gh.log" || true)" = 0 ] ||
+  die "the rejected package created a GitHub release"
+
 creates_before=$(grep -cF -- "release create $tag " "$work/gh.log" || true)
 [ "$creates_before" -ge 1 ] || die "fake gh never saw a release creation"
 

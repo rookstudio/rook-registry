@@ -65,6 +65,7 @@ scripts/check-registry-versions.py  refuse version regressions and mutable packa
 scripts/sign-registry-set.sh     build and sign a release
 scripts/stage-packages.sh        distribute build archives into child directories
 scripts/verify-pack-feed.py      verify a signed recipe-packs/ feed directory
+scripts/verify-packages.sh       native package gate for every staged child registry
 scripts/gate.sh                  offline source/child validation and release checks
 scripts/test-release-registry.sh hermetic release end-to-end test
 registry.schema.json             child registry schema
@@ -88,6 +89,12 @@ user will read.
 
 # Validate sources and child builds offline before publishing.
 ./scripts/gate.sh
+
+# Validate every staged archive with the launcher's own manifest, ABI, provenance and
+# signature rules. The release script runs this again with --require-all and refuses unsigned
+# packages, so this is also the local dry run.
+RL_BINARY=../rook/artifacts/rl-publish/rl \
+  ./scripts/verify-packages.sh --trust-key keys/official-module-public.pem --require-all
 
 # Unsigned development index with relative package URLs.
 ./scripts/build-registry-set.py
@@ -121,11 +128,14 @@ and a release replaces it deliberately. `main` carries sources plus that snapsho
 `rook-registry` CI runs `scripts/gate.sh`, which validates
 every `source.json`, module entry, relay source and relay revocation source, builds each child
 registry, relay directory and relay revocation feed unsigned in a temporary directory when its
-packages are staged, checks the `feeds/recipes.json` pin schema, and runs the hermetic release
-harness. The harness signs a throwaway fixture with generated registry, revocation and module keys,
-builds a one-pack feed and its pinned release archive, and pushes it to a local bare remote; the
-gate uses no production key, publishes no real release, needs no network, and never rewrites
-tracked files.
+packages are staged, runs the native publication gate over staged archives when `RL_BINARY` is
+set, checks the `feeds/recipes.json` pin schema, and runs the hermetic release harness. The
+release path is stricter: `release-registry.sh` requires `RL_BINARY`, runs
+`verify-packages.sh --require-all` with `keys/official-module-public.pem`, and refuses every
+unsigned package before creating a tag, release or branch commit. The harness signs a throwaway
+fixture with generated registry, revocation and module keys, builds a one-pack feed and its pinned
+release archive, and pushes it to a local bare remote; the gate uses no production key, publishes
+no real release, needs no network, and never rewrites tracked files.
 
 ## Launcher usage
 

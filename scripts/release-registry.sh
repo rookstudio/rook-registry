@@ -395,6 +395,12 @@ done < <(find registries -path '*/packages/*.tar.gz' -type f -print0 | sort -z)
   exit 1
 }
 
+# The publication gate is mandatory and runs before the tag, release or registry branch changes.
+# It reads every archive with the launcher's own manifest, ABI, packaging and signature rules; a
+# plain tar listing or JSON schema check is not enough to publish executable module code.
+printf 'release-registry: verifying staged packages with the native publication gate\n' >&2
+./scripts/verify-packages.sh --trust-key "$pack_public_key" --require-all
+
 if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
   printf 'release-registry: release %s already exists; publish a new tag so package bytes stay immutable\n' "$tag" >&2
   exit 1

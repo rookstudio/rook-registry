@@ -99,14 +99,20 @@ download is attempted.
 Run the offline gate before touching the release pipeline. It validates every `source.json` and
 module entry, checks staged archives, builds each child registry unsigned into a temporary
 directory, and validates `relays/source.json` and `relays/revoked.json` while building the relay
-directory and relay revocation feed unsigned in the same temporary directory. It then runs the
-static release-workflow check and the end-to-end release harness described below. It needs neither
-the private key nor the network and must print
+directory and relay revocation feed unsigned in the same temporary directory. When staged packages
+exist it runs the native publication gate; set `RL_BINARY` to a current launcher build or the gate
+says it needs one. It then runs the static release-workflow check and the end-to-end release
+harness described below. It needs neither the private key nor the network and must print
 `REGISTRY GATE GREEN`.
 
 ```bash
-./scripts/gate.sh
+RL_BINARY=../rook/artifacts/rl-publish/rl ./scripts/gate.sh
 ```
+
+The release path repeats the package gate with the official module key and `--require-all`:
+unsigned, host-owned, ABI-mismatched, provenance-mismatched, missing or unreferenced packages fail
+before `gh release create` or the `registry` branch is touched. `--allow-unsigned` exists only for
+a local draft and must never be used for a tagged release.
 
 ### Release harness
 
@@ -211,10 +217,13 @@ The script:
    asset from its public release URL with `curl`, checks its SHA-256 against `feeds/recipes.json`,
    rejects unsafe archive members, extracts it to a scratch directory and verifies the index
    signature and every digest;
-3. builds every child registry and the root index with package URLs rooted at
+3. runs `scripts/verify-packages.sh --trust-key keys/official-module-public.pem --require-all`
+   over every staged archive, using `RL_BINARY`; an unsigned, ABI-mismatched, host-owned or
+   unreferenced package stops the release here;
+4. builds every child registry and the root index with package URLs rooted at
    `https://github.com/rookstudio/rook-registry/releases/download/<tag>/`;
-4. creates the GitHub release and uploads every staged archive;
-5. commits `index.json`, `revocations.json`, `relays.json`, `relay-revocations.json`,
+5. creates the GitHub release and uploads every staged archive;
+6. commits `index.json`, `revocations.json`, `relays.json`, `relay-revocations.json`,
    `recipe-packs/` and `registries/*/registry.json` to the `registry` branch.
 
 The private key never enters this repository. The launcher build embeds the matching public key, so

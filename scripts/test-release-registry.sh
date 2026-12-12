@@ -588,6 +588,7 @@ def canonical_registry(document):
             entry.get("group") or "", str(entry.get("minHostApi", 1)), dependencies,
             ",".join(sorted(entry.get("tags") or [])), entry.get("homepage") or "",
             entry.get("source") or "", entry.get("license") or "",
+            ",".join(sorted(entry.get("platforms") or [])),
         ]))
     return ("\n".join(lines) + "\n").encode("utf-8")
 

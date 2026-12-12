@@ -33,17 +33,19 @@ The signature covers UTF-8 bytes with `\n` line endings:
 
 ```text
 re.module-registry
-1
+2
 <name>
 <issuedAt>
 <expiresAt>
-<id>\t<version>\t<kind>\t<displayName>\t<summary>\t<package.url>\t<package.sha256>\t<optional>\t<default>\t<group>\t<minHostApi>\t<dep-id=range,...>\t<tags>\t<homepage>\t<source>\t<license>
+<id>\t<version>\t<kind>\t<displayName>\t<summary>\t<package.url>\t<package.sha256>\t<optional>\t<default>\t<group>\t<minHostApi>\t<dep-id=range,...>\t<tags>\t<homepage>\t<source>\t<license>\t<platforms>
 ...
 ```
 
 Entries are ordered by `id`, then `version`. Dependencies are ordered by id, then range; tags are
 ordered ordinally. Booleans are lowercase `true`/`false`; missing nullable fields are empty.
-`package.url` is absolute or relative to the child registry document.
+`package.url` is absolute or relative to the child registry document. Schema 2 appends the sorted
+comma-separated `<platforms>` field; an empty field means every platform. Schema 1 documents remain
+readable and keep their original canonical form without the field.
 
 `kind` is `game`, `extension` or `assets`. An `assets` offer is a data-only theme or locale archive:
 it has no module assembly or `module.json`. The launcher still verifies the registry signature and
@@ -60,9 +62,11 @@ dependencies and are never mixed with executable modules in one install resoluti
    archive digest; a conflict is refused.
 5. Installing an entry resolves its required dependency ranges across the catalog.
 6. Optional entries are never selected implicitly. `--with id[,id]` selects them explicitly.
-7. The package is downloaded, checked against `package.sha256`, extracted, checked for a matching
+7. An offer whose `platforms` list does not include the current host is hidden from discovery and
+   refused before a package is downloaded. A missing or empty list is universal.
+8. The package is downloaded, checked against `package.sha256`, extracted, checked for a matching
    manifest id/version, then staged through the same loader and trust gate as a local install.
-8. A bundled module cannot be shadowed. A registry install skips it and reports why.
+9. A bundled module cannot be shadowed. A registry install skips it and reports why.
 
 The highest published version satisfying a range wins. `default` and `group` are presentation
 metadata; they do not change resolution.

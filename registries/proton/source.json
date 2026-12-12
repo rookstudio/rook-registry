@@ -1,9 +1,18 @@
 {
   "id": "proton",
-  "displayName": "Proton compatibility tools",
+  "displayName": "Proton/Wine compatibility tools",
   "publisher": "Rook Studio",
   "tier": "official",
   "enabled": true,
-  "tags": ["proton", "steam", "compatibility", "linux"],
+  "tags": [
+    "proton",
+    "steam",
+    "compatibility",
+    "linux",
+    "wine",
+    "dxvk",
+    "vkd3d",
+    "prefix"
+  ],
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Proton"
 }

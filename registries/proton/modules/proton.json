@@ -2,12 +2,17 @@
   "id": "proton",
   "version": "0.1.0-pre",
   "kind": "extension",
-  "displayName": "Proton compatibility tools",
-  "summary": "Inspect, install, update and map Proton compatibility tools for Steam.",
+  "displayName": "Proton/Wine compatibility tools",
+  "summary": "Manage Proton/Wine runners, DXVK/VKD3D components, prefixes and Steam compatibility mappings.",
   "package": {
     "url": "packages/proton-0.1.0-pre.tar.gz"
   },
-  "dependencies": [],
+  "dependencies": [
+    {
+      "id": "library.local",
+      "range": "*"
+    }
+  ],
   "optional": true,
   "default": false,
   "group": "providers",
@@ -15,7 +20,11 @@
     "proton",
     "steam",
     "compatibility",
-    "linux"
+    "linux",
+    "wine",
+    "dxvk",
+    "vkd3d",
+    "prefix"
   ],
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Proton",

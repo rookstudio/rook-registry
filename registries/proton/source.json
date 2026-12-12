@@ -1,0 +1,9 @@
+{
+  "id": "proton",
+  "displayName": "Proton compatibility tools",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["proton", "steam", "compatibility", "linux"],
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Proton"
+}

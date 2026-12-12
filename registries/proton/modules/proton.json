@@ -1,0 +1,24 @@
+{
+  "id": "proton",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Proton compatibility tools",
+  "summary": "Inspect, install, update and map Proton compatibility tools for Steam.",
+  "package": {
+    "url": "packages/proton-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "proton",
+    "steam",
+    "compatibility",
+    "linux"
+  ],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Proton",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Proton",
+  "minHostApi": 3
+}

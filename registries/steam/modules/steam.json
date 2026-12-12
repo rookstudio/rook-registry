@@ -3,7 +3,7 @@
   "version": "0.1.0-pre",
   "kind": "extension",
   "displayName": "Steam games",
-  "summary": "Inspect, install and launch any installed Steam game through Steam's own client.",
+  "summary": "Inspect, download Workshop content, install and launch Steam games through Steam's own client.",
   "package": {
     "url": "packages/steam-0.1.0-pre.tar.gz"
   },
@@ -13,6 +13,7 @@
   "group": "providers",
   "tags": [
     "steam",
+    "workshop",
     "launch",
     "proton",
     "doctor",

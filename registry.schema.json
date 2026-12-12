@@ -14,7 +14,7 @@
     "signatureAlgorithm"
   ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "const": 2 },
     "kind": { "const": "re.module-registry" },
     "name": { "type": "string", "minLength": 1, "maxLength": 120 },
     "issuedAt": { "type": "string", "format": "date-time" },
@@ -84,7 +84,15 @@
           "license": { "type": ["string", "null"], "maxLength": 64 },
           "homepage": { "type": ["string", "null"], "maxLength": 2048 },
           "source": { "type": ["string", "null"], "maxLength": 2048 },
-          "minHostApi": { "type": "integer", "minimum": 1 }
+          "minHostApi": { "type": "integer", "minimum": 1 },
+          "platforms": {
+            "type": "array",
+            "maxItems": 6,
+            "uniqueItems": true,
+            "items": {
+              "enum": ["linux", "windows", "macos", "freebsd", "android", "ios"]
+            }
+          }
         }
       }
     }

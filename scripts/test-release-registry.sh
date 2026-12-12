@@ -118,7 +118,8 @@ JSON
   "package": {
     "url": "packages/$id-1.0.0.tar.gz"
   },
-  "minHostApi": 2
+  "minHostApi": 2,
+  "license": "MPL-2.0"
 }
 JSON
 }

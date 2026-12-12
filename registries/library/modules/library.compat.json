@@ -22,5 +22,8 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Compat",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Compat",
-  "minHostApi": 3
+  "minHostApi": 3,
+  "platforms": [
+    "linux"
+  ]
 }

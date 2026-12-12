@@ -70,6 +70,7 @@ for module in registries/*/modules/*.json; do
     (.kind == "game" or .kind == "extension" or .kind == "assets") and
     (.package | type == "object") and
     (.package.url | type == "string" and length > 0) and
+    (.license | type == "string" and length > 0) and
     (.minHostApi | type == "number" and . >= 1 and . == floor)
   ' "$module" >/dev/null; then
     fail "$module: id, version, kind, package.url and minHostApi are required and must be valid"
@@ -78,6 +79,10 @@ for module in registries/*/modules/*.json; do
 
   module_id=$(jq -r '.id' "$module")
   module_version=$(jq -r '.version' "$module")
+  case "$module_id" in
+    "$registry_dir"|"$registry_dir".*) ;;
+    *) fail "$module: id '$module_id' is outside the '$registry_dir' namespace" ;;
+  esac
   key="$registry_dir/$module_id@$module_version"
   if [ -n "${seen[$key]:-}" ]; then
     fail "$module: duplicate $module_id@$module_version in registries/$registry_dir"
@@ -89,6 +94,10 @@ for module in registries/*/modules/*.json; do
   case "$package_url" in
     http://*|https://*|file://*) continue ;;
   esac
+  expected_package="$module_id-$module_version.tar.gz"
+  if [ "$(basename "$package_url")" != "$expected_package" ]; then
+    fail "$module: package.url must end in $expected_package"
+  fi
 
   if [ -d "registries/$registry_dir/packages" ]; then
     [ -f "registries/$registry_dir/$package_url" ] ||

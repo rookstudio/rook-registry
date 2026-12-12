@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KIND = "re.module-registry"
-SCHEMA = 1
+SCHEMA = 2
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
@@ -28,8 +28,9 @@ _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-
 _ENTRY_KEYS = {
     "id", "version", "kind", "displayName", "summary", "package", "optional",
     "default", "group", "minHostApi", "dependencies", "tags", "homepage",
-    "source", "license",
+    "source", "license", "platforms",
 }
+_PLATFORMS = ("linux", "windows", "macos", "freebsd", "android", "ios")
 
 
 def _text(value, label: str, maximum: int, *, required: bool = False) -> None:
@@ -99,6 +100,17 @@ def validate_entry(entry: dict, path: Path) -> None:
             not isinstance(tag, str) or not _TAG.fullmatch(tag) for tag in tags
         ):
             raise SystemExit(f"{path}: tags must be at most 16 lower-case tags")
+    platforms = entry.get("platforms")
+    if platforms is not None:
+        if not isinstance(platforms, list) or len(platforms) > len(_PLATFORMS) or any(
+            not isinstance(platform, str) or platform not in _PLATFORMS
+            for platform in platforms
+        ):
+            raise SystemExit(
+                f"{path}: platforms must be a list of {', '.join(_PLATFORMS)}"
+            )
+        if len(set(platforms)) != len(platforms):
+            raise SystemExit(f"{path}: platforms must not contain duplicates")
     dependencies = entry.get("dependencies")
     if dependencies is not None:
         if not isinstance(dependencies, list):
@@ -140,6 +152,7 @@ def canonical(document: dict) -> bytes:
             )
         )
         tags = ",".join(sorted(entry.get("tags") or []))
+        platforms = ",".join(sorted(entry.get("platforms") or []))
         values = [
             entry["id"],
             entry["version"],
@@ -157,6 +170,7 @@ def canonical(document: dict) -> bytes:
             entry.get("homepage") or "",
             entry.get("source") or "",
             entry.get("license") or "",
+            platforms,
         ]
         for value in values:
             if "\t" in value or "\n" in value or "\r" in value:

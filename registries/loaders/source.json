@@ -1,0 +1,9 @@
+{
+  "id": "loaders",
+  "displayName": "Loader families",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["loaders", "bepinex", "melonloader", "families"],
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders"
+}

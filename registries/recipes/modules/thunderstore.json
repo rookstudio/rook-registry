@@ -1,0 +1,19 @@
+{
+  "id": "thunderstore",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Thunderstore package source",
+  "summary": "The Thunderstore package-source provider: catalog, search, exact resolution and verified archives.",
+  "package": {
+    "url": "packages/thunderstore-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": ["thunderstore", "package-source", "mods"],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore",
+  "minHostApi": 3
+}

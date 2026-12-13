@@ -1,0 +1,19 @@
+{
+  "id": "loaders",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Loader families",
+  "summary": "First-party loader-family descriptors (BepInEx 5/6 and recursive MelonLoader) for pack validation and the loader runtime.",
+  "package": {
+    "url": "packages/loaders-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": ["loaders", "bepinex", "melonloader", "families"],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
+  "minHostApi": 3
+}

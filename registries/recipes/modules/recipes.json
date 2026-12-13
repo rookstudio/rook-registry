@@ -7,7 +7,16 @@
   "package": {
     "url": "packages/recipes-0.4.0-pre.tar.gz"
   },
-  "dependencies": [],
+  "dependencies": [
+    {
+      "id": "loaders",
+      "range": ">=0.1.0-pre"
+    },
+    {
+      "id": "thunderstore",
+      "range": ">=0.1.0-pre"
+    }
+  ],
   "optional": true,
   "default": false,
   "group": "providers",

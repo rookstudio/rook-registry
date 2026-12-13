@@ -1,0 +1,20 @@
+{
+  "id": "dev",
+  "version": "0.19.0-pre",
+  "kind": "extension",
+  "displayName": "Developer tools",
+  "summary": "Inspect, run, test, audit, fixture and open an isolated Rook developer module and profile.",
+  "package": {
+    "url": "packages/dev-0.19.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": ["dev", "profile", "tooling"],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Dev",
+  "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Dev",
+  "minHostApi": 3,
+  "platforms": []
+}

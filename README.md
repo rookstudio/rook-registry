@@ -33,10 +33,12 @@ Content repositories:
 - [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional account providers
   (`accounts.microsoft` and `accounts.elyby`), the generic `steam` game surface, the local
   `library` recipes, the game-neutral `netplay` provider, the optional `discord` Rich Presence
-  publisher and other non-game modules.
+  publisher, the optional `dev` developer-tools extension and other non-game modules.
 
 Community publishers can publish their own child registries with `tier: community`; none are
-bundled into this official index by default.
+bundled into this official index by default. The `dev` child registry is optional developer
+tooling: a clean checkout carries only its entry, and the archive is staged from `rook-modules`
+`artifacts/modules` with `scripts/stage-packages.sh` like every other publisher package.
 
 ## Layout
 
@@ -67,9 +69,12 @@ scripts/stage-packages.sh        distribute build archives into child directorie
 scripts/verify-pack-feed.py      verify a signed recipe-packs/ feed directory
 scripts/verify-packages.sh       native package gate for every staged child registry
 scripts/gate.sh                  offline source/child validation and release checks
+scripts/check-quality.py         offline metadata, feed and revocation audit
+scripts/check-release-readiness.sh  gate plus quality audit and negative probe
 scripts/test-release-registry.sh hermetic release end-to-end test
 registry.schema.json             child registry schema
 docs/registry.md                 canonical signing format
+docs/QUALITY.md                  quality-audit scope and release invocation
 ```
 
 `registries/<publisher>/modules/*.json` is the central staging copy used to build the official
@@ -87,8 +92,8 @@ user will read.
 ./scripts/stage-packages.sh ../rook-games/games/minecraft/artifacts/modules
 ./scripts/stage-packages.sh ../rook-modules/artifacts/modules
 
-# Validate sources and child builds offline before publishing.
-./scripts/gate.sh
+# Validate sources, metadata quality and child builds offline before publishing.
+./scripts/check-release-readiness.sh
 
 # Validate every staged archive with the launcher's own manifest, ABI, provenance and
 # signature rules. The release script runs this again with --require-all and refuses unsigned
@@ -130,6 +135,8 @@ every `source.json`, module entry, relay source and relay revocation source, bui
 registry, relay directory and relay revocation feed unsigned in a temporary directory when its
 packages are staged, runs the native publication gate over staged archives when `RL_BINARY` is
 set, checks the `feeds/recipes.json` pin schema, and runs the hermetic release harness. The
+separate `scripts/check-release-readiness.sh` adds the metadata audit in
+[`docs/QUALITY.md`](docs/QUALITY.md). The
 release path is stricter: `release-registry.sh` requires `RL_BINARY`, runs
 `verify-packages.sh --require-all` with `keys/official-module-public.pem`, and refuses every
 unsigned package before creating a tag, release or branch commit. The harness signs a throwaway

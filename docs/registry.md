@@ -90,7 +90,9 @@ the relay
 directory and relay revocation feed unsigned from `relays/source.json` and `relays/revoked.json`,
 and runs the hermetic release harness. The harness signs only a throwaway fixture with generated
 keys and pushes it to a local bare remote; the gate uses no production key, publishes no real
-release, touches no network, and never rewrites tracked files.
+release, touches no network, and never rewrites tracked files. `scripts/check-quality.py` adds an
+offline audit of source metadata, module entries, the feed pin and the tracked revocation snapshot;
+see [`QUALITY.md`](QUALITY.md) for its scope and the readiness invocation.
 
 ## Recipe-pack feed
 

@@ -1,0 +1,9 @@
+{
+  "id": "dev",
+  "displayName": "Developer tools",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["dev", "developer", "tooling"],
+  "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Dev"
+}

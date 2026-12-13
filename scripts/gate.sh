@@ -403,6 +403,10 @@ if ! ./scripts/test-release-registry.sh >"$work/release-e2e.log" 2>&1; then
   fail "scripts/test-release-registry.sh failed"
 fi
 
+if ! python3 scripts/check-quality.py; then
+  fail "scripts/check-quality.py failed"
+fi
+
 if [ "$failed" -ne 0 ]; then
   printf 'REGISTRY GATE RED\n' >&2
   exit 1

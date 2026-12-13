@@ -1,11 +1,11 @@
 {
   "id": "recipes",
-  "version": "0.1.0-pre",
+  "version": "0.2.0-pre",
   "kind": "extension",
   "displayName": "Game packs",
   "summary": "Data-driven support for closed families of similar games, with bundled official packs.",
   "package": {
-    "url": "packages/recipes-0.1.0-pre.tar.gz"
+    "url": "packages/recipes-0.2.0-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,

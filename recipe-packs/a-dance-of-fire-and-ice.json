@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "umm/v1",
+  "id": "a-dance-of-fire-and-ice",
+  "version": "1.0.0",
+  "displayName": "A Dance of Fire and Ice",
+  "aliases": [
+    "a-dance-of-fire-and-ice"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "a-dance-of-fire-and-ice"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "thunderstore.source",
+      "umm.loader",
+      "umm.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 977950
+      }
+    ],
+    "processNames": [
+      "A Dance of Fire and Ice"
+    ],
+    "executables": [
+      "A Dance of Fire and Ice.exe"
+    ],
+    "userDataFolder": "A Dance of Fire and Ice_Data",
+    "storageKey": "a-dance-of-fire-and-ice"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "a-dance-of-fire-and-ice"
+  },
+  "loader": {
+    "primitive": "umm.loader",
+    "package": {
+      "owner": "ADOFAI_Modding",
+      "name": "UMM_ADOFAI",
+      "version": "1.1.0",
+      "sha256": "b50e643a50d1558e449bbfe8ce00b1325ba1d7124864fe709ea94ff759b5de0e"
+    },
+    "rootFolder": "",
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "run_umm.sh",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "UMM/Core/0Harmony.dll",
+      "UMM/Core/0Harmony.xml",
+      "UMM/Core/Config.xml",
+      "UMM/Core/UnityModManager.dll",
+      "UMM/Core/UnityModManager.xml",
+      "UMM/Core/dnlib.dll",
+      "doorstop_config.ini",
+      "doorstop_libs/libdoorstop_x64.so",
+      "doorstop_libs/libdoorstop_x86.so",
+      "run_umm.sh",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "umm.content-profile",
+    "variant": ""
+  },
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ]
+  },
+  "provenance": "official-signed",
+  "share": null,
+  "netplay": null
+}

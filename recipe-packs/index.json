@@ -14,6 +14,12 @@
       "file": "9-kings.json"
     },
     {
+      "id": "a-dance-of-fire-and-ice",
+      "version": "1.0.0",
+      "sha256": "9fba57444643e575a945e89111813cc8475c2add5bdafd9798d661f1336429f9",
+      "file": "a-dance-of-fire-and-ice.json"
+    },
+    {
       "id": "a-gentlemens-dispute",
       "version": "1.0.5",
       "sha256": "2176e8e174bbf66f9b1270dd0dc820e8a9b18fddc1c4f5746abe4a27eda4059f",
@@ -174,6 +180,12 @@
       "version": "1.0.5",
       "sha256": "47eda234684bfecd30fb61432bcb932e9cde2bdc5f6484f17f8e8f02d46274a6",
       "file": "back-to-the-dawn.json"
+    },
+    {
+      "id": "backpack-hero",
+      "version": "1.0.0",
+      "sha256": "c110c495251ea943924890269e2cb34308b38a17fa5eac5e305a09b960b024fc",
+      "file": "backpack-hero.json"
     },
     {
       "id": "bad-north",
@@ -1176,6 +1188,12 @@
       "version": "1.0.2",
       "sha256": "f2a4864f96b48ee3f98ef12f6e0173665d51dc357a8e36f2958f625fca9dd4aa",
       "file": "painting-vr.json"
+    },
+    {
+      "id": "palworld",
+      "version": "1.0.0",
+      "sha256": "5c0e81021637d3c9b2b4bff8718d8bd51e86d3b773a63de8dafe8f8a526a1652",
+      "file": "palworld.json"
     },
     {
       "id": "paper-animal-adventure",

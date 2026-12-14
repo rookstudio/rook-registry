@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "RimWorld module registry",
-  "issuedAt": "2026-12-14T10:00:40.0000000+00:00",
-  "expiresAt": "2027-03-14T10:00:40.0000000+00:00",
+  "issuedAt": "2026-12-14T12:16:26.0000000+00:00",
+  "expiresAt": "2027-03-14T12:16:26.0000000+00:00",
   "modules": [
     {
       "id": "rimworld",
@@ -12,7 +12,7 @@
       "displayName": "RimWorld",
       "summary": "RimWorld 1.6/1.7 discovery, dependency-aware load order, community rules, profiles, Workshop updates and direct launch.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.3/rimworld-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.4/rimworld-0.1.0-pre.tar.gz",
         "sha256": "bc77fd55268c92d4ba385509f06a4667927cdc51f634f9811696c37a72501342"
       },
       "dependencies": [],
@@ -30,5 +30,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIF+swyeaCysQJgQMKwTGIFM5f2aZ/wqrTScrpIRJn0lLAiEAt/2T/srE6i2sap0X2F1y4TTpSMh7NwFWn6PolG7WY3A="
+  "signature": "MEUCIQD0dPQsXo0cHEWGH+M88S75V5H62Bz2IYqFx3z1kHvtDAIgcopncBNt6a9v8CluDdGjLt1Ne9e2KXuxnyfJ0T4pvYM="
 }

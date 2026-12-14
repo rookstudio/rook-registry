@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Netplay module registry",
-  "issuedAt": "2026-12-14T10:00:40.0000000+00:00",
-  "expiresAt": "2027-03-14T10:00:40.0000000+00:00",
+  "issuedAt": "2026-12-14T12:16:26.0000000+00:00",
+  "expiresAt": "2027-03-14T12:16:26.0000000+00:00",
   "modules": [
     {
       "id": "netplay",
@@ -12,7 +12,7 @@
       "displayName": "Netplay",
       "summary": "Host or join a co-op game through a daemon-owned iroh tunnel with TCP and framed UDP forwarding.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.3/netplay-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.4/netplay-0.1.0-pre.tar.gz",
         "sha256": "4ebcdb0beb08f6790ffe561a5ddb06f72960b7e313b311b692fb87a2de2c4789"
       },
       "dependencies": [],
@@ -32,5 +32,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIDJw819Xt2riLjJjD+RbWMWGMYYSSttkGK66TAYA5gNGAiEAvZQSOf1jbrVR7OBQrPp1ug32g6daLpDIdGAVjcEazU8="
+  "signature": "MEYCIQCaUVZzL6FK0iLb/0Rxnz17lbtWLAe3N850WrO1r6dC3wIhANSd7uIklzZJQhLom1Rd+vbjuFq3hs4AYY8pAHKDhjce"
 }

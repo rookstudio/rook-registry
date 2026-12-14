@@ -203,7 +203,7 @@ other providers under their own `tier: community` registries.
 The index and each child registry use ECDSA P-256/SHA-256 over the canonical text described in
 [`docs/registry.md`](docs/registry.md). The launcher embeds the official registry and module public keys
 ([`keys/official-registry-public.pem`](keys/official-registry-public.pem), SHA-256
-`f65aea61b6f1f772811a6b1766f0f3ec73e01d98f9007e5d9cd6e03dfb5a074f`), so a default installation
+`a22393037c961f0c3066d21d07c73ad275f1a38e30c1a3b7bdc5b245454e7f6f`), so a default installation
 verifies the official release. A deployment that signs with another key sets
 `RL_REGISTRY_TRUST_KEY` and `RL_MODULE_TRUST_KEY` to the matching public PEM. An unsigned document
 is accepted only under permissive trust, which is the default module and registry mode; pinned

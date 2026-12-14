@@ -9,19 +9,19 @@ repository; they are distinct from the launcher update and registry keys.
 Registry public SHA-256:
 
 ```text
-f65aea61b6f1f772811a6b1766f0f3ec73e01d98f9007e5d9cd6e03dfb5a074f
+a22393037c961f0c3066d21d07c73ad275f1a38e30c1a3b7bdc5b245454e7f6f
 ```
 
 Revocation public SHA-256:
 
 ```text
-510f1198f126f43580e2077a1b09242e563329baaf84c099c941a1961df83407
+1531b7d1a51d3df8b67071f4dfff87ff09b58015958d49f3fec1e940febda11e
 ```
 
 Module anchor SHA-256 (normalized public PEM):
 
 ```text
-6d5a2a4fbd0c2f906949a73f08bf959bc15a1f64de37a50506132a61b389fe38
+4d441e2f5f99e67aac00bc0c2cc6d7c5573899c7ac80a1c6434cac9a93ee5dca
 ```
 
 The launcher embeds all three public keys. Rotating a key requires publishing a new signed launcher

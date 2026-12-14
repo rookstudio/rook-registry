@@ -142,11 +142,24 @@ cat > "$repo/relays/revoked.json" <<'JSON'
 }
 JSON
 
-# Build the revocation document with the throwaway revocation key. The release script only
-# verifies it, so the signature and the public key must already agree.
+# Build a one-entry signed revocation document with the throwaway revocation key. The release
+# script only verifies it, so the signature and the public key must already agree.
+revoked_sha=$(printf 'a%.0s' {1..64})
+revoked_input="$work/revocations-input.json"
+cat > "$revoked_input" <<JSON
+[
+  {
+    "id": "alpha",
+    "version": "1.0.0",
+    "sha256": "$revoked_sha",
+    "reason": "release harness withdrawal"
+  }
+]
+JSON
 "$repo/scripts/build-revocations.sh" \
   --key "$work/private/revocation.pem" \
-  --public-key "$repo/keys/official-revocation-public.pem" >/dev/null
+  --public-key "$repo/keys/official-revocation-public.pem" \
+  --revoked "$revoked_input" >/dev/null
 
 # Signed recipe-pack feed fixture: one external pack, an index over its exact bytes, a detached
 # DER signature encoded as base64, and a modules release archive whose digest the pin records.
@@ -409,9 +422,9 @@ chmod +x "$fakebin/rl"
 : > "$work/gh.tags"
 : > "$work/curl.log"
 
-release() {
-  local tag=$1
-  shift
+release_in_repo() {
+  local repo_arg=$1 tag=$2
+  shift 2
   (
     cd "$repo" &&
       PATH="$fakebin:$PATH" \
@@ -425,10 +438,16 @@ release() {
       ./scripts/release-registry.sh "$tag" \
         --key "$work/private/registry.pem" \
         --public-key keys/official-registry-public.pem \
-        --repo test/repo \
+        --repo "$repo_arg" \
         --branch registry \
         "$@"
   )
+}
+
+release() {
+  local tag=$1
+  shift
+  release_in_repo "test/repo" "$tag" "$@"
 }
 
 branch_ref=refs/heads/registry
@@ -594,10 +613,28 @@ def canonical_registry(document):
 
 
 def canonical_revocations(document):
-    return "\n".join([
-        document["kind"], str(document["schemaVersion"]),
-        document["issuedAt"], document["expiresAt"],
-    ]).encode("utf-8") + b"\n"
+    lines = [
+        document["kind"],
+        str(document["schemaVersion"]),
+        csharp(document["issuedAt"]),
+        csharp(document["expiresAt"]),
+    ]
+    for entry in sorted(
+        document.get("revoked") or [],
+        key=lambda item: (
+            (item.get("id") or "").encode("utf-16-be", "surrogatepass"),
+            (item.get("version") or "").encode("utf-16-be", "surrogatepass"),
+            (item.get("sha256") or "").encode("utf-16-be", "surrogatepass"),
+            (item.get("reason") or "").encode("utf-16-be", "surrogatepass"),
+        ),
+    ):
+        lines.append("\t".join([
+            entry.get("id") or "",
+            entry.get("version") or "",
+            entry.get("sha256") or "",
+            entry.get("reason") or "",
+        ]))
+    return ("\n".join(lines) + "\n").encode("utf-8")
 
 
 def canonical_relays(document):
@@ -965,6 +1002,74 @@ assert_branch_documents
 verify_branch "$tag"
 assert_gh_invocations "$tag"
 assert_feed_download
+
+# A revocation entry tampered after signing must fail before any release, tag or branch effect.
+cp "$repo/revocations.json" "$work/revocations.original.json"
+python3 - "$repo/revocations.json" <<'PY'
+import json
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+document = json.loads(path.read_bytes())
+document["revoked"][0]["reason"] = "tampered after signing"
+path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8", newline="\n")
+PY
+branch_before=$(git --git-dir="$remote" rev-parse "$branch_ref")
+tags_before=$(wc -l < "$work/gh.tags")
+creates_before=$(grep -cF -- "release create registry-vbad-revocation.1 " "$work/gh.log" || true)
+set +e
+release registry-vbad-revocation.1 --pack-feed-dir "$feed_dir" \
+  > "$work/tampered-revocation.out" 2> "$work/tampered-revocation.err"
+tampered_status=$?
+set -e
+cp "$work/revocations.original.json" "$repo/revocations.json"
+[ "$tampered_status" -ne 0 ] || die "a tampered revocation entry was accepted"
+grep -qF -- "failed signature verification" "$work/tampered-revocation.err" || {
+  printf 'test-release-registry: tampered revocation entry: missing verification error\n' >&2
+  cat "$work/tampered-revocation.out" "$work/tampered-revocation.err" >&2
+  die "the tampered revocation entry did not fail for the expected reason"
+}
+[ "$(git --git-dir="$remote" rev-parse "$branch_ref")" = "$branch_before" ] ||
+  die "the tampered revocation entry moved the registry branch"
+[ "$(wc -l < "$work/gh.tags")" -eq "$tags_before" ] ||
+  die "the tampered revocation entry created a release"
+[ "$(grep -cF -- "release create registry-vbad-revocation.1 " "$work/gh.log" || true)" = "$creates_before" ] ||
+  die "the tampered revocation entry invoked gh release create"
+assert_no_key_material "$work/tampered-revocation.out" "$work/tampered-revocation.err"
+
+# Under the official repository identity, a key file taken from the tagged tree with a different
+# fingerprint is refused before any release-side tool runs.
+openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/substitute.pem" 2>/dev/null
+openssl pkey -in "$work/private/substitute.pem" -pubout \
+  -out "$work/private/substitute-public.pem" 2>/dev/null
+branch_before=$(git --git-dir="$remote" rev-parse "$branch_ref")
+tags_before=$(wc -l < "$work/gh.tags")
+gh_before=$(wc -l < "$work/gh.log")
+curl_before=$(download_count)
+set +e
+release_in_repo "rookstudio/rook-registry" registry-vbad-official.1 \
+  --public-key "$work/private/substitute-public.pem" \
+  > "$work/official.out" 2> "$work/official.err"
+official_status=$?
+set -e
+[ "$official_status" -ne 0 ] || die "an official repository release accepted a substituted key"
+grep -qF -- "official registry public key" "$work/official.err" &&
+  grep -qF -- "a22393037c961f0c3066d21d07c73ad275f1a38e30c1a3b7bdc5b245454e7f6f" \
+    "$work/official.err" || {
+  printf 'test-release-registry: official key substitution: missing fingerprint error\n' >&2
+  cat "$work/official.out" "$work/official.err" >&2
+  die "the official key substitution did not fail for the expected reason"
+}
+[ "$(git --git-dir="$remote" rev-parse "$branch_ref")" = "$branch_before" ] ||
+  die "the official key substitution moved the registry branch"
+[ "$(wc -l < "$work/gh.tags")" -eq "$tags_before" ] ||
+  die "the official key substitution created a release"
+[ "$(wc -l < "$work/gh.log")" -eq "$gh_before" ] ||
+  die "the official key substitution invoked gh before verifying the key"
+[ "$(download_count)" -eq "$curl_before" ] ||
+  die "the official key substitution invoked curl before verifying the key"
+assert_no_key_material "$work/official.out" "$work/official.err"
 
 pins_root="$work/pins"
 

@@ -1,11 +1,11 @@
 {
   "id": "proton",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Proton/Wine compatibility tools",
   "summary": "Manage Proton/Wine runners, DXVK/VKD3D components, prefixes and Steam compatibility mappings.",
   "package": {
-    "url": "packages/proton-0.1.0-pre.tar.gz"
+    "url": "packages/proton-0.1.1-pre.tar.gz"
   },
   "dependencies": [
     {

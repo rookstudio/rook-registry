@@ -117,6 +117,36 @@ command -v python3 >/dev/null || { printf 'release-registry: python3 is required
 command -v openssl >/dev/null || { printf 'release-registry: openssl is required\n' >&2; exit 1; }
 command -v tar >/dev/null || { printf 'release-registry: tar is required\n' >&2; exit 1; }
 
+verify_official_key() {
+  local role=$1 path=$2 expected=$3 actual
+  [ -f "$path" ] || {
+    printf 'release-registry: official %s public key %s is missing\n' "$role" "$path" >&2
+    exit 1
+  }
+  if ! actual=$(openssl pkey -pubin -in "$path" -pubout 2>/dev/null \
+      | sha256sum | cut -d' ' -f1); then
+    printf 'release-registry: official %s public key %s could not be normalized\n' \
+      "$role" "$path" >&2
+    exit 1
+  fi
+  [ "$actual" = "$expected" ] || {
+    printf 'release-registry: official %s public key %s has sha256 %s, expected %s\n' \
+      "$role" "$path" "$actual" "$expected" >&2
+    exit 1
+  }
+}
+
+# The release tree is untrusted input until the official public keys match their published
+# fingerprints; a tag cannot swap a key file to sign a forged index, revocation list or package.
+if [ "$repo" = "rookstudio/rook-registry" ]; then
+  verify_official_key "registry" "$public_key" \
+    "a22393037c961f0c3066d21d07c73ad275f1a38e30c1a3b7bdc5b245454e7f6f"
+  verify_official_key "module" "$pack_public_key" \
+    "4d441e2f5f99e67aac00bc0c2cc6d7c5573899c7ac80a1c6434cac9a93ee5dca"
+  verify_official_key "revocation" "$revocation_public_key" \
+    "1531b7d1a51d3df8b67071f4dfff87ff09b58015958d49f3fec1e940febda11e"
+fi
+
 if [ -n "$key" ]; then
   [ -f "$key" ] && grep -q 'PRIVATE KEY' "$key" || {
     printf 'release-registry: %s is not a private key\n' "$key" >&2
@@ -147,21 +177,153 @@ if ! python3 - revocations.json "$revocation_public_key" <<'PY'
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timedelta, timezone
 
 path, public_key = sys.argv[1:3]
-document = json.load(open(path))
-canonical = (
-    f"{document['kind']}\n{document['schemaVersion']}\n"
-    f"{document['issuedAt']}\n{document['expiresAt']}\n"
-).encode()
+
+
+def fail(message):
+    sys.stderr.write(f"release-registry: revocations.json: {message}\n")
+    sys.exit(1)
+
+
+def ordinal(value):
+    return value.encode("utf-16-be", "surrogatepass")
+
+
+def csharp_timestamp(value):
+    if not isinstance(value, str):
+        fail("issuedAt and expiresAt must be strings")
+    match = re.fullmatch(
+        r"(\d{4}-\d{2}-\d{2})[Tt ](\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|z|[+-]\d{2}:\d{2})",
+        value.strip(),
+    )
+    if not match:
+        fail(f"invalid timestamp {value!r}")
+    date, clock, fraction, zone = match.groups()
+    if fraction and len(fraction) > 7:
+        fail(f"timestamp {value!r} has more than 7 fractional digits")
+    ticks = int((fraction or "").ljust(7, "0")) if fraction else 0
+    if zone in ("Z", "z"):
+        offset = timezone.utc
+    else:
+        sign = 1 if zone[0] == "+" else -1
+        hours = int(zone[1:3])
+        minutes = int(zone[4:6])
+        if hours > 23 or minutes > 59:
+            fail(f"invalid timestamp offset in {value!r}")
+        offset = timezone(sign * timedelta(hours=hours, minutes=minutes))
+    try:
+        moment = datetime.fromisoformat(f"{date}T{clock}").replace(tzinfo=offset)
+    except ValueError:
+        fail(f"invalid timestamp {value!r}")
+    utc = moment.astimezone(timezone.utc)
+    return utc.strftime("%Y-%m-%dT%H:%M:%S") + f".{ticks:07d}+00:00"
+
+
+try:
+    with open(path, encoding="utf-8") as handle:
+        document = json.load(handle)
+except (OSError, ValueError) as error:
+    fail(str(error))
+if not isinstance(document, dict):
+    fail("root must be an object")
+allowed_fields = {
+    "schemaVersion",
+    "kind",
+    "issuedAt",
+    "expiresAt",
+    "revoked",
+    "signatureAlgorithm",
+    "signature",
+}
+unknown = sorted(set(document) - allowed_fields)
+if unknown:
+    fail("unknown fields: " + ", ".join(unknown))
+kind = document.get("kind", "re.module-revocations")
+if kind != "re.module-revocations":
+    fail(f"unexpected kind {kind!r}")
+schema = document.get("schemaVersion", 1)
+if isinstance(schema, bool) or schema != 1:
+    fail(f"unexpected schemaVersion {schema!r}")
+algorithm = document.get("signatureAlgorithm", "ecdsa-p256-sha256")
+if not isinstance(algorithm, str) or algorithm.casefold() != "ecdsa-p256-sha256":
+    fail(f"unexpected signatureAlgorithm {algorithm!r}")
+issued = csharp_timestamp(document.get("issuedAt"))
+expires = csharp_timestamp(document.get("expiresAt"))
+if expires <= issued:
+    fail("expiresAt must be after issuedAt")
+
+revoked = document.get("revoked")
+if revoked is None:
+    revoked = []
+if not isinstance(revoked, list):
+    fail("revoked must be an array")
+entries = []
+allowed_entry_fields = {"id", "version", "sha256", "reason"}
+for index, item in enumerate(revoked):
+    if not isinstance(item, dict):
+        fail(f"revoked entry {index} must be an object")
+    unknown = sorted(set(item) - allowed_entry_fields)
+    if unknown:
+        fail(f"revoked entry {index} has unknown fields: " + ", ".join(unknown))
+    entry_id = item.get("id")
+    if not isinstance(entry_id, str) or not entry_id.strip():
+        fail(f"revoked entry {index} needs a non-empty id")
+    entry = {"id": entry_id}
+    for field in ("version", "sha256", "reason"):
+        value = item.get(field)
+        if value is not None and not isinstance(value, str):
+            fail(f"revoked entry {index} field {field} must be a string")
+        if field == "sha256" and value is not None and (
+            len(value) != 64
+            or any(character not in "0123456789abcdefABCDEF" for character in value)
+        ):
+            fail(f"revoked entry {index} has an invalid sha256")
+        if value is not None:
+            entry[field] = value
+    entries.append(entry)
+entries.sort(
+    key=lambda entry: (
+        ordinal(entry.get("id") or ""),
+        ordinal(entry.get("version") or ""),
+        ordinal(entry.get("sha256") or ""),
+        ordinal(entry.get("reason") or ""),
+    )
+)
+canonical_lines = [kind, str(schema), issued, expires]
+for entry in entries:
+    canonical_lines.append(
+        "\t".join(
+            [
+                entry.get("id") or "",
+                entry.get("version") or "",
+                entry.get("sha256") or "",
+                entry.get("reason") or "",
+            ]
+        )
+    )
+canonical = ("\n".join(canonical_lines) + "\n").encode("utf-8")
+
+signature = document.get("signature")
+if not isinstance(signature, str) or not signature.strip():
+    fail("signature is missing")
+try:
+    decoded = base64.b64decode(signature.strip(), validate=True)
+except (ValueError, base64.binascii.Error) as error:
+    fail(f"signature is not valid base64: {error}")
+if not decoded:
+    fail("signature is empty")
+
 with tempfile.NamedTemporaryFile(delete=False) as handle:
     handle.write(canonical)
     canonical_path = handle.name
 with tempfile.NamedTemporaryFile(delete=False) as handle:
-    handle.write(base64.b64decode(document["signature"]))
+    handle.write(decoded)
     signature_path = handle.name
 try:
     result = subprocess.run(

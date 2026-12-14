@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Steam games module registry",
-  "issuedAt": "2026-12-14T09:56:07.0000000+00:00",
-  "expiresAt": "2027-03-14T09:56:07.0000000+00:00",
+  "issuedAt": "2026-12-14T10:00:40.0000000+00:00",
+  "expiresAt": "2027-03-14T10:00:40.0000000+00:00",
   "modules": [
     {
       "id": "steam",
@@ -12,7 +12,7 @@
       "displayName": "Steam games",
       "summary": "Inspect, download Workshop content, install and launch Steam games through Steam's own client.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.2/steam-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.3/steam-0.1.0-pre.tar.gz",
         "sha256": "82abbe2014fa4f12b32abb7b379990fb48e98e14dd0f20ba59826f12f7732a27"
       },
       "dependencies": [],
@@ -34,5 +34,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIEGnx6FC9sDAf0ilt04Dg0ntVCiuMK8scKT/vXihZEXXAiBqMMm/MzX0VN8GNJYiqlxcteKdLIkEd2EyZ3qIJpn+8A=="
+  "signature": "MEMCHxHkGEWuTmz0rW22G/NlLLp5e6c2DeQjLSEu+KKE3ccCIGcOM9eOVYn+jznS9uXCYcnRQizm1BfZIYDjEDwc1vgS"
 }

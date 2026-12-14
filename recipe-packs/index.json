@@ -1124,6 +1124,12 @@
       "file": "nivalis-nights.json"
     },
     {
+      "id": "northstar",
+      "version": "1.0.0",
+      "sha256": "90d8cda1bd60a57f0be02d29ca85b44596efe0f854954758d985e6e45f97dedd",
+      "file": "northstar.json"
+    },
+    {
       "id": "nuclear-option",
       "version": "1.0.5",
       "sha256": "5bc7ea7dfdf9e7f7c959718456298a397a3c42bcde03d75e51cfaa0c400ecd39",

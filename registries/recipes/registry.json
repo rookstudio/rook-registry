@@ -2,23 +2,23 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Game packs and providers module registry",
-  "issuedAt": "2026-12-14T13:32:51.0000000+00:00",
-  "expiresAt": "2027-03-14T13:32:51.0000000+00:00",
+  "issuedAt": "2026-12-14T14:07:34.0000000+00:00",
+  "expiresAt": "2027-03-14T14:07:34.0000000+00:00",
   "modules": [
     {
       "id": "recipes",
-      "version": "0.7.2-pre",
+      "version": "0.8.0-pre",
       "kind": "extension",
       "displayName": "Game packs",
       "summary": "Data-driven support for closed families of similar games, with bundled official packs.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.9/recipes-0.7.2-pre.tar.gz",
-        "sha256": "a8827b9c354f512982f38846abafef9b1dc3732d63f92ce9478f00249b94867e"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.10/recipes-0.8.0-pre.tar.gz",
+        "sha256": "a8b1aa09f279d6f672a727c14a18d9f5436e6cdff8cc77916b29a1eb226701a3"
       },
       "dependencies": [
         {
           "id": "loaders",
-          "range": ">=0.4.1-pre"
+          "range": ">=0.5.0-pre"
         },
         {
           "id": "thunderstore",
@@ -43,5 +43,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQClSqzVJWWH0JC47qJpaUYLDLs90P4aB5l8aRvyCYRZfAIgeT232oC3Beskziezp0r3u1bIH8ulvnOXkfbeHYeiUzs="
+  "signature": "MEUCIGVh1MDX9Hzs7yyK6yWLC6/H0H1gT1O9ptGKwNi1xKfcAiEA0vg+JmB/nRstN8i0vd5uSBrfEXoj5kOsfjHs1efSXE4="
 }

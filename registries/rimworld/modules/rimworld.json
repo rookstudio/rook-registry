@@ -18,5 +18,5 @@
     "rules"
   ],
   "license": "MPL-2.0",
-  "minHostApi": 3
+  "minHostApi": 4
 }

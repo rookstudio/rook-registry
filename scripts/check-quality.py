@@ -233,8 +233,8 @@ def _check_module(path: Path, registry_dir: str, seen: dict[str, Path], report: 
             report.error(f"module.{key}", path, f"{key} must be a boolean")
 
     minimum = document.get("minHostApi")
-    if isinstance(minimum, bool) or not isinstance(minimum, int) or not 1 <= minimum <= 3:
-        report.error("module.min-host-api", path, "minHostApi must be an integer between 1 and 3")
+    if isinstance(minimum, bool) or not isinstance(minimum, int) or not 1 <= minimum <= 4:
+        report.error("module.min-host-api", path, "minHostApi must be an integer between 1 and 4")
 
     license_text = document.get("license")
     problem = _safe_text(license_text, 64, required=True)

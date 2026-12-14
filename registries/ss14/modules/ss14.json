@@ -15,5 +15,5 @@
   "group": "games",
   "tags": ["ss14", "robust", "multiplayer", "accounts"],
   "license": "MPL-2.0",
-  "minHostApi": 3
+  "minHostApi": 4
 }

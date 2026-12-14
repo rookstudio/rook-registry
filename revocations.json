@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "kind": "re.module-revocations",
-  "issuedAt": "2026-12-07T22:52:34.0000000+00:00",
-  "expiresAt": "2027-01-06T22:52:34.0000000+00:00",
+  "issuedAt": "2026-12-14T00:00:00.0000000+00:00",
+  "expiresAt": "2027-01-13T00:00:00.0000000+00:00",
   "revoked": [],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQC4/W+XIOF4qdyHmZQSmRKn4bvOZbKC0ZYaNXxrNJSAnQIhAIegkRYkuPrfCjidzDRmcn/vp5jnXOUO0yLZeyPNC68E"
+  "signature": "MEQCIDgdjRojlVMP/+ZSDXYJ1cTW8i2nJuf2EoNk2qwbjNrVAiA9gUznd+myQqEuHOsNHk5E1vGCgNoNaKV3phcCWUa5Lg=="
 }

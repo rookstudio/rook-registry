@@ -7,7 +7,12 @@
   "package": {
     "url": "packages/library.install-0.1.0-pre.tar.gz"
   },
-  "dependencies": [],
+  "dependencies": [
+    {
+      "id": "library.local",
+      "range": "*"
+    }
+  ],
   "optional": true,
   "default": false,
   "group": "providers",

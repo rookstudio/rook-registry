@@ -1,16 +1,16 @@
 {
   "id": "recipes",
-  "version": "0.4.0-pre",
+  "version": "0.5.0-pre",
   "kind": "extension",
   "displayName": "Game packs",
   "summary": "Data-driven support for closed families of similar games, with bundled official packs.",
   "package": {
-    "url": "packages/recipes-0.4.0-pre.tar.gz"
+    "url": "packages/recipes-0.5.0-pre.tar.gz"
   },
   "dependencies": [
     {
       "id": "loaders",
-      "range": ">=0.1.0-pre"
+      "range": ">=0.2.0-pre"
     },
     {
       "id": "thunderstore",
@@ -24,7 +24,9 @@
     "game-packs",
     "bepinex",
     "thunderstore",
-    "recipes"
+    "recipes",
+    "mod-types",
+    "load-order"
   ],
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",

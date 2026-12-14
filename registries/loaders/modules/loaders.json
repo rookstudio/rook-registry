@@ -1,11 +1,11 @@
 {
   "id": "loaders",
-  "version": "0.4.1-pre",
+  "version": "0.5.0-pre",
   "kind": "extension",
   "displayName": "Loader families",
   "summary": "First-party loader-family descriptors for BepInEx 5/6, recursive and classic MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
   "package": {
-    "url": "packages/loaders-0.4.1-pre.tar.gz"
+    "url": "packages/loaders-0.5.0-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,

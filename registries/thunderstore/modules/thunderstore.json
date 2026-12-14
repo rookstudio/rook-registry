@@ -1,11 +1,11 @@
 {
   "id": "thunderstore",
-  "version": "0.1.0-pre",
+  "version": "0.2.0-pre",
   "kind": "extension",
   "displayName": "Thunderstore package source",
   "summary": "The Thunderstore package-source provider: catalog, search, exact resolution and verified archives.",
   "package": {
-    "url": "packages/thunderstore-0.1.0-pre.tar.gz"
+    "url": "packages/thunderstore-0.2.0-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,

@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Proton/Wine compatibility tools module registry",
-  "issuedAt": "2026-12-14T15:58:05.0000000+00:00",
-  "expiresAt": "2027-03-14T15:58:05.0000000+00:00",
+  "issuedAt": "2026-12-14T16:01:26.0000000+00:00",
+  "expiresAt": "2027-03-14T16:01:26.0000000+00:00",
   "modules": [
     {
       "id": "proton",
@@ -12,7 +12,7 @@
       "displayName": "Proton/Wine compatibility tools",
       "summary": "Manage Proton/Wine runners, DXVK/VKD3D components, prefixes and Steam compatibility mappings.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.11/proton-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.12/proton-0.1.0-pre.tar.gz",
         "sha256": "98fd4befb21bedf588c2da09553331b78927642565054e9428f79c62fd27eadf"
       },
       "dependencies": [
@@ -44,5 +44,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIG9QpFJ6SU9SgAaNlgk1WewA4VbPaoW+XZB93duLOJMbAiBELFNn7ldsdlUPlameCmw1UKkhI4Ty9YloYuOu1f82xA=="
+  "signature": "MEYCIQD3E+/ctEAwvgn/bm1iIZ/kEumLzdr8VqMVxFLsiJy+YAIhALuPQd5qsV5OdGrMHq+zJoOTi9xBEnIRhLLAwCMOzk7K"
 }

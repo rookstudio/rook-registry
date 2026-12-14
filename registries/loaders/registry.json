@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Loader families module registry",
-  "issuedAt": "2026-12-14T13:23:54.0000000+00:00",
-  "expiresAt": "2027-03-14T13:23:54.0000000+00:00",
+  "issuedAt": "2026-12-14T13:26:54.0000000+00:00",
+  "expiresAt": "2027-03-14T13:26:54.0000000+00:00",
   "modules": [
     {
       "id": "loaders",
@@ -12,7 +12,7 @@
       "displayName": "Loader families",
       "summary": "First-party loader-family descriptors for BepInEx 5/6, recursive and classic MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.7/loaders-0.4.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.8/loaders-0.4.1-pre.tar.gz",
         "sha256": "f8373302884da3cb3aaed6a5fbd52bc9aad75ddb65dbf0f68dd327bb2436a0a9"
       },
       "dependencies": [],
@@ -32,5 +32,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIBSmWwZbYCwb7I3ug9w0do6KTxRhK/L7i9389wJrMLHsAiEAtB5hbd/ICDEFxr+u7lWYU8H9OZxLeKws9H8YYCVylqU="
+  "signature": "MEYCIQCGAAmciG4fAJxdzPSwXbuOlAfEPCCZukOe+miqKOwdiAIhAJIxYW3KCnF41ZPLzNlznKKsU6NV7wkny/jKwc8h2kAA"
 }

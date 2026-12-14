@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Developer tools module registry",
-  "issuedAt": "2026-12-14T13:23:54.0000000+00:00",
-  "expiresAt": "2027-03-14T13:23:54.0000000+00:00",
+  "issuedAt": "2026-12-14T13:26:54.0000000+00:00",
+  "expiresAt": "2027-03-14T13:26:54.0000000+00:00",
   "modules": [
     {
       "id": "dev",
@@ -12,7 +12,7 @@
       "displayName": "Developer tools",
       "summary": "Inspect, run, test, audit, fixture and open an isolated Rook developer module and profile.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.7/dev-0.19.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.8/dev-0.19.0-pre.tar.gz",
         "sha256": "2f58671723ae73d8a5eded776d542386edb1c637caf60756e0312691ddf87a7d"
       },
       "dependencies": [],
@@ -31,5 +31,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCICtPilOYrWqS8itVodTvAhNVzA4UwpJMBQJwM78tQw2VAiEAo9rXa6h5zRp0f/GeQyvAE5H28Fuu161NXYkTcI5RjOQ="
+  "signature": "MEUCIQCWRVPMja5PB4WEbEImj7CwOcq158MVjqBizisJNpap9QIgTUzslIC5KkpeBSO2Nw8OFThVzKo/flVCtZNqgdrd/jQ="
 }

@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Space Station 14 module registry",
-  "issuedAt": "2026-12-14T13:23:54.0000000+00:00",
-  "expiresAt": "2027-03-14T13:23:54.0000000+00:00",
+  "issuedAt": "2026-12-14T13:26:54.0000000+00:00",
+  "expiresAt": "2027-03-14T13:26:54.0000000+00:00",
   "modules": [
     {
       "id": "ss14",
@@ -12,7 +12,7 @@
       "displayName": "Space Station 14",
       "summary": "Hub and direct server play with native SS14 auth, Robust engine and content resolution, redial and content bundles.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.7/ss14-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.8/ss14-0.1.0-pre.tar.gz",
         "sha256": "be2d0cda24c3dc32d3685f632a2badea701f56413bea56f83d9565ff5118063e"
       },
       "dependencies": [
@@ -35,5 +35,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIGd1Q03bGp8kqSoUC8o85qxenFxSdregwuxfycGZV0lTAiEAk2AuaTlYzPQXuxd+PPniI3AZKSfbKygTerqxOKyUlNk="
+  "signature": "MEUCIQDGn0f+qHhY/NebFquNihLdP8cjDUyEvJ51ZTMbDjarwQIgBFEc28KErkV3qgBEV0NakNjvjz0m9lwIIrCa4fxdx7c="
 }

@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "gdweave/v1",
+  "id": "webfishing",
+  "version": "1.0.0",
+  "displayName": "WEBFISHING",
+  "aliases": [
+    "webfishing"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "webfishing"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "thunderstore.source",
+      "gdweave.loader",
+      "gdweave.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 3146520
+      }
+    ],
+    "processNames": [
+      "webfishing"
+    ],
+    "executables": [
+      "webfishing.exe"
+    ],
+    "userDataFolder": "WEBFISHING",
+    "storageKey": "webfishing"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "webfishing"
+  },
+  "loader": {
+    "primitive": "gdweave.loader",
+    "package": {
+      "owner": "NotNet",
+      "name": "GDWeave",
+      "version": "2.0.14",
+      "sha256": "8a6d060bbbea0bff9e63753d984e0d2db6a7dce81ab870a73b678abfecbdf4da"
+    },
+    "rootFolder": "",
+    "topLevelFiles": [
+      "winmm.dll"
+    ],
+    "allowedPaths": [
+      "GDWeave/core/FASM-LICENSE.TXT",
+      "GDWeave/core/FASM.DLL",
+      "GDWeave/core/FASMX64.DLL",
+      "GDWeave/core/GDWeave.deps.json",
+      "GDWeave/core/GDWeave.dll",
+      "GDWeave/core/GDWeave.pdb",
+      "GDWeave/core/GDWeave.runtimeconfig.json",
+      "GDWeave/core/Iced.dll",
+      "GDWeave/core/Reloaded.Assembler.dll",
+      "GDWeave/core/Reloaded.Assembler.targets",
+      "GDWeave/core/Reloaded.Hooks.Definitions.dll",
+      "GDWeave/core/Reloaded.Hooks.dll",
+      "GDWeave/core/Reloaded.Memory.Buffers.dll",
+      "GDWeave/core/Reloaded.Memory.Sigscan.Definitions.dll",
+      "GDWeave/core/Reloaded.Memory.Sigscan.dll",
+      "GDWeave/core/Reloaded.Memory.dll",
+      "GDWeave/core/Serilog.Sinks.Console.dll",
+      "GDWeave/core/Serilog.Sinks.File.dll",
+      "GDWeave/core/Serilog.dll",
+      "winmm.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "gdweave.content-profile",
+    "variant": ""
+  },
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ]
+  },
+  "provenance": "official-signed",
+  "share": null,
+  "netplay": null
+}

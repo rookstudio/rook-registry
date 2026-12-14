@@ -1124,6 +1124,12 @@
       "file": "nivalis-nights.json"
     },
     {
+      "id": "northstar",
+      "version": "1.0.0",
+      "sha256": "90d8cda1bd60a57f0be02d29ca85b44596efe0f854954758d985e6e45f97dedd",
+      "file": "northstar.json"
+    },
+    {
       "id": "nuclear-option",
       "version": "1.0.5",
       "sha256": "5bc7ea7dfdf9e7f7c959718456298a397a3c42bcde03d75e51cfaa0c400ecd39",
@@ -1848,6 +1854,12 @@
       "version": "1.0.4",
       "sha256": "80c817b47ff53b90733ecc12655f8667db385c13ab81b99358224d9a05973924",
       "file": "we-love-katamari-reroll-royal-reverie.json"
+    },
+    {
+      "id": "webfishing",
+      "version": "1.0.0",
+      "sha256": "c2e099f603e9a86e94ab06fabc8f47f35567047789cb43311f5c3c9fe04be121",
+      "file": "webfishing.json"
     },
     {
       "id": "west-of-loathing",

@@ -10,7 +10,7 @@
   "dependencies": [
     {
       "id": "loaders",
-      "range": ">=0.5.0-pre"
+      "range": ">=0.6.0-pre"
     },
     {
       "id": "thunderstore",

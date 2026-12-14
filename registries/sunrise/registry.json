@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Sunrise module registry",
-  "issuedAt": "2026-12-14T13:26:54.0000000+00:00",
-  "expiresAt": "2027-03-14T13:26:54.0000000+00:00",
+  "issuedAt": "2026-12-14T13:32:51.0000000+00:00",
+  "expiresAt": "2027-03-14T13:32:51.0000000+00:00",
   "modules": [
     {
       "id": "sunrise",
@@ -12,7 +12,7 @@
       "displayName": "Sunrise",
       "summary": "Install, prepare, manage and launch Sunrise instances through the shared process boundary.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.8/sunrise-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.9/sunrise-0.1.0-pre.tar.gz",
         "sha256": "fa4f35078ac2bcaef265b0f4584f5c545179e4c3d4f8164eb226eaeae845c64b"
       },
       "dependencies": [
@@ -33,5 +33,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQDkleMevcHhFSRXj59MReWdw8qmJk83XwKGO1tdDL7XbwIgbO8jFMBJ0GBsDj34VGo5LAkiHppfNIXKfrkqIRTazwA="
+  "signature": "MEUCIAIy4z6XRNQQq9A702kfnj3dM+61yWMXFZeSPI9DVPu8AiEAtrwZvlTiIIqkccz2jWhXIqhAD+O5XNy/IfVx8bwkYts="
 }

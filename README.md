@@ -107,7 +107,7 @@ RL_BINARY=../rook/artifacts/rl-publish/rl \
 # Publish: package assets to one GitHub release, index and child documents to the `registry`
 # branch, and the pinned recipe-pack feed to `recipe-packs/`. The launcher reads the documents over
 # raw.githubusercontent.com and jsDelivr, not the API.
-./scripts/release-registry.sh registry-v2026-12-07.1 \
+./scripts/release-registry.sh registry-v2026-12-14.12 \
   --key /secure/registry-private.pem \
   --pack-feed feeds/recipes.json
 ```

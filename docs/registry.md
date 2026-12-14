@@ -135,9 +135,9 @@ The registry records which immutable modules or feed release asset it publishes 
 {
   "schemaVersion": 1,
   "id": "recipes",
-  "release": "feed-v2026-12-10.1",
-  "asset": "recipe-packs-feed-v2026-12-10.1.tar.gz",
-  "sha256": "63babc5a28086f77c8c6e5cda56136f733bf2dfe648e81dd939260a61c75751b"
+  "release": "feed-v2026-12-14.6",
+  "asset": "recipe-packs-feed-v2026-12-14.6.tar.gz",
+  "sha256": "fab4152217e8091375e06f793c42ea742d715e4f0faed383e5c322502cfaa262"
 }
 ```
 

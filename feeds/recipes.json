@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "recipes",
-  "release": "feed-v2026-12-14.3",
-  "asset": "recipe-packs-feed-v2026-12-14.3.tar.gz",
-  "sha256": "66fcd9a9b19bb93a6f7aced28bd857839b9818f94269f2dc866f45c3e3664adb"
+  "release": "feed-v2026-12-14.4",
+  "asset": "recipe-packs-feed-v2026-12-14.4.tar.gz",
+  "sha256": "957cfd9bbb71473c3624a3acbfcb40e2d9d5db5a0648d150b55eace3ea76fa8e"
 }

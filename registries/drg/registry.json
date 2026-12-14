@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Deep Rock Galactic module registry",
-  "issuedAt": "2026-12-14T14:07:34.0000000+00:00",
-  "expiresAt": "2027-03-14T14:07:34.0000000+00:00",
+  "issuedAt": "2026-12-14T15:58:05.0000000+00:00",
+  "expiresAt": "2027-03-14T15:58:05.0000000+00:00",
   "modules": [
     {
       "id": "drg",
@@ -12,7 +12,7 @@
       "displayName": "Deep Rock Galactic",
       "summary": "Steam-backed DRG with named mod profiles, a content-addressed library, audits, backups and a Steam handoff.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.10/drg-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.11/drg-0.1.0-pre.tar.gz",
         "sha256": "6cae21bc89fd325d8e06e22ec2e0b8002522647fdea4842456cf88e87537ba40"
       },
       "dependencies": [],
@@ -29,5 +29,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIDt8lJs83HKb7PM2Y13DXDa3/tLJjDUCA7C/Un8f9Q3uAiAjVuLhkYoptIVNo8pRr1l3uzg1Yh+oWOng5Sk4whxJ9g=="
+  "signature": "MEUCIQDjH/7daoQHsq2/zWlnc7+Jwxub+iHcOfUUSPbIIc2KlQIgd+0Xwy2Ly2vHrvHdGn8+n/Xw7ENLn5+9NOZAL7ZvZv0="
 }

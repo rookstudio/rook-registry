@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "shimloader/v1",
+  "id": "permafrost",
+  "version": "1.0.0",
+  "displayName": "Permafrost",
+  "aliases": [
+    "permafrost"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "permafrost"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "thunderstore.source",
+      "shimloader.loader",
+      "shimloader.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 2254990
+      }
+    ],
+    "processNames": [
+      "Permafrost"
+    ],
+    "executables": [
+      "Permafrost.exe"
+    ],
+    "userDataFolder": "Permafrost",
+    "storageKey": "permafrost"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "permafrost"
+  },
+  "loader": {
+    "primitive": "shimloader.loader",
+    "package": {
+      "owner": "Thunderstore",
+      "name": "unreal_shimloader",
+      "version": "1.1.7",
+      "sha256": "8deaf2a7246370f4e30f65af37645cdef481a28cb353d7285c3a62576bcba853"
+    },
+    "rootFolder": "",
+    "topLevelFiles": [
+      "dwmapi.dll"
+    ],
+    "allowedPaths": [
+      "UE4SS/LICENSE",
+      "UE4SS/Mods/BPML_GenericFunctions/Scripts/main.lua",
+      "UE4SS/Mods/BPModLoaderMod/Scripts/main.lua",
+      "UE4SS/Mods/BPModLoaderMod/load_order.txt",
+      "UE4SS/Mods/CheatManagerEnablerMod/Scripts/main.lua",
+      "UE4SS/Mods/ConsoleCommandsMod/Scripts/dump_object.lua",
+      "UE4SS/Mods/ConsoleCommandsMod/Scripts/main.lua",
+      "UE4SS/Mods/ConsoleCommandsMod/Scripts/set.lua",
+      "UE4SS/Mods/ConsoleCommandsMod/Scripts/summon_unloaded_assets.lua",
+      "UE4SS/Mods/ConsoleEnablerMod/Scripts/main.lua",
+      "UE4SS/Mods/Keybinds/Scripts/main.lua",
+      "UE4SS/Mods/LineTraceMod/Scripts/main.lua",
+      "UE4SS/Mods/SplitScreenMod/Scripts/main.lua",
+      "UE4SS/Mods/mods.json",
+      "UE4SS/Mods/mods.txt",
+      "UE4SS/Mods/shared/UEHelpers/UEHelpers.lua",
+      "UE4SS/UE4SS-settings.ini",
+      "UE4SS/UE4SS.dll",
+      "UE4SS/dwmapi.dll",
+      "dwmapi.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "shimloader.content-profile",
+    "variant": ""
+  },
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ]
+  },
+  "provenance": "official-signed",
+  "share": null,
+  "netplay": null
+}

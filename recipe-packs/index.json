@@ -152,6 +152,12 @@
       "file": "aska.json"
     },
     {
+      "id": "astroneer",
+      "version": "1.0.0",
+      "sha256": "3f1b2173043d722bd75f91d272a7ddddb053c695c92b7cdd36dd329b5662881b",
+      "file": "astroneer.json"
+    },
+    {
       "id": "atlyss",
       "version": "1.0.5",
       "sha256": "6abc023823667aaa95d8f987282e5aaab8f748bbe211584c393bc38ff2ae3e75",
@@ -240,6 +246,12 @@
       "version": "1.0.4",
       "sha256": "e792d9847dabc1dbcfec26572c866ac0043f1de5e323ac28fcaac1d41783b9ea",
       "file": "big-walk.json"
+    },
+    {
+      "id": "bigfoot",
+      "version": "1.0.0",
+      "sha256": "9b17cbcbc084db1b376996196f3883e20e124c93c6ea4719428f0888be6a226f",
+      "file": "bigfoot.json"
     },
     {
       "id": "block-story",
@@ -488,6 +500,12 @@
       "file": "distance.json"
     },
     {
+      "id": "dread-hunger",
+      "version": "1.0.0",
+      "sha256": "8ea71b352a40208ddd77e52461438f4e4155f79cea7a287b08af05f11c59c90d",
+      "file": "dread-hunger.json"
+    },
+    {
       "id": "dredge",
       "version": "1.0.5",
       "sha256": "986628a153bdc6da62a295c02531d12239fa1b03f2a7513a863c6d8483d9d4ce",
@@ -540,6 +558,12 @@
       "version": "1.0.5",
       "sha256": "ea59b16949382d05008ebc2a45644430c8d93c72934fca88001e172e68092626",
       "file": "erenshor.json"
+    },
+    {
+      "id": "escape-from-playtime",
+      "version": "1.0.0",
+      "sha256": "f5779c2b1d75327ed47c4f56fdf0ee2c742eee3c8cbc9bd669b52d61c4aed201",
+      "file": "escape-from-playtime.json"
     },
     {
       "id": "everything-is-crab",
@@ -650,6 +674,12 @@
       "file": "gloomwood.json"
     },
     {
+      "id": "goat-simulator-3",
+      "version": "1.0.0",
+      "sha256": "61fe8099c205cbd800752bab2fc2de1bfbd44f56aea11738b6a236326cd4f918",
+      "file": "goat-simulator-3.json"
+    },
+    {
       "id": "goblin-buster",
       "version": "1.0.5",
       "sha256": "9d2c0bdc4d7772f44062a7de428e59ecd4b9ec6b816d36ddabf561b0f7dc48db",
@@ -678,6 +708,12 @@
       "version": "1.0.2",
       "sha256": "e6821d5b321ba025a5bd3453fc761b12c16095db049a97a55d3aa07a590645eb",
       "file": "gorilla-tag.json"
+    },
+    {
+      "id": "grain-rot",
+      "version": "1.0.0",
+      "sha256": "c28ca0ee5732966455891621d2c6cc30e1c68411bd3715b1daaa6656ff92cbdb",
+      "file": "grain-rot.json"
     },
     {
       "id": "granny-chapter-two",
@@ -1016,6 +1052,12 @@
       "file": "malteses-fluffy-onsen.json"
     },
     {
+      "id": "meccha-chameleon",
+      "version": "1.0.0",
+      "sha256": "fd7be08f00ada9c7823efacaa49a29db102d8039df9a43afb3e96643da88cb85",
+      "file": "meccha-chameleon.json"
+    },
+    {
       "id": "mechanica",
       "version": "1.0.5",
       "sha256": "4897389c511c659f2f41cfe0ebcf9544cb19fcd9d40c6c8605f5b5d88a9defcf",
@@ -1050,6 +1092,12 @@
       "version": "1.0.5",
       "sha256": "7a141533d89bd566c61748c3e010b99f39f1ba0f4b29cb7a97944b9dbe6c54e3",
       "file": "minigunner.json"
+    },
+    {
+      "id": "minos",
+      "version": "1.0.0",
+      "sha256": "910860f8a09872d7e826ee6a641963ffe51bf8f85f4a2e618d36f499c47a5392",
+      "file": "minos.json"
     },
     {
       "id": "miside",
@@ -1250,6 +1298,12 @@
       "file": "peglin.json"
     },
     {
+      "id": "permafrost",
+      "version": "1.0.0",
+      "sha256": "c21fbe341b432ebfa825f9a27d1b53bc4ed43a417199d9fcfae25fb01d245d1e",
+      "file": "permafrost.json"
+    },
+    {
       "id": "pigface",
       "version": "1.0.5",
       "sha256": "0e9f1ec5ad4aeb20fb7e1159b38f3fd9c4819cb90b8dfd9ab31ac4d427c2023f",
@@ -1394,6 +1448,12 @@
       "file": "rounds.json"
     },
     {
+      "id": "rv-there-yet",
+      "version": "1.0.0",
+      "sha256": "9ccf78b6cf2b2e5ff80b2e1cd92db03e9f903dd5c10e2286cc6233a8caed5c06",
+      "file": "rv-there-yet.json"
+    },
+    {
       "id": "sailwind",
       "version": "1.0.5",
       "sha256": "1938700144a2ca4b13b3771d04c948e18a1ce1435f4e5925eddaabc766379689",
@@ -1512,6 +1572,12 @@
       "version": "1.0.4",
       "sha256": "758cf59c15b746c9d119801047d2d2507eccb6d7cdac3000945c02f1fac6f7a3",
       "file": "sons-of-the-forest.json"
+    },
+    {
+      "id": "soulcalibur-vi",
+      "version": "1.0.0",
+      "sha256": "64e1e1adfa06c7a3c5feea861274fef574bb5726647b3984910f72fce92077f5",
+      "file": "soulcalibur-vi.json"
     },
     {
       "id": "soulstone-survivors",
@@ -1884,6 +1950,12 @@
       "version": "1.0.4",
       "sha256": "abad8f47221490b1d0b43ad021aa64757d05cfcb2cf2f59654770c07f2b073e0",
       "file": "wildfrost.json"
+    },
+    {
+      "id": "windrose",
+      "version": "1.0.0",
+      "sha256": "f18ccd76e99ad27610c442504dfd0e5c7a8f98deba6db7565a78018dc1fe5707",
+      "file": "windrose.json"
     },
     {
       "id": "wizard-of-legend",

@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "kind": "re.module-registry",
   "name": "Local game library module registry",
-  "issuedAt": "2026-12-14T14:07:34.0000000+00:00",
-  "expiresAt": "2027-03-14T14:07:34.0000000+00:00",
+  "issuedAt": "2026-12-14T15:58:05.0000000+00:00",
+  "expiresAt": "2027-03-14T15:58:05.0000000+00:00",
   "modules": [
     {
       "id": "library.import",
@@ -12,7 +12,7 @@
       "displayName": "Import local recipes",
       "summary": "Read another launcher's files and add local recipes without modifying the source.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.10/library.import-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.11/library.import-0.1.0-pre.tar.gz",
         "sha256": "a19deae20f3107338fbf2258e1f0b795718ab91914f9c73c8ffa50b4fd494d1f"
       },
       "dependencies": [
@@ -46,7 +46,7 @@
       "displayName": "Install local library recipes",
       "summary": "Plan and run typed, checksum-verified installer recipes for local games.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.10/library.install-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.11/library.install-0.1.0-pre.tar.gz",
         "sha256": "4abbb102dc9f44bd29a551b7166247f80fbfde48c4bdb95a7ee545d098453c01"
       },
       "dependencies": [
@@ -75,7 +75,7 @@
       "displayName": "Artwork and online metadata",
       "summary": "Cache local artwork and fill missing metadata from opt-in online providers.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.10/library.metadata-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.11/library.metadata-0.1.0-pre.tar.gz",
         "sha256": "5e6075eb789f5092a7f88e51471d614e1277e259b85ff25b2ce23c47c55d189d"
       },
       "dependencies": [
@@ -100,5 +100,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIAuN4w4zhs04/C7C1halg3ULQ2I3Kn1Srq6STwLF37n7AiAjIC9TSGFUofi6y/uPwdtIFrE2XZwj3Gdl9PNU3sZ/sg=="
+  "signature": "MEQCIHo5s5bzrQ+zwiCmCAFTwOaNtXp7gCGctLeXvZk9l4eGAiAzRn6mSu5dh/hExokLQUOCIQjxSo1upxHDsq7YnvT4xg=="
 }

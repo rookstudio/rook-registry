@@ -57,18 +57,6 @@ jobs:
           path: rook-modules
           ref: main
 
-      - uses: actions/checkout@v4
-        with:
-          repository: rookstudio/ReLib
-          path: libs/ReLib
-          ref: 61cfabe1d23ddd63e6eec92cfaea82904d31f801
-
-      - uses: actions/checkout@v4
-        with:
-          repository: Hoxiee/Respect.CommandLine
-          path: Respect.CommandLine
-          ref: 71d9a8a2fadac46a515d3bd84285619eceda1e1f
-
       - uses: rookstudio/rook/workspace@main
         with:
           caller: rook-registry

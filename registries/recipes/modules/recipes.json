@@ -1,16 +1,16 @@
 {
   "id": "recipes",
-  "version": "0.6.2-pre",
+  "version": "0.7.0-pre",
   "kind": "extension",
   "displayName": "Game packs",
   "summary": "Data-driven support for closed families of similar games, with bundled official packs.",
   "package": {
-    "url": "packages/recipes-0.6.2-pre.tar.gz"
+    "url": "packages/recipes-0.7.0-pre.tar.gz"
   },
   "dependencies": [
     {
       "id": "loaders",
-      "range": ">=0.3.2-pre"
+      "range": ">=0.4.0-pre"
     },
     {
       "id": "thunderstore",

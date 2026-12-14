@@ -1,17 +1,22 @@
 {
   "id": "loaders",
-  "version": "0.3.2-pre",
+  "version": "0.4.0-pre",
   "kind": "extension",
   "displayName": "Loader families",
   "summary": "First-party loader-family descriptors for BepInEx 5/6, recursive and classic MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
   "package": {
-    "url": "packages/loaders-0.3.2-pre.tar.gz"
+    "url": "packages/loaders-0.4.0-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,
   "default": false,
   "group": "providers",
-  "tags": ["loaders", "bepinex", "melonloader", "families"],
+  "tags": [
+    "loaders",
+    "bepinex",
+    "melonloader",
+    "families"
+  ],
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",

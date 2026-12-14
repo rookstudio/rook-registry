@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "trombone-champ",
+  "version": "1.0.5",
+  "displayName": "Trombone Champ",
+  "aliases": [
+    "TromboneChamp"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "trombone-champ"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 1059990
+      }
+    ],
+    "processNames": [
+      "TromboneChamp.exe"
+    ],
+    "executables": [
+      "TromboneChamp.exe"
+    ],
+    "userDataFolder": "TromboneChamp_Data",
+    "storageKey": "trombone-champ"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "trombone-champ"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "BepInEx",
+      "name": "BepInExPack_TromboneChamp",
+      "version": "5.4.21",
+      "sha256": "6efcea2fd8e4a41eed1fa65337676bb658fd2e7ade388565fc8a65e1fe27a9e4"
+    },
+    "rootFolder": "BepInExPack_TromboneChamp",
+    "extraRoots": [],
+    "topLevelFiles": [
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "art": {
+    "kind": "png32/v1",
+    "width": 32,
+    "height": 32,
+    "sha256": "615622318e396b37bdaf4df7c809b6a6f5855ec6a8acdd8136339c443352830e",
+    "data": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAdUlEQVR42mOQkJD\u002BP5CYAUSUBiTC8ZpD61Ewshw2eVLVI8uNOgCrAwhhUh2AD486YPA4gJChtMKjDhg8DhgtCUcdQIoFlOJRBwxOB5BSmVBaGREsCUcdMOAOoKSBQaqDRx0wOB1ASmVCjIUU54KR4YCB7J4DALpyGnHKbK4nAAAAAElFTkSuQmCC"
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

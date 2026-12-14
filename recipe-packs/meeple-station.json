@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "meeple-station",
+  "version": "1.0.5",
+  "displayName": "Meeple Station",
+  "aliases": [
+    "MeepleStation"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "meeple-station"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 900010
+      }
+    ],
+    "processNames": [
+      "Meeple Station.exe"
+    ],
+    "executables": [
+      "Meeple Station.exe"
+    ],
+    "userDataFolder": "MeepleStation_Data",
+    "storageKey": "meeple-station"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "meeple-station"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "BepInEx",
+      "name": "BepInExPack",
+      "version": "5.4.2305",
+      "sha256": "f99b6302b6bdca5bab26f275c261cca448b29bbac34eaa5cbebb42c4246fb244"
+    },
+    "rootFolder": "BepInExPack",
+    "extraRoots": [],
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "art": {
+    "kind": "png32/v1",
+    "width": 32,
+    "height": 32,
+    "sha256": "e97f4727bbd8600f1923df026a82e1f3799b29f1e1950812e0c5dab8e33f8956",
+    "data": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAa0lEQVR42mOQkJD\u002BP5CYAUQYzm2B4zPT99EUI9s16gCsDkDH1LQQHY86YHA6gBQDiMEU54JRBwy4A0h1EM1LwlEH0MQBpFhIqgPxqR11wNBwALUT4agDhp4DqF0ZjTpg1AGjDsDqgIHsngMA3OheWc/hgn8AAAAASUVORK5CYII="
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

@@ -1,0 +1,1901 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "20-minutes-till-dawn",
+      "version": "1.0.5",
+      "sha256": "fa8fe4ef55f4b41224a643383b693b7f75cc02d88bcd89d6f5a96fb38a3ffd5f",
+      "file": "20-minutes-till-dawn.json"
+    },
+    {
+      "id": "9-kings",
+      "version": "1.0.4",
+      "sha256": "577bdbf0c24874569aca38a2f54f9c47204ba9ed6d65904642967e40951fd648",
+      "file": "9-kings.json"
+    },
+    {
+      "id": "a-gentlemens-dispute",
+      "version": "1.0.5",
+      "sha256": "2176e8e174bbf66f9b1270dd0dc820e8a9b18fddc1c4f5746abe4a27eda4059f",
+      "file": "a-gentlemens-dispute.json"
+    },
+    {
+      "id": "a-little-to-the-left",
+      "version": "1.0.4",
+      "sha256": "4ae0c26d8be2e4c8e02a4fcf7c61649935aebf3e7bf06ec85d05dcb4c8d2d797",
+      "file": "a-little-to-the-left.json"
+    },
+    {
+      "id": "a-webbing-journey",
+      "version": "1.0.5",
+      "sha256": "84bdca171dae5b4cf0c94401aa29c6891f08874e0170b2bbcc2246e62206003c",
+      "file": "a-webbing-journey.json"
+    },
+    {
+      "id": "across-the-obelisk",
+      "version": "1.0.5",
+      "sha256": "26a0ad4ebd602f3a555488442139efa6e72f873d55991a96b953da33cc993d97",
+      "file": "across-the-obelisk.json"
+    },
+    {
+      "id": "aeruta",
+      "version": "1.0.4",
+      "sha256": "60048be74478b94c9d96a04097946f4cd5771da6181da9edf2358f9d14ced914",
+      "file": "aeruta.json"
+    },
+    {
+      "id": "against",
+      "version": "1.0.5",
+      "sha256": "d580650af4931377a81bd3b1ac9b264d5081e84dae366de23cfbb705433fd720",
+      "file": "against.json"
+    },
+    {
+      "id": "against-the-storm",
+      "version": "1.0.5",
+      "sha256": "cb390019dc50d4f07e5d53873342ce9f684deb9f7d74c40e5fadb8e04e94d6c7",
+      "file": "against-the-storm.json"
+    },
+    {
+      "id": "ai-limit",
+      "version": "1.0.4",
+      "sha256": "50463344db1447127d68018d3357deb60682ecd6623009a944f205cd59882b67",
+      "file": "ai-limit.json"
+    },
+    {
+      "id": "airframe-ultra",
+      "version": "1.0.2",
+      "sha256": "ce1bc767def26da636292107d1bc7736bbfbbe38b1a93abfd5c2b7cdf27b7402",
+      "file": "airframe-ultra.json"
+    },
+    {
+      "id": "airport-security-sucks",
+      "version": "1.0.4",
+      "sha256": "e577b2d9782422095f54f7f1835ffb78d3a0a6dfc774313b88ecede27e08e745",
+      "file": "airport-security-sucks.json"
+    },
+    {
+      "id": "ale-and-tale-tavern",
+      "version": "1.0.5",
+      "sha256": "359a1ffb6fd1c38ef1852ff704baf2b01ba67b1b6b9dd73a8b9fe542db946f6c",
+      "file": "ale-and-tale-tavern.json"
+    },
+    {
+      "id": "aloft",
+      "version": "1.0.5",
+      "sha256": "b1afec7f7c87ef8067d5084055d51937ade64b057f04ec930654115b9bec9243",
+      "file": "aloft.json"
+    },
+    {
+      "id": "alterum",
+      "version": "1.0.4",
+      "sha256": "b4e0492e55c4e6de9dc527b49c11d81891180d62bdc1def94668062df1af3ce0",
+      "file": "alterum.json"
+    },
+    {
+      "id": "among-us",
+      "version": "1.0.4",
+      "sha256": "41e8fc68d4798812ab0a73cac8257fd7cc7e18fbd497f4a8a698daf75a96d311",
+      "file": "among-us.json"
+    },
+    {
+      "id": "among-us-3d",
+      "version": "1.0.4",
+      "sha256": "69d89f0932d530604c78c22b4249cfb16a61bcc565842174848993454fa36b1d",
+      "file": "among-us-3d.json"
+    },
+    {
+      "id": "an-unfinished-game",
+      "version": "1.0.2",
+      "sha256": "26ebbd38cc994583cbdc09d1a3273f76ec6c70aa8526e392c804dbbff07147d0",
+      "file": "an-unfinished-game.json"
+    },
+    {
+      "id": "aneurism-iv",
+      "version": "1.0.4",
+      "sha256": "4252bbca99e51ed57f9b96459d533b7d5edf48b78355e354be31844e1cd6c0c5",
+      "file": "aneurism-iv.json"
+    },
+    {
+      "id": "angry-birds-vr-isle-of-pigs",
+      "version": "1.0.2",
+      "sha256": "8d3eeb95a93aaaccc2f023308e9b907a1b3a25f26f4cfda5c99743482b4b9d18",
+      "file": "angry-birds-vr-isle-of-pigs.json"
+    },
+    {
+      "id": "another-crabs-treasure",
+      "version": "1.0.5",
+      "sha256": "626c6dd0d7f192c08703253713cac51eb0d204be027db9d6ad602e4770822a63",
+      "file": "another-crabs-treasure.json"
+    },
+    {
+      "id": "approximately-up",
+      "version": "1.0.4",
+      "sha256": "7a10c7659a5fb9449a0a4643fb5374197b76549b39f61722b1518ce5d55b4c5a",
+      "file": "approximately-up.json"
+    },
+    {
+      "id": "arcus-chroma",
+      "version": "1.0.5",
+      "sha256": "46d5313e9798c31450cd9742c382c58bd5567c5172ece82093d29be78ca5a6b9",
+      "file": "arcus-chroma.json"
+    },
+    {
+      "id": "aska",
+      "version": "1.0.4",
+      "sha256": "939e9e1451725c8c6bfeee05cdc13e481996d8fceb4b5394385a4cf0d7b3dace",
+      "file": "aska.json"
+    },
+    {
+      "id": "atlyss",
+      "version": "1.0.5",
+      "sha256": "6abc023823667aaa95d8f987282e5aaab8f748bbe211584c393bc38ff2ae3e75",
+      "file": "atlyss.json"
+    },
+    {
+      "id": "atomicrops",
+      "version": "1.0.5",
+      "sha256": "dd4e59e8475842c14668bc07974ba648005d432d1de5e5bcd693fba0fc1c1d0d",
+      "file": "atomicrops.json"
+    },
+    {
+      "id": "atrio-the-dark-wild",
+      "version": "1.0.5",
+      "sha256": "175d5466a33e53248014872b83e2752aa99f64f4be3fcdc0a6fbc58e6efc9084",
+      "file": "atrio-the-dark-wild.json"
+    },
+    {
+      "id": "baby-steps",
+      "version": "1.0.2",
+      "sha256": "c1ba03dd05b64cc16096b14538adb4b2bd6942037ca417e1622b7f8f43cf7b0f",
+      "file": "baby-steps.json"
+    },
+    {
+      "id": "back-to-the-dawn",
+      "version": "1.0.5",
+      "sha256": "47eda234684bfecd30fb61432bcb932e9cde2bdc5f6484f17f8e8f02d46274a6",
+      "file": "back-to-the-dawn.json"
+    },
+    {
+      "id": "bad-north",
+      "version": "1.0.5",
+      "sha256": "f353451b255ca0874f7368cca30f84f0b48fd05485d4f6606ea52381bdf19526",
+      "file": "bad-north.json"
+    },
+    {
+      "id": "beetleball",
+      "version": "1.0.2",
+      "sha256": "a07112c39b7a2add0c32e4f4feed05cfde61d04f77d3d6800720244920861653",
+      "file": "beetleball.json"
+    },
+    {
+      "id": "below-the-stone",
+      "version": "1.0.5",
+      "sha256": "ad31c38636a27103b6a71a9d010e08d126ed38ff65b9e1b297733d1ad18bf7b7",
+      "file": "below-the-stone.json"
+    },
+    {
+      "id": "bendy-and-the-ink-machine",
+      "version": "1.0.5",
+      "sha256": "adae5d94dfac5103f9283af78537a98e3c51d4983cea426ce1a174cfc0f0f4fb",
+      "file": "bendy-and-the-ink-machine.json"
+    },
+    {
+      "id": "berry-bury-berry",
+      "version": "1.0.5",
+      "sha256": "efa60246faca6bb18188dc2abf5b1953504f31c3f3d74ee80c2587eb7872ee28",
+      "file": "berry-bury-berry.json"
+    },
+    {
+      "id": "beton-brutal",
+      "version": "1.0.2",
+      "sha256": "4d60898a39a4bf8b5cb841931882f1ad1598ce97c555f917a64ce2a5135e36f3",
+      "file": "beton-brutal.json"
+    },
+    {
+      "id": "betrayal-beach",
+      "version": "1.0.5",
+      "sha256": "aa5d15b329bdb431aaaeced62f32b91496bcc2205447a6cbdf91bff04acb8021",
+      "file": "betrayal-beach.json"
+    },
+    {
+      "id": "big-ambitions",
+      "version": "1.0.2",
+      "sha256": "831cdbafe840c0c9d4a1ba1612169077ac4bc05d3a5ddce3d83e3db4e1269bf7",
+      "file": "big-ambitions.json"
+    },
+    {
+      "id": "big-walk",
+      "version": "1.0.4",
+      "sha256": "e792d9847dabc1dbcfec26572c866ac0043f1de5e323ac28fcaac1d41783b9ea",
+      "file": "big-walk.json"
+    },
+    {
+      "id": "block-story",
+      "version": "1.0.5",
+      "sha256": "3c067fb3bce8c308179c856af99df416ff29f179c09ea58db9566e5c454c2f36",
+      "file": "block-story.json"
+    },
+    {
+      "id": "bloons-td-6",
+      "version": "1.0.2",
+      "sha256": "00cd93a776dcb839904284a362287a6942c06c1dcc50648f19ae68ec16420dd9",
+      "file": "bloons-td-6.json"
+    },
+    {
+      "id": "blue-prince",
+      "version": "1.0.4",
+      "sha256": "9fd3353d58522394607cbaaf4a8a3d8ad1612c8313e40877174735b5dbf0d9da",
+      "file": "blue-prince.json"
+    },
+    {
+      "id": "bomb-rush-cyberfunk",
+      "version": "1.0.5",
+      "sha256": "05ac4bd41a63bd8299291268dabae7ddc420be399f356fbf162e33e26ef50189",
+      "file": "bomb-rush-cyberfunk.json"
+    },
+    {
+      "id": "bombanana",
+      "version": "1.0.4",
+      "sha256": "dade618f2909778b048eb686bbf64d35e1a35c3feb39e88b4808a614d27aeaa8",
+      "file": "bombanana.json"
+    },
+    {
+      "id": "book-of-travels",
+      "version": "1.0.5",
+      "sha256": "56ab925b95a2395906b2ef8ab2692f1dc02bd07b64903dbed848ba6dee5b380f",
+      "file": "book-of-travels.json"
+    },
+    {
+      "id": "bopl-battle",
+      "version": "1.0.5",
+      "sha256": "90122365e15493086cbd623a33aaed385f41fddfd8c0aa5e6131ef771f6b5855",
+      "file": "bopl-battle.json"
+    },
+    {
+      "id": "brutalistick-vr",
+      "version": "1.0.2",
+      "sha256": "3313255ae9a706d89f003a7b1aaf02a5862a44a07a4c2fd9d74bf8f99949a128",
+      "file": "brutalistick-vr.json"
+    },
+    {
+      "id": "burglin-gnomes",
+      "version": "1.0.5",
+      "sha256": "bb815c1c001b8a547fe59c52d3b5a9db3cdb4614584a935beddd70c584e94eac",
+      "file": "burglin-gnomes.json"
+    },
+    {
+      "id": "cairn",
+      "version": "1.0.2",
+      "sha256": "9cb843c330fd083cdd8018bcaec31ca9aa3370f4ca1085771f9fd8188256368d",
+      "file": "cairn.json"
+    },
+    {
+      "id": "carrier-deck",
+      "version": "1.0.5",
+      "sha256": "edef942ec1a33766c9957bef7621acf416fda6f439426afabe4abf25df0d1de2",
+      "file": "carrier-deck.json"
+    },
+    {
+      "id": "cast-n-chill",
+      "version": "1.0.2",
+      "sha256": "85d8ca66d5a85c91fe4831d40c53c53f112ed8c0ac1ebc7a3978993937e0d777",
+      "file": "cast-n-chill.json"
+    },
+    {
+      "id": "casualties-unknown",
+      "version": "1.0.5",
+      "sha256": "8568706a60dddb1d1735d681860cc22ddb5d14d9411813e33325ac5e410aa046",
+      "file": "casualties-unknown.json"
+    },
+    {
+      "id": "cat-mail-co",
+      "version": "1.0.4",
+      "sha256": "57177aa6840b675385f57bc432f6a768e2bc1351236d1f1f705b31cfa9cf0f29",
+      "file": "cat-mail-co.json"
+    },
+    {
+      "id": "cats-are-liquid",
+      "version": "1.0.5",
+      "sha256": "257cfc599b8e8a79f26df828d29be9c0773c9ef86b6f40598ec5b71ef662b445",
+      "file": "cats-are-liquid.json"
+    },
+    {
+      "id": "cave-crawlers",
+      "version": "1.0.4",
+      "sha256": "253158b2e10b076ba640992761fb2278f9b18c94d5aea82e4adf2a8e249a9e5c",
+      "file": "cave-crawlers.json"
+    },
+    {
+      "id": "chill-with-you",
+      "version": "1.0.5",
+      "sha256": "502cd8902089db1b6f1ed2920d51f31ce5854d85393221b82c2011d1c5cfdd57",
+      "file": "chill-with-you.json"
+    },
+    {
+      "id": "chrono-ark",
+      "version": "1.0.5",
+      "sha256": "aab9e7256a8bbbe93b12fea3e9603a381f9a823b132b8318e29215f1c2b9ba26",
+      "file": "chrono-ark.json"
+    },
+    {
+      "id": "cities-skylines-ii",
+      "version": "1.0.5",
+      "sha256": "d9c7f27c4905cc99db189e6d9667cbaed9fab5c6ff52d19401328802780eec2e",
+      "file": "cities-skylines-ii.json"
+    },
+    {
+      "id": "clover-pit",
+      "version": "1.0.5",
+      "sha256": "bed2a4870fbd56559aa9ab4aba8be8cca9fb749fd705c04faf4987dd70482c5b",
+      "file": "clover-pit.json"
+    },
+    {
+      "id": "content-warning",
+      "version": "1.0.5",
+      "sha256": "2406123e6e660262bda6f44ddbe48dd2fc05c9a0cbd6fe8371747e10d9f6f037",
+      "file": "content-warning.json"
+    },
+    {
+      "id": "core-keeper",
+      "version": "1.0.4",
+      "sha256": "6c91cc8664c18a6a879b2a9b6dc418179e20a71085af47b23faaf705a5e629ce",
+      "file": "core-keeper.json"
+    },
+    {
+      "id": "crab-game",
+      "version": "1.0.3",
+      "sha256": "b84c619da459802888d3c9f9bc02f44268823448795e40b3d435d6131e4dabe0",
+      "file": "crab-game.json"
+    },
+    {
+      "id": "crack",
+      "version": "1.0.5",
+      "sha256": "f4b56c586acd9c379c26e8ddda5bc65c83a832f4396b4446997e4f5131751b0a",
+      "file": "crack.json"
+    },
+    {
+      "id": "crashout-crew",
+      "version": "1.0.5",
+      "sha256": "34403a766720c7a22ef5f0389875ef4ba629d23767e719d4bfe877ba265087dc",
+      "file": "crashout-crew.json"
+    },
+    {
+      "id": "crawl",
+      "version": "1.0.5",
+      "sha256": "221738f7095bb815080db8fe4b26e22d0c116be41a94c3051bb4fd6c748ea0ab",
+      "file": "crawl.json"
+    },
+    {
+      "id": "crawlspace",
+      "version": "1.0.5",
+      "sha256": "fc80673db4665168e220ae4ca540e4c7bd61099ce3ecc2e02dcee2104bebe891",
+      "file": "crawlspace.json"
+    },
+    {
+      "id": "crawlspace-2",
+      "version": "1.0.5",
+      "sha256": "8e03e2b5b195614645546a62bae26484247005d3fa7fb38bed9259431578d180",
+      "file": "crawlspace-2.json"
+    },
+    {
+      "id": "crime-simulator",
+      "version": "1.0.5",
+      "sha256": "84569d7c30eda889540f314af3955df1ff97b3181c89f09cfd20b9fa2540a5a7",
+      "file": "crime-simulator.json"
+    },
+    {
+      "id": "cryo",
+      "version": "1.0.2",
+      "sha256": "7f19cc45e40393f7fcaa7b49108523e2f28109f46a71044e2c04fc97711955d3",
+      "file": "cryo.json"
+    },
+    {
+      "id": "cult-of-pin",
+      "version": "1.0.4",
+      "sha256": "02e6283a390f7e483c70e41338552cd8b4f3b98dd45d9ec3a3c968255c29d601",
+      "file": "cult-of-pin.json"
+    },
+    {
+      "id": "cult-of-the-lamb",
+      "version": "1.0.5",
+      "sha256": "d0cc8015c6d38b66162c420927dfb89eb9158f6b80707ca1899aec349876d53a",
+      "file": "cult-of-the-lamb.json"
+    },
+    {
+      "id": "cuphead",
+      "version": "1.0.5",
+      "sha256": "bdc5412b4e7a98f93ce02f50816ceb4d7505320e7a13aae0ba7888e3f9a8e4e5",
+      "file": "cuphead.json"
+    },
+    {
+      "id": "cursed-words",
+      "version": "1.0.2",
+      "sha256": "8bd39b1ea4f6cb96420b64f1b490582d1f51304337514321cdbc11defeb0a7f8",
+      "file": "cursed-words.json"
+    },
+    {
+      "id": "dale-dawson-stationery-supplies",
+      "version": "1.0.2",
+      "sha256": "3562501d6d83c9a6dd32d70ac9245c133030cddbf4d73497a1128993d466cab0",
+      "file": "dale-dawson-stationery-supplies.json"
+    },
+    {
+      "id": "darkwater",
+      "version": "1.0.5",
+      "sha256": "406f885ae32f333492935bc725b4b58e18eb06dcdf61cd07822d537c69425874",
+      "file": "darkwater.json"
+    },
+    {
+      "id": "deadly-delivery",
+      "version": "1.0.4",
+      "sha256": "1c447cc0513256e465937a286c1b0e7088fbc5436f32fad450bbb7692e11ed5d",
+      "file": "deadly-delivery.json"
+    },
+    {
+      "id": "deep-rock-galactic-survivor",
+      "version": "1.0.4",
+      "sha256": "a777c0dbebf9a93f60a738108640ea1bde616ba1c0d0cedd8c96cd0d452b7de5",
+      "file": "deep-rock-galactic-survivor.json"
+    },
+    {
+      "id": "depo",
+      "version": "1.0.5",
+      "sha256": "0076018a104ee8848aca26d1d2adc13011543972f4f451538ad665eb466564b7",
+      "file": "depo.json"
+    },
+    {
+      "id": "dice-kingdoms",
+      "version": "1.0.4",
+      "sha256": "7cde2c498c6f15a785f61065eb3cea05483fbc4671be8ae77786a43030fe273c",
+      "file": "dice-kingdoms.json"
+    },
+    {
+      "id": "distance",
+      "version": "1.0.5",
+      "sha256": "b72a853a6d0f491cdec383ff5339a4aa182513753d695d21ec61b535d8523884",
+      "file": "distance.json"
+    },
+    {
+      "id": "dredge",
+      "version": "1.0.5",
+      "sha256": "986628a153bdc6da62a295c02531d12239fa1b03f2a7513a863c6d8483d9d4ce",
+      "file": "dredge.json"
+    },
+    {
+      "id": "ducks-can-drive",
+      "version": "1.0.2",
+      "sha256": "c59705788141ea3982e7be9646164ab36d80940de59e748de79b6cdddda34207",
+      "file": "ducks-can-drive.json"
+    },
+    {
+      "id": "dusk",
+      "version": "1.0.5",
+      "sha256": "35063b6be3264964af6a8201aa576c70498d2b80c8a5762d52e84fd6da704cb5",
+      "file": "dusk.json"
+    },
+    {
+      "id": "dyson-sphere-program",
+      "version": "1.0.4",
+      "sha256": "4724378be3ae5a15fd3e0483714bb68b8ff86e129ed162114db2180f5796089b",
+      "file": "dyson-sphere-program.json"
+    },
+    {
+      "id": "easy-delivery-co",
+      "version": "1.0.5",
+      "sha256": "977844ee5ac23744d586145154c2e0ed3832f1699cb7da24ff4a0c79bf340b61",
+      "file": "easy-delivery-co.json"
+    },
+    {
+      "id": "electoral-carnage",
+      "version": "1.0.5",
+      "sha256": "5cc7948390c712122a972a77cefc1e4e81cc7929b866c48a1f14f43533fad0b3",
+      "file": "electoral-carnage.json"
+    },
+    {
+      "id": "ena-dream-bbq",
+      "version": "1.0.5",
+      "sha256": "338b023872a43814a0847812d5a88e5ac95ca74030fc937f4b928bb1995f4bb2",
+      "file": "ena-dream-bbq.json"
+    },
+    {
+      "id": "enter-the-gungeon",
+      "version": "1.0.5",
+      "sha256": "c47e93e1f2bf36af352e5c2cd92d68f61d7ea713cb373c9f861e8289f12998d5",
+      "file": "enter-the-gungeon.json"
+    },
+    {
+      "id": "erenshor",
+      "version": "1.0.5",
+      "sha256": "ea59b16949382d05008ebc2a45644430c8d93c72934fca88001e172e68092626",
+      "file": "erenshor.json"
+    },
+    {
+      "id": "everything-is-crab",
+      "version": "1.0.4",
+      "sha256": "1e8e322ea89e97faf3a74224a72d38efb2b6aabffba09571725d993263e23df3",
+      "file": "everything-is-crab.json"
+    },
+    {
+      "id": "factory-planner",
+      "version": "1.0.4",
+      "sha256": "f49a1b88e2c9300bac8ff49ed9b9691574598bdef535b6009c65b33a65e05d53",
+      "file": "factory-planner.json"
+    },
+    {
+      "id": "fate-reawakened",
+      "version": "1.0.5",
+      "sha256": "a4724947da2b497c96866093d9681cf08e1a47e0b1f104648dae993525385080",
+      "file": "fate-reawakened.json"
+    },
+    {
+      "id": "five-nights-at-freddys-into-the-pit",
+      "version": "1.0.5",
+      "sha256": "3efa7b8dac857bd3bf425ef81b8026a68a772b6a3953ca51fc5dc675afc6eb7f",
+      "file": "five-nights-at-freddys-into-the-pit.json"
+    },
+    {
+      "id": "flipping-is-hard",
+      "version": "1.0.4",
+      "sha256": "7f769d1900dcc8adcc51f182cb21a7847151497fb06e65c964f0b003beeb6427",
+      "file": "flipping-is-hard.json"
+    },
+    {
+      "id": "football-manager-26",
+      "version": "1.0.4",
+      "sha256": "6f9d9668cd0d640e7741a1612a5dbf02ff0eef1ccf12b818dfd0900ad37d64ab",
+      "file": "football-manager-26.json"
+    },
+    {
+      "id": "for-the-king",
+      "version": "1.0.5",
+      "sha256": "e7110ae6111fd4f00dad6f2c2d775ab16e6435a1ce88f6c66c5eaa876397aa0b",
+      "file": "for-the-king.json"
+    },
+    {
+      "id": "for-the-king-ii",
+      "version": "1.0.5",
+      "sha256": "184d8a12d3a6aea351bfc327ed4d42dfdfdb8fb50b4f7f811e05a9b5b6c8c458",
+      "file": "for-the-king-ii.json"
+    },
+    {
+      "id": "forsaken-frontiers",
+      "version": "1.0.2",
+      "sha256": "5e76d10e9c01f88b2aa9bc2ddb7a2ba716b093ba9f15e75a67acd88a79c637c4",
+      "file": "forsaken-frontiers.json"
+    },
+    {
+      "id": "frozen-ship",
+      "version": "1.0.4",
+      "sha256": "cc300794fd527ca1d9ea7465abbeaf960e85d8f0f4bc556e852e7f9236e71307",
+      "file": "frozen-ship.json"
+    },
+    {
+      "id": "frukt",
+      "version": "1.0.2",
+      "sha256": "5a332005f644ee139953a71e5f069ebf62f875c1da40b920c639a286a18a5b6e",
+      "file": "frukt.json"
+    },
+    {
+      "id": "gamble-with-your-friends",
+      "version": "1.0.5",
+      "sha256": "dd5c8ad8c83e5c541dd045337f9e3f955e22de2f4266d2cd7edef2483e386bbe",
+      "file": "gamble-with-your-friends.json"
+    },
+    {
+      "id": "gang-beasts",
+      "version": "1.0.2",
+      "sha256": "5127ba5e36f094cadd48fb44483e6778ddf30f131bf31556ac9118f128980631",
+      "file": "gang-beasts.json"
+    },
+    {
+      "id": "garfield-kart-furious-racing",
+      "version": "1.0.5",
+      "sha256": "809ac7e9b90929444d449b2916e35ce0141e180c1ecf7f162f43407ffb1e15b1",
+      "file": "garfield-kart-furious-racing.json"
+    },
+    {
+      "id": "gatekeeper",
+      "version": "1.0.4",
+      "sha256": "e050ea7b03186257df72ebf862722e456e487483203ca1779c31bb214cc12e0a",
+      "file": "gatekeeper.json"
+    },
+    {
+      "id": "getting-over-it",
+      "version": "1.0.5",
+      "sha256": "f8bc98abcb81dee917121833d64f9d7f8461686ca08b060dcc6e28ad013914a4",
+      "file": "getting-over-it.json"
+    },
+    {
+      "id": "gladio-mori",
+      "version": "1.0.5",
+      "sha256": "877cdb1952c43779affbc756a5d1d02714d69450bbef1ceb9af40dcc033fb8d9",
+      "file": "gladio-mori.json"
+    },
+    {
+      "id": "gloomwood",
+      "version": "1.0.5",
+      "sha256": "ecacc1d036f07363bfe42be4cb2a22e6c1dfb40e1ae7f4cdbd6343fd6f44cf32",
+      "file": "gloomwood.json"
+    },
+    {
+      "id": "goblin-buster",
+      "version": "1.0.5",
+      "sha256": "9d2c0bdc4d7772f44062a7de428e59ecd4b9ec6b816d36ddabf561b0f7dc48db",
+      "file": "goblin-buster.json"
+    },
+    {
+      "id": "goblin-cleanup",
+      "version": "1.0.4",
+      "sha256": "d8a7597345c94828812cfd5e8b95a84cbf5334aae099ef95067c56f7405f6c67",
+      "file": "goblin-cleanup.json"
+    },
+    {
+      "id": "goodbye-volcano-high",
+      "version": "1.0.5",
+      "sha256": "7416d7b7a14be4eef540f8bed7d8b26e562f5ed5ea7245c395c29845dee4244f",
+      "file": "goodbye-volcano-high.json"
+    },
+    {
+      "id": "gorebox",
+      "version": "1.0.4",
+      "sha256": "25e04bde8ae2fd9ef5caab84ceaa35493cb73931e8eb0d7e313b622067298d62",
+      "file": "gorebox.json"
+    },
+    {
+      "id": "gorilla-tag",
+      "version": "1.0.2",
+      "sha256": "e6821d5b321ba025a5bd3453fc761b12c16095db049a97a55d3aa07a590645eb",
+      "file": "gorilla-tag.json"
+    },
+    {
+      "id": "granny-chapter-two",
+      "version": "1.0.4",
+      "sha256": "13dcf1def938b2e1bedb1319d268b58f3c1d04fcee6df377680ecd97631822a8",
+      "file": "granny-chapter-two.json"
+    },
+    {
+      "id": "graveyard-keeper-2",
+      "version": "1.0.5",
+      "sha256": "c7b0736cfb24ba01ec2d17f32345a1ca9ff659deb3269b852e37aef80c42604b",
+      "file": "graveyard-keeper-2.json"
+    },
+    {
+      "id": "graveyard-orbit",
+      "version": "1.0.5",
+      "sha256": "850541f9a101d892488a8c253c62c5b6ab4550c33861abb7e79bcbb9bfc25adf",
+      "file": "graveyard-orbit.json"
+    },
+    {
+      "id": "green-hell-vr",
+      "version": "1.0.5",
+      "sha256": "13e8b9e81910b96ed112d417360e83d35fd7a4c30cd8e3939244d8d3af86f09a",
+      "file": "green-hell-vr.json"
+    },
+    {
+      "id": "grey-hack",
+      "version": "1.0.5",
+      "sha256": "e08a40626c61b8eeccfc0b29ffad400c18b460ccce43b7e4e6b270bbe6a55a9a",
+      "file": "grey-hack.json"
+    },
+    {
+      "id": "grilluminati",
+      "version": "1.0.5",
+      "sha256": "dd1ab80684748bf73458e2d9d7d766ce68d0256f95eddb0046f2b12b8b8a34da",
+      "file": "grilluminati.json"
+    },
+    {
+      "id": "grime",
+      "version": "1.0.4",
+      "sha256": "7b2e7b3e19b71e9643a6a80a511f137b64bfe5189bde90c4f043d4435ce95a55",
+      "file": "grime.json"
+    },
+    {
+      "id": "gtfo",
+      "version": "1.0.4",
+      "sha256": "9962c773fe7a0263e5d7c2b3cfb4406bc9981adf5d82669a3387a744f74a5cda",
+      "file": "gtfo.json"
+    },
+    {
+      "id": "guilty-as-sock",
+      "version": "1.0.5",
+      "sha256": "7c84d0bb0638d8e12b2d192211fb28553045ddd476ef0028566367e180135833",
+      "file": "guilty-as-sock.json"
+    },
+    {
+      "id": "gunman-contracts-stand-alone",
+      "version": "1.0.4",
+      "sha256": "4269f02feefb9f5d109c085bdb8964a2c44c5a33cb61b604269693ff73ecfad2",
+      "file": "gunman-contracts-stand-alone.json"
+    },
+    {
+      "id": "h3vr",
+      "version": "1.0.5",
+      "sha256": "b3a58a146f709250d801145f0861443d899ff8d021f17f259a5942805d8008e4",
+      "file": "h3vr.json"
+    },
+    {
+      "id": "hands-over",
+      "version": "1.0.4",
+      "sha256": "85812536305bcb6a34b2a5d9d78124a957cc3feb24480a9f849dcabcc1a097d5",
+      "file": "hands-over.json"
+    },
+    {
+      "id": "hard-time-3",
+      "version": "1.0.5",
+      "sha256": "0b5362ac21341cc5250891ea3c9bc50c7d4f81b342d4b66301bcc87e36395a92",
+      "file": "hard-time-3.json"
+    },
+    {
+      "id": "holdfast-nations-at-war",
+      "version": "1.0.5",
+      "sha256": "e66372c3deb0bd7a9b137e11d163df15f01d6c5c39f444e83799ea65d672a59c",
+      "file": "holdfast-nations-at-war.json"
+    },
+    {
+      "id": "hollow-knight-silksong",
+      "version": "1.0.5",
+      "sha256": "0f0ff59c4025f28076926f2684f0d65823bff87ce719edb2e6cff3bdfaabfd0f",
+      "file": "hollow-knight-silksong.json"
+    },
+    {
+      "id": "home-safety-hotline",
+      "version": "1.0.2",
+      "sha256": "75e29bb281049c5e206c6185d6ce617af721370453fd783496b9193633842983",
+      "file": "home-safety-hotline.json"
+    },
+    {
+      "id": "hot-lava",
+      "version": "1.0.5",
+      "sha256": "a35375683380edd19a696d9c77c7c5cd355d8632a12d2558b1330e726ed7bce7",
+      "file": "hot-lava.json"
+    },
+    {
+      "id": "hotds",
+      "version": "1.0.5",
+      "sha256": "348c6097cb8404b761adb3fc7df56f6eb1ab20a3b410ca8cc7277303663cab5b",
+      "file": "hotds.json"
+    },
+    {
+      "id": "house-of-legacy",
+      "version": "1.0.5",
+      "sha256": "0df591e20fa4c45ecfaba8e9f0c41b4ae90b94939149f24ef904df98968bdf2f",
+      "file": "house-of-legacy.json"
+    },
+    {
+      "id": "how-to-fish",
+      "version": "1.0.5",
+      "sha256": "d412a622462e0e91f0d13562cf3b0e26a6c2621d35fb9c51ebe2febd64da53a7",
+      "file": "how-to-fish.json"
+    },
+    {
+      "id": "human-fall-flat",
+      "version": "1.0.5",
+      "sha256": "9965839377600d0e34df8213485c508a84f7969ace1fe39d24d9257e817d2506",
+      "file": "human-fall-flat.json"
+    },
+    {
+      "id": "i-am-your-beast",
+      "version": "1.0.5",
+      "sha256": "463062a422de6004b771e65fce3cfebac9c3c4a8e9b7201df98eb592d85a06a6",
+      "file": "i-am-your-beast.json"
+    },
+    {
+      "id": "in-falsus",
+      "version": "1.0.4",
+      "sha256": "e42f30b77dece27a20bc04de58f64c710f558abe781bf8192b00c5b194e3e870",
+      "file": "in-falsus.json"
+    },
+    {
+      "id": "inferno-protocol",
+      "version": "1.0.4",
+      "sha256": "eb4c3059883bb854d2b25c0aef081629dd0e39272d23f9655d13037bc867596d",
+      "file": "inferno-protocol.json"
+    },
+    {
+      "id": "inscryption",
+      "version": "1.0.5",
+      "sha256": "d10f81d02079387a8cd9f246582cfe8b6d2139ae247bf3077ee7ecdfa295a5d0",
+      "file": "inscryption.json"
+    },
+    {
+      "id": "inside-the-backrooms",
+      "version": "1.0.2",
+      "sha256": "aadd81dcd7cc407dea3cf5c62e00d3c85b265119c88f26cae8906d998c9dd87e",
+      "file": "inside-the-backrooms.json"
+    },
+    {
+      "id": "iracing-arcade",
+      "version": "1.0.4",
+      "sha256": "9271f85ed54b603e05ed9d11da921ab9b67f545ec04012cc5e1e2a4d7db75f84",
+      "file": "iracing-arcade.json"
+    },
+    {
+      "id": "iron-nest",
+      "version": "1.0.2",
+      "sha256": "05fdd95abbb825824eefff8dfc304be1ca50ac944aceffd6fb9cfa0bbb10627b",
+      "file": "iron-nest.json"
+    },
+    {
+      "id": "ironstrike",
+      "version": "1.0.4",
+      "sha256": "5429f5982b7044737e31131cb516a692e48201e37b2c3dd0471b86d3e119e5ac",
+      "file": "ironstrike.json"
+    },
+    {
+      "id": "island-market-simulator",
+      "version": "1.0.4",
+      "sha256": "0bfa3daa7dfaaa2ea3472e4a15d389d63150add0311065aea9798a8e00ad91eb",
+      "file": "island-market-simulator.json"
+    },
+    {
+      "id": "jousting-around",
+      "version": "1.0.5",
+      "sha256": "e24bedb79dad292851eef69a7a255ea4976b2804606323bf50a90cd54d957219",
+      "file": "jousting-around.json"
+    },
+    {
+      "id": "jump-scare-mansion",
+      "version": "1.0.5",
+      "sha256": "4025f0de1ddd75e282dc3a527228271d32df77c4178265a3cee2dc11d2c0c5ea",
+      "file": "jump-scare-mansion.json"
+    },
+    {
+      "id": "jump-space",
+      "version": "1.0.2",
+      "sha256": "1808b7781002d84bb39b12ebb105e48bb819be569b137d423b400f9fbfe0b54a",
+      "file": "jump-space.json"
+    },
+    {
+      "id": "keywe",
+      "version": "1.0.5",
+      "sha256": "a31dc192eefb71d6f4e9d3902e397bc36324723dc57f075a8a37157d797107f5",
+      "file": "keywe.json"
+    },
+    {
+      "id": "labyrinthine",
+      "version": "1.0.2",
+      "sha256": "0b3006df5761adb37679925b58f48d12837c249e0bddad7e29ec2fe3b6aa9b0c",
+      "file": "labyrinthine.json"
+    },
+    {
+      "id": "last-pirates-die-together",
+      "version": "1.0.5",
+      "sha256": "0ebc5edd0515a10c230726beb22cbef95ccb43e77f5db43287ee0144cc62432e",
+      "file": "last-pirates-die-together.json"
+    },
+    {
+      "id": "last-train-outta-wormtown",
+      "version": "1.0.5",
+      "sha256": "cf8adc66ea70a789fec5942ca40356d44d6c8775a01e2466c860a90d9c9853d5",
+      "file": "last-train-outta-wormtown.json"
+    },
+    {
+      "id": "lazy-witchs-factory",
+      "version": "1.0.5",
+      "sha256": "e00d431dd1825fd6f0fe696754b12b0cadc1c09ef4ff7bfc82bfceb76f369acf",
+      "file": "lazy-witchs-factory.json"
+    },
+    {
+      "id": "lens-island",
+      "version": "1.0.5",
+      "sha256": "fb0b2fd4ac814fa702a2dc99092374415278672b8491b17a86be46f3ae4ba511",
+      "file": "lens-island.json"
+    },
+    {
+      "id": "lethal-company",
+      "version": "1.0.5",
+      "sha256": "0e38296c52ed0c9c96169f66cc06bbfaa0406fe81d4e7b192f8b88dda5c3768e",
+      "file": "lethal-company.json"
+    },
+    {
+      "id": "lethal-league-blaze",
+      "version": "1.0.5",
+      "sha256": "b31c2f4e44a91944aaff19e1d199a6e61e5e156921b1f430bf8e69ac555cc9ea",
+      "file": "lethal-league-blaze.json"
+    },
+    {
+      "id": "limitless-survivor",
+      "version": "1.0.5",
+      "sha256": "a8b9e0613aefcbffafc6ec250d63a75105c4b63d96a99eae3fe8aa6ee9caf396",
+      "file": "limitless-survivor.json"
+    },
+    {
+      "id": "little-witch-in-the-woods",
+      "version": "1.0.5",
+      "sha256": "3fc7e017ac06ec856f8d3d4dda4e6f07ec893385d027808e0006ccccfe071a45",
+      "file": "little-witch-in-the-woods.json"
+    },
+    {
+      "id": "logic-world",
+      "version": "1.0.5",
+      "sha256": "f3934a4c01187775a009017451b66f735801c96eafd61f198bf432a8c6aa8d30",
+      "file": "logic-world.json"
+    },
+    {
+      "id": "lootun",
+      "version": "1.0.5",
+      "sha256": "a4fb379ee75ed8f57c62705b52dd49b2271a615975ca3beae96c7fe455dbd9fe",
+      "file": "lootun.json"
+    },
+    {
+      "id": "lost-skies",
+      "version": "1.0.4",
+      "sha256": "4b13bfe52c8f41c911f3be6827c4285eb613635ce0210b78b0d15ee3e93aa494",
+      "file": "lost-skies.json"
+    },
+    {
+      "id": "lost-skies-ic",
+      "version": "1.0.5",
+      "sha256": "40f02b37db506873ac256270f86304943670e3fa2e3bae38927061d329343f72",
+      "file": "lost-skies-ic.json"
+    },
+    {
+      "id": "lucid-cats",
+      "version": "1.0.5",
+      "sha256": "15d42d4da86634a0358a4a8e1e89b1e55e928895fc0cdf9eda562170aa3e9a7c",
+      "file": "lucid-cats.json"
+    },
+    {
+      "id": "lucky-shot",
+      "version": "1.0.5",
+      "sha256": "b794a615cd06d0deda056ce7bf364bccd5860f01a7f262fa311cc282df5d48cd",
+      "file": "lucky-shot.json"
+    },
+    {
+      "id": "lumentale-memories-of-trey",
+      "version": "1.0.4",
+      "sha256": "3fafca014f980d2710a4d3c8e5be52342bbfd5ba65b709faf196a3c038bd0c7b",
+      "file": "lumentale-memories-of-trey.json"
+    },
+    {
+      "id": "lycans",
+      "version": "1.0.5",
+      "sha256": "cc5fb80d1f61993ac3b35fc5a7824ef695e7acf7f5091b0318453986e69a073e",
+      "file": "lycans.json"
+    },
+    {
+      "id": "mage-arena",
+      "version": "1.0.5",
+      "sha256": "053fa8dee9bd0215bcf1ec0f15503c60a3921dd48b5590d7c99dc37e1ae6c89d",
+      "file": "mage-arena.json"
+    },
+    {
+      "id": "magicite",
+      "version": "1.0.5",
+      "sha256": "90f3ecfdb1cbd62c703073afaf5d63c4e54e5b5c9a8b50444a507d95e331c326",
+      "file": "magicite.json"
+    },
+    {
+      "id": "magicraft",
+      "version": "1.0.4",
+      "sha256": "0c8245b442e008b41ff9913ae07972f4ead52b84ac215f362b15bbfea586d36a",
+      "file": "magicraft.json"
+    },
+    {
+      "id": "make-way",
+      "version": "1.0.4",
+      "sha256": "042dc2fafe82ff9a815895100339027e9efc53c4e8ac93ad7a7d023edc0fe686",
+      "file": "make-way.json"
+    },
+    {
+      "id": "malteses-fluffy-onsen",
+      "version": "1.0.5",
+      "sha256": "5cf834bd1c5841d941e303cc6b597bc2f6a2417b2fbb1544a260d6a6dd121857",
+      "file": "malteses-fluffy-onsen.json"
+    },
+    {
+      "id": "mechanica",
+      "version": "1.0.5",
+      "sha256": "4897389c511c659f2f41cfe0ebcf9544cb19fcd9d40c6c8605f5b5d88a9defcf",
+      "file": "mechanica.json"
+    },
+    {
+      "id": "meeple-station",
+      "version": "1.0.5",
+      "sha256": "5ab6855a65b447f69e9535d50d76083c4388e8950c1b77657dd7cdab9b84184c",
+      "file": "meeple-station.json"
+    },
+    {
+      "id": "megabonk",
+      "version": "1.0.4",
+      "sha256": "545616f2dca77608b2855761c23df86f0dac223f62caa80b7e4954f345f3657a",
+      "file": "megabonk.json"
+    },
+    {
+      "id": "mimesis",
+      "version": "1.0.2",
+      "sha256": "607ccab15339e634e2045f2e03a42b27060b798f671c23ec245503e271745bc0",
+      "file": "mimesis.json"
+    },
+    {
+      "id": "mine-mogul",
+      "version": "1.0.5",
+      "sha256": "1df7446cdc2a95eea01a8c9eb6dd92db851abdf59bf1c26a5af6c8dc2bd04eff",
+      "file": "mine-mogul.json"
+    },
+    {
+      "id": "minigunner",
+      "version": "1.0.5",
+      "sha256": "7a141533d89bd566c61748c3e010b99f39f1ba0f4b29cb7a97944b9dbe6c54e3",
+      "file": "minigunner.json"
+    },
+    {
+      "id": "miside",
+      "version": "1.0.4",
+      "sha256": "87d27d853a31da749aa3e51423dc7c2acb2c2689b2863fa314b605d47051e2f6",
+      "file": "miside.json"
+    },
+    {
+      "id": "modulus-factory-automation",
+      "version": "1.0.5",
+      "sha256": "051e594d512b88d5549fee4696928ac3f2c2983b742424af4aafdd9192d76e64",
+      "file": "modulus-factory-automation.json"
+    },
+    {
+      "id": "monster-train-2",
+      "version": "1.0.5",
+      "sha256": "4e962f1bc2c55419d63845e1dae5cff7c75bbe149e752a8904e7f8680e9772b4",
+      "file": "monster-train-2.json"
+    },
+    {
+      "id": "moonlighter",
+      "version": "1.0.5",
+      "sha256": "200f0d037f6769e29d6407f87176e7cdfbcbdb6648a1a30f4507bf0389a50b18",
+      "file": "moonlighter.json"
+    },
+    {
+      "id": "muck",
+      "version": "1.0.5",
+      "sha256": "4b370cb34f9ca83ef02f4c563062c9a1be7d169744345a7bd85143d1c2d04f87",
+      "file": "muck.json"
+    },
+    {
+      "id": "my-dream-setup",
+      "version": "1.0.5",
+      "sha256": "edf0de321d46ef22c7c2a2dcafcf12af99797d8e0222b30881f40267a55b24db",
+      "file": "my-dream-setup.json"
+    },
+    {
+      "id": "mycopunk",
+      "version": "1.0.5",
+      "sha256": "c7bf4826d203407eca589d769137859090234f7e98dee755c20e5956c087ccd5",
+      "file": "mycopunk.json"
+    },
+    {
+      "id": "nasb",
+      "version": "1.0.5",
+      "sha256": "0ee34e400d1ffd4e7ccc494b0c87def887bf9f313d22ccb90c8bea36010712c8",
+      "file": "nasb.json"
+    },
+    {
+      "id": "nearly-dead",
+      "version": "1.0.3",
+      "sha256": "c2eb82947053e8ea1304a1be5c255b745ba80733c663f9ac1db40b36a14e1fbe",
+      "file": "nearly-dead.json"
+    },
+    {
+      "id": "necropolis",
+      "version": "1.0.5",
+      "sha256": "e9505657fd8a553b3f0722224f1288d375a434637624dc6aaf5fb727acbfdbaa",
+      "file": "necropolis.json"
+    },
+    {
+      "id": "nine-sols",
+      "version": "1.0.5",
+      "sha256": "25746a3d56d0c12cfc38479764661e19058b1e6583763cfc1f46e3c7663d508e",
+      "file": "nine-sols.json"
+    },
+    {
+      "id": "nivalis-nights",
+      "version": "1.0.4",
+      "sha256": "d7fdc6ecebda7bc9320f2b52345226a60abfc823c78bc504b4874613183b3b6a",
+      "file": "nivalis-nights.json"
+    },
+    {
+      "id": "nuclear-option",
+      "version": "1.0.5",
+      "sha256": "5bc7ea7dfdf9e7f7c959718456298a397a3c42bcde03d75e51cfaa0c400ecd39",
+      "file": "nuclear-option.json"
+    },
+    {
+      "id": "nucleares",
+      "version": "1.0.5",
+      "sha256": "ed6322a0760e9fcd69dc90ebd3f034191bb2c81cf7fffd481c602f607d6d6ff2",
+      "file": "nucleares.json"
+    },
+    {
+      "id": "odd-remedy",
+      "version": "1.0.5",
+      "sha256": "195ef84fad5897b01c0e070c192f0f7888e233ce910a6e0eead11546f090dde8",
+      "file": "odd-remedy.json"
+    },
+    {
+      "id": "offscreen",
+      "version": "1.0.2",
+      "sha256": "6e55d1ace6472b03254f54ba59088563b9276765cd1f2e5b31d5afe51f43f246",
+      "file": "offscreen.json"
+    },
+    {
+      "id": "old-market-simulator",
+      "version": "1.0.5",
+      "sha256": "93735fc920b80b4a24b1c1953c46996dc4fff93e642e0c7ae18dc9b50fa40120",
+      "file": "old-market-simulator.json"
+    },
+    {
+      "id": "on-together",
+      "version": "1.0.5",
+      "sha256": "4bbee360b259822ec31720ec1fe9460cce217d4c9e11c679a7519a1e77e61805",
+      "file": "on-together.json"
+    },
+    {
+      "id": "ostranauts",
+      "version": "1.0.5",
+      "sha256": "f9895a9baef75622019453bde0b8f56427322e9fdf54f9f0a7f5efe34fd67f11",
+      "file": "ostranauts.json"
+    },
+    {
+      "id": "outward",
+      "version": "1.0.4",
+      "sha256": "331538d504ce9fcd4ac177f6047d8c055273b967f8d14298bbc1a638e2c3f565",
+      "file": "outward.json"
+    },
+    {
+      "id": "over-the-hill",
+      "version": "1.0.2",
+      "sha256": "16e9348188391c01e551d0bf6d187adecf1d352780ebbeca4df596951bbb90e0",
+      "file": "over-the-hill.json"
+    },
+    {
+      "id": "pac-man-world-re-pac",
+      "version": "1.0.4",
+      "sha256": "0464183216f1783c13f3fef4c109dcdd9f86c4de5bf22e114aa01b6a12a51c4d",
+      "file": "pac-man-world-re-pac.json"
+    },
+    {
+      "id": "painting-vr",
+      "version": "1.0.2",
+      "sha256": "f2a4864f96b48ee3f98ef12f6e0173665d51dc357a8e36f2958f625fca9dd4aa",
+      "file": "painting-vr.json"
+    },
+    {
+      "id": "paper-animal-adventure",
+      "version": "1.0.4",
+      "sha256": "29c0ab653b59d1102a06a4635647c9aa32c059722a60200d813f5da002e8e11d",
+      "file": "paper-animal-adventure.json"
+    },
+    {
+      "id": "papers-please",
+      "version": "1.0.4",
+      "sha256": "b62690374b693fc0d286e6b1779d6febd2abd0aa481dc6a3f1fcb4a40414a170",
+      "file": "papers-please.json"
+    },
+    {
+      "id": "paquerette-down-the-bunburrows",
+      "version": "1.0.5",
+      "sha256": "715d2ae4278c3aa9a563d753f2bea83007e23a0e1dc10680f9c33e9d50df3ca0",
+      "file": "paquerette-down-the-bunburrows.json"
+    },
+    {
+      "id": "paralives",
+      "version": "1.0.5",
+      "sha256": "c256b1211f8dd16fb4a01a9fdb807bc4764ed0fde41cabfea67e4317c52cd3e3",
+      "file": "paralives.json"
+    },
+    {
+      "id": "patapon-1-2-replay",
+      "version": "1.0.4",
+      "sha256": "e706cf56dfe0b940b6f36d512fd02068ec4f401da96eaadf140b087169f96fb3",
+      "file": "patapon-1-2-replay.json"
+    },
+    {
+      "id": "peak",
+      "version": "1.0.5",
+      "sha256": "0191dd8a8f2a9bcf0f1375c3d283999823d673837eef38a1cc0c69cf13503bb7",
+      "file": "peak.json"
+    },
+    {
+      "id": "peaks-of-yore",
+      "version": "1.0.5",
+      "sha256": "1fe80bc70c7b8e97044ee91a8f5186ee0ea5e580c29f96b67dc6586cbe01b0de",
+      "file": "peaks-of-yore.json"
+    },
+    {
+      "id": "peglin",
+      "version": "1.0.5",
+      "sha256": "3be843451471c88240881388492bc976581cb775a7bef383c731398397b21042",
+      "file": "peglin.json"
+    },
+    {
+      "id": "pigface",
+      "version": "1.0.5",
+      "sha256": "0e9f1ec5ad4aeb20fb7e1159b38f3fd9c4819cb90b8dfd9ab31ac4d427c2023f",
+      "file": "pigface.json"
+    },
+    {
+      "id": "pikuniku",
+      "version": "1.0.5",
+      "sha256": "1e7112dafa8bd4a307aa661587851d38180545369a88ada8a19d9be1e47c84a0",
+      "file": "pikuniku.json"
+    },
+    {
+      "id": "pit-of-goblin",
+      "version": "1.0.2",
+      "sha256": "7eddd27aa44d22f26fa9c5f04040877abe067efd2cf7bab6cd0ed80f9d48d468",
+      "file": "pit-of-goblin.json"
+    },
+    {
+      "id": "plasma",
+      "version": "1.0.5",
+      "sha256": "6a576bd7dfae77e38b359f4722d5a6e46edcbe99537b3bec99adf111c8865ac3",
+      "file": "plasma.json"
+    },
+    {
+      "id": "potion-craft",
+      "version": "1.0.5",
+      "sha256": "b7da854dff6f6d67555d81a4684a588301159c9968819df8460a9b357f2edeb9",
+      "file": "potion-craft.json"
+    },
+    {
+      "id": "project-arrhythmia",
+      "version": "1.0.5",
+      "sha256": "3037db909a6a025a89a9f5d2fdafda026a47975201fe8aa2f651251894cc679d",
+      "file": "project-arrhythmia.json"
+    },
+    {
+      "id": "project-gorgon",
+      "version": "1.0.4",
+      "sha256": "5f5a6e0ad016ba3d5490cc94d52a9736acd2514b861b5887e951799307b7b8d5",
+      "file": "project-gorgon.json"
+    },
+    {
+      "id": "pulsar-lost-colony",
+      "version": "1.0.5",
+      "sha256": "efa8193e3dcf97f7ce7498f52aa71916ace2a6b9db6be059529ca2c2920587d8",
+      "file": "pulsar-lost-colony.json"
+    },
+    {
+      "id": "pummel-party",
+      "version": "1.0.5",
+      "sha256": "3320aab64267123b41a6d85962c459b68ec866ece541f42626a8c63590265c8c",
+      "file": "pummel-party.json"
+    },
+    {
+      "id": "pushing-it-together-sisyphus",
+      "version": "1.0.5",
+      "sha256": "5a0304a121e38dee6a34c77bd53efef185fd21b05b40bf1665c85970c841d066",
+      "file": "pushing-it-together-sisyphus.json"
+    },
+    {
+      "id": "puttler",
+      "version": "1.0.2",
+      "sha256": "9888a9f6d4ed1758077ecd515fd202c561730627027da61a7b792ee9cb85aed1",
+      "file": "puttler.json"
+    },
+    {
+      "id": "raft",
+      "version": "1.0.5",
+      "sha256": "f081d435540c6e917c3cd2170643111af783ef72a65135b66a7b2720b2e5858a",
+      "file": "raft.json"
+    },
+    {
+      "id": "ravenfield",
+      "version": "1.0.5",
+      "sha256": "d77957f231595e96e7ba2d39a3d4a12a9a0db251fee79259b54170e62a67bcb9",
+      "file": "ravenfield.json"
+    },
+    {
+      "id": "re-legend",
+      "version": "1.0.5",
+      "sha256": "3f56c50f177bfe5f1a3dc6653daee65acf4f3ec20a94575dc6705da8b1cbab3a",
+      "file": "re-legend.json"
+    },
+    {
+      "id": "receiver-2",
+      "version": "1.0.5",
+      "sha256": "c296f45e1a61d2d9c630cd35a98a5e64a669fab80cbae1f5cc6c08bf60c6c0ee",
+      "file": "receiver-2.json"
+    },
+    {
+      "id": "repo",
+      "version": "1.0.0",
+      "sha256": "ec05e0b39794212ee36cfe40ecafc0898c160ea304a589e268d6e9810b88dee6",
+      "file": "repo.json"
+    },
+    {
+      "id": "return-from-core",
+      "version": "1.0.5",
+      "sha256": "5c7a085d44a64c061659a9acbcd5c388e4fafb35443e85de0dd7d90cc67bf64d",
+      "file": "return-from-core.json"
+    },
+    {
+      "id": "return-of-the-obra-dinn",
+      "version": "1.0.5",
+      "sha256": "879d0df10abc1b88d99f9a60ae8e987c28a25cfcb0e1123e3f3b91c4c8f64a9f",
+      "file": "return-of-the-obra-dinn.json"
+    },
+    {
+      "id": "rhythm-doctor",
+      "version": "1.0.5",
+      "sha256": "f132d9848b603282db090b6b6f433661943cd8b77682424f7a5f009598f57509",
+      "file": "rhythm-doctor.json"
+    },
+    {
+      "id": "riskofrain2",
+      "version": "1.0.5",
+      "sha256": "9f6a9f62670b6f5b5c73efa595d09dbe246ac04fe5fd0afd66a6b33041248cba",
+      "file": "riskofrain2.json"
+    },
+    {
+      "id": "roadside-research",
+      "version": "1.0.4",
+      "sha256": "7b9acd21107637c1d6b33327e7411cc313684cb75bce4f5a66bea69cf6398c87",
+      "file": "roadside-research.json"
+    },
+    {
+      "id": "rogue-genesia",
+      "version": "1.0.4",
+      "sha256": "1a1d4c5462e9ee3bd929b1d00343d6eec2ce86dee361a34b4524d2539587c1c8",
+      "file": "rogue-genesia.json"
+    },
+    {
+      "id": "rogue-tower",
+      "version": "1.0.3",
+      "sha256": "8c836a75683690d51f0362bbabdd213679164f816f2274651896333518f2f5bc",
+      "file": "rogue-tower.json"
+    },
+    {
+      "id": "rounds",
+      "version": "1.0.4",
+      "sha256": "69b4a99b54a54211f5a14c63f8ce1116d51f0a78699e854944cf50896a2a293d",
+      "file": "rounds.json"
+    },
+    {
+      "id": "sailwind",
+      "version": "1.0.5",
+      "sha256": "1938700144a2ca4b13b3771d04c948e18a1ce1435f4e5925eddaabc766379689",
+      "file": "sailwind.json"
+    },
+    {
+      "id": "saturnalia",
+      "version": "1.0.5",
+      "sha256": "522cd9e060641d82ca89c128052376d27742f856b11832fcdcf3f5a179534f0a",
+      "file": "saturnalia.json"
+    },
+    {
+      "id": "scam-with-your-friends",
+      "version": "1.0.5",
+      "sha256": "a53e514dce7319d4bb4c1dca4aa0a6d5be70b1d0656b2d5e5e26e944ca1cce78",
+      "file": "scam-with-your-friends.json"
+    },
+    {
+      "id": "schedule-i",
+      "version": "1.0.2",
+      "sha256": "9ea7f013ffe23d6b6b11f6d860c928734be1c037242cbce2886b2069638b3854",
+      "file": "schedule-i.json"
+    },
+    {
+      "id": "screw-drivers",
+      "version": "1.0.5",
+      "sha256": "a1d79c1cc855838e1c86c5a998872fa6fa595c880f13315d15fdab6720af7383",
+      "file": "screw-drivers.json"
+    },
+    {
+      "id": "shadows-of-doubt",
+      "version": "1.0.4",
+      "sha256": "0d8d30f25920a66496f225b7dd8057a036b651abb776ac54098f276b6b4fcf4b",
+      "file": "shadows-of-doubt.json"
+    },
+    {
+      "id": "shadows-over-loathing",
+      "version": "1.0.5",
+      "sha256": "9a07acf7766ac404217d4dfb0187063a17bc19d2b60cb770610a2d0445d7a3a8",
+      "file": "shadows-over-loathing.json"
+    },
+    {
+      "id": "shapez-2",
+      "version": "1.0.5",
+      "sha256": "5e56d56e508c646c9f51978a6790888293b4b20bd1cd56f26e8eaa61851869cf",
+      "file": "shapez-2.json"
+    },
+    {
+      "id": "shift-at-midnight",
+      "version": "1.0.4",
+      "sha256": "bb245977fea24a29dd7d80ddae48ac034e03ecb1154ad77f66dec372d2f35ee5",
+      "file": "shift-at-midnight.json"
+    },
+    {
+      "id": "side-effects",
+      "version": "1.0.5",
+      "sha256": "3c23ce7ca5d2e8689b9980c4f8271d1f19f45ddf016090dcef6cbd69a6583099",
+      "file": "side-effects.json"
+    },
+    {
+      "id": "sineus-arena-survivors",
+      "version": "1.0.4",
+      "sha256": "2b9d2d4bb8e47bc7ce87fe731457ee67c8d256815f26504ae87cd07fcaeeec29",
+      "file": "sineus-arena-survivors.json"
+    },
+    {
+      "id": "skul-the-hero-slayer",
+      "version": "1.0.4",
+      "sha256": "6697b9e569cbc2b79e3b6f093449b8a9e398da618b3c58f22b0d1ad8afeb69d9",
+      "file": "skul-the-hero-slayer.json"
+    },
+    {
+      "id": "slashers-keep",
+      "version": "1.0.5",
+      "sha256": "894e7afbd0a2bd32059aa2fc6151559d55f4d4bd33f9471d17913142f0799678",
+      "file": "slashers-keep.json"
+    },
+    {
+      "id": "sledding-game",
+      "version": "1.0.2",
+      "sha256": "423d18af5a23764136c52866f37e664328602cf3be10658f8cf18d04c5b8f39f",
+      "file": "sledding-game.json"
+    },
+    {
+      "id": "slip-skid",
+      "version": "1.0.3",
+      "sha256": "c7d7ab0461cfa80e26c1085bddeeb1bee06a703940542f3c26be04d800787931",
+      "file": "slip-skid.json"
+    },
+    {
+      "id": "slipstream-rogue-space",
+      "version": "1.0.5",
+      "sha256": "e2a866df7807da8b66f6e0559e3bc2bd0350fa963a67b52a2740a68fb2d5910d",
+      "file": "slipstream-rogue-space.json"
+    },
+    {
+      "id": "slots-and-daggers",
+      "version": "1.0.5",
+      "sha256": "898f1073b11ee74509b19801366d08c3ab57a1aa0e0efbecf33c03b637b9e5f7",
+      "file": "slots-and-daggers.json"
+    },
+    {
+      "id": "smushi-come-home",
+      "version": "1.0.5",
+      "sha256": "2701505f9a8f2e5973a5eea6822107ca8795b6bb85fadb574ee96ed2ba345b91",
+      "file": "smushi-come-home.json"
+    },
+    {
+      "id": "songs-of-conquest",
+      "version": "1.0.5",
+      "sha256": "1289c3559fe276f2230d280ad47de2d56aed65ad95f26328d326f5fee43b4183",
+      "file": "songs-of-conquest.json"
+    },
+    {
+      "id": "sons-of-the-forest",
+      "version": "1.0.4",
+      "sha256": "758cf59c15b746c9d119801047d2d2507eccb6d7cdac3000945c02f1fac6f7a3",
+      "file": "sons-of-the-forest.json"
+    },
+    {
+      "id": "soulstone-survivors",
+      "version": "1.0.4",
+      "sha256": "42a69ab38272911256f3566c728dad9c611e971c2340ed54f332f5b3616a5d48",
+      "file": "soulstone-survivors.json"
+    },
+    {
+      "id": "space-cat-digger",
+      "version": "1.0.4",
+      "sha256": "86bd6ca001b0aedde6fda138e75feb12f0580ae0ce1ef3162feac12fe77cf4ae",
+      "file": "space-cat-digger.json"
+    },
+    {
+      "id": "stacklands",
+      "version": "1.0.5",
+      "sha256": "f41171957d7b8f04eda8197e59d9135a0934221bb8e0f6bc8a5ffa4b4204e459",
+      "file": "stacklands.json"
+    },
+    {
+      "id": "starsand",
+      "version": "1.0.5",
+      "sha256": "fd79fb2aab8879cf7498a4ff67023ebf09593405470b62263132d93e4208edfd",
+      "file": "starsand.json"
+    },
+    {
+      "id": "stick-fight-the-game",
+      "version": "1.0.5",
+      "sha256": "9642207418cc4d92504c95096255d7781114756b53191c651ef657f702f5d8f3",
+      "file": "stick-fight-the-game.json"
+    },
+    {
+      "id": "stolen-realm",
+      "version": "1.0.5",
+      "sha256": "809eef537af231f8bcf9c5ca2b6b647f216cdd3c62975d9ad1f5b65891ee8779",
+      "file": "stolen-realm.json"
+    },
+    {
+      "id": "stonewards",
+      "version": "1.0.5",
+      "sha256": "e175b52cece8bfdfb20d12c5bac44a00bf295f9fbcefd1e7333d29adb598ab13",
+      "file": "stonewards.json"
+    },
+    {
+      "id": "straftat",
+      "version": "1.0.5",
+      "sha256": "3bd7ffa206a98a581a1136d8a7bd6b3a359b4a419f64886b8cf461fa0b3cce40",
+      "file": "straftat.json"
+    },
+    {
+      "id": "subnautica",
+      "version": "1.0.5",
+      "sha256": "fa812d2af6bc2b367ad908f90c8f7b03f025dfe6f40a4d1daf89bfff7b0a48d8",
+      "file": "subnautica.json"
+    },
+    {
+      "id": "subnautica-below-zero",
+      "version": "1.0.5",
+      "sha256": "860206fd5eaed03cdc8c1c09c4818156748a6d4db156e0eeebf05ba3ad770dab",
+      "file": "subnautica-below-zero.json"
+    },
+    {
+      "id": "subterranauts",
+      "version": "1.0.5",
+      "sha256": "6c384612ff07397e4349b8a071ded404ec5b9179e65c979b9cc1f103852f4c5c",
+      "file": "subterranauts.json"
+    },
+    {
+      "id": "subterror",
+      "version": "1.0.5",
+      "sha256": "6d19698d658db006bd1e5da9fbc244c95871f8aebe5c10e9843fe1bf10965fa7",
+      "file": "subterror.json"
+    },
+    {
+      "id": "sulfur",
+      "version": "1.0.5",
+      "sha256": "f7e6e374babaa23bee820ee8ded5e4fe4d85406704acaf93f9503e3ec6e3e26c",
+      "file": "sulfur.json"
+    },
+    {
+      "id": "sun-haven",
+      "version": "1.0.5",
+      "sha256": "b7722f4dfe751476d732af174217e09b98a5b45d7a127662496f3a358dcb764e",
+      "file": "sun-haven.json"
+    },
+    {
+      "id": "sunkenland",
+      "version": "1.0.5",
+      "sha256": "2f2e327862c7a07f35b9ee801fff92a8ab88a078ccf0c5bf6307821d6332fddd",
+      "file": "sunkenland.json"
+    },
+    {
+      "id": "super-battle-golf",
+      "version": "1.0.5",
+      "sha256": "a003e743381813719393913f3404af6d33bad9697295a455b32465a1767fe066",
+      "file": "super-battle-golf.json"
+    },
+    {
+      "id": "super-fantasy-kingdom",
+      "version": "1.0.5",
+      "sha256": "7e589dc984a9d8a54c632bbf779087cfdc8341dc5a866d7480e786c62cacefd2",
+      "file": "super-fantasy-kingdom.json"
+    },
+    {
+      "id": "super-psycho-baseball",
+      "version": "1.0.5",
+      "sha256": "72999f37f79688e7f399fc8bfb47836d7f79de07d2ea717a1a00eeab5da3c39f",
+      "file": "super-psycho-baseball.json"
+    },
+    {
+      "id": "superhot-vr",
+      "version": "1.0.2",
+      "sha256": "c0ec00fcb8a887152b307731ee8a5b7d963ccc338a9a292a4eee6c603c2703b9",
+      "file": "superhot-vr.json"
+    },
+    {
+      "id": "supermarket-together",
+      "version": "1.0.5",
+      "sha256": "4cb526c8ff31b80aa479a1af267c94846f7995a31670fc8b8bb86d8c0b7203e4",
+      "file": "supermarket-together.json"
+    },
+    {
+      "id": "survival-fountain-of-youth",
+      "version": "1.0.5",
+      "sha256": "cb5596a35f7a2f377b97514aeadf4439e1fbf59c12dfbfc3ae941e7012a65df9",
+      "file": "survival-fountain-of-youth.json"
+    },
+    {
+      "id": "talespire",
+      "version": "1.0.5",
+      "sha256": "e76320249bdc3d5afeedbc35e3d5dc83ce9d9549b03b9e818849f210e715ee1d",
+      "file": "talespire.json"
+    },
+    {
+      "id": "tank-team",
+      "version": "1.0.5",
+      "sha256": "f30209077e1e24009ed0a24bd080c05be5b0b7376cde4b3173d14cd1d5236154",
+      "file": "tank-team.json"
+    },
+    {
+      "id": "tcg-card-shop-simulator",
+      "version": "1.0.5",
+      "sha256": "2d590b1563d2514b4239e183805860191fdae5e40e5c840384c00f0d3670f16b",
+      "file": "tcg-card-shop-simulator.json"
+    },
+    {
+      "id": "techtonica",
+      "version": "1.0.5",
+      "sha256": "872370879538192fc5969d3047b53cd5323ee2f2cc4c644f8778954c9e5d9e67",
+      "file": "techtonica.json"
+    },
+    {
+      "id": "the-alto-collection",
+      "version": "1.0.5",
+      "sha256": "7e7c8c57ae0d2e0e586673495a61066f7042fa02b20ada14a4d8d0c4e5c3aac9",
+      "file": "the-alto-collection.json"
+    },
+    {
+      "id": "the-farmer-was-replaced",
+      "version": "1.0.5",
+      "sha256": "1f366f9392ca5bffe79b2d237685adf7e6c1089442eac4f22e095218f9ab9aef",
+      "file": "the-farmer-was-replaced.json"
+    },
+    {
+      "id": "the-lab",
+      "version": "1.0.5",
+      "sha256": "a9a4874a986467c5535569029c5ccf566bc30dc66e6641bd5f116b845dc14f03",
+      "file": "the-lab.json"
+    },
+    {
+      "id": "the-message-from-deep-space",
+      "version": "1.0.5",
+      "sha256": "87145c92e4f498f22f08c33bfd049c685204aec89e0b8af57c3f5f78d1f030ae",
+      "file": "the-message-from-deep-space.json"
+    },
+    {
+      "id": "the-planet-crafter",
+      "version": "1.0.5",
+      "sha256": "ad091bfd782d2958389505a3f11588920a0ff65ecfdd2c1565e2f8025fa1d488",
+      "file": "the-planet-crafter.json"
+    },
+    {
+      "id": "the-sexy-brutale",
+      "version": "1.0.5",
+      "sha256": "a7dd58a4d5f9275354bf73ca1ba1b1854c83ad96a41a95e6d09cb0fc58c13358",
+      "file": "the-sexy-brutale.json"
+    },
+    {
+      "id": "the-spell-brigade",
+      "version": "1.0.4",
+      "sha256": "4c48a9b6b237a895903da1b9d83dc5cc1247b8407bdb7717df0e0bf119cfd83e",
+      "file": "the-spell-brigade.json"
+    },
+    {
+      "id": "timberborn",
+      "version": "1.0.5",
+      "sha256": "520aef2339acb9fd39322a88a4b4ced97e1aa1eace3b414e3bc3212ec28aa234",
+      "file": "timberborn.json"
+    },
+    {
+      "id": "tiny-rogues",
+      "version": "1.0.4",
+      "sha256": "cf9c351d09c880687413bcc112bf3fdca8d0aeba8e071580293a576ae824cc0e",
+      "file": "tiny-rogues.json"
+    },
+    {
+      "id": "tiny-terrys-turbo-trip",
+      "version": "1.0.4",
+      "sha256": "a8281d9ba5d7968b7497096e6511f0a5f2577f4779c1d240282b70a0ef6f66a5",
+      "file": "tiny-terrys-turbo-trip.json"
+    },
+    {
+      "id": "totally-accurate-battle-simulator",
+      "version": "1.0.5",
+      "sha256": "586fc143668e2fa60c127f4ee6feafa7e57a0c8d63030b40377040c21a586091",
+      "file": "totally-accurate-battle-simulator.json"
+    },
+    {
+      "id": "touhou-lost-branch-of-legend",
+      "version": "1.0.5",
+      "sha256": "4c3724d995f47764aeee9d78982377622aa3f4b3ef8498e5f3120edd1285f2f7",
+      "file": "touhou-lost-branch-of-legend.json"
+    },
+    {
+      "id": "trash-day",
+      "version": "1.0.5",
+      "sha256": "fbf61ecae393da15fc10cd2fea669c174b7379066a0cc98fe176f4933ce076e4",
+      "file": "trash-day.json"
+    },
+    {
+      "id": "trombone-champ",
+      "version": "1.0.5",
+      "sha256": "e34b6c9db84b91e9ea70ea2e262f343bd336e0bb5a32069875577b0a1e9cdd6a",
+      "file": "trombone-champ.json"
+    },
+    {
+      "id": "tunguska-the-visitation",
+      "version": "1.0.5",
+      "sha256": "c25cfbba12367ce67f3d0e38ca5c7862fa8e7decbe8f7937551e3abb29ffc4ac",
+      "file": "tunguska-the-visitation.json"
+    },
+    {
+      "id": "ultimate-chicken-horse",
+      "version": "1.0.5",
+      "sha256": "b74dc045cd57bcf1f8a20fa78df230b0f9ba2e5a78deb360c680485236a2b3a4",
+      "file": "ultimate-chicken-horse.json"
+    },
+    {
+      "id": "ultrakill",
+      "version": "1.0.5",
+      "sha256": "3f127a950eeb0f6b7f4a79143976168928e2d0933f64b3775ec86903d1e16be8",
+      "file": "ultrakill.json"
+    },
+    {
+      "id": "unfair-flips",
+      "version": "1.0.5",
+      "sha256": "eb9acf89864f044f6108a1f4e809d3affb8287934907811244f08280c89181f8",
+      "file": "unfair-flips.json"
+    },
+    {
+      "id": "v-rising",
+      "version": "1.0.4",
+      "sha256": "1227b885320bd5f3b8aae1e2ff6189ae7a6c068a8d14035268408ec7454dda0e",
+      "file": "v-rising.json"
+    },
+    {
+      "id": "valheim",
+      "version": "1.0.0",
+      "sha256": "335e22133388dfaac1a06d95ba613288cb7a41124329ac92aa325956c0b2fc15",
+      "file": "valheim.json"
+    },
+    {
+      "id": "vampire-crawlers",
+      "version": "1.0.4",
+      "sha256": "7acc7ee053f56cae7572ec59bb89a8c5eb7d3e25d9e40b55dfeaa6fb032dae5d",
+      "file": "vampire-crawlers.json"
+    },
+    {
+      "id": "vellum",
+      "version": "1.0.2",
+      "sha256": "b7b19ddeb3d29492c001a32af478b813bc7ab54f02acc22f44e69a81f3eec6a8",
+      "file": "vellum.json"
+    },
+    {
+      "id": "vertigo-2",
+      "version": "1.0.5",
+      "sha256": "b9da1b48b0e0c21245a6861e26cc49ad949e339153fd6c46f9e948ab76d5585a",
+      "file": "vertigo-2.json"
+    },
+    {
+      "id": "very-very-valet",
+      "version": "1.0.5",
+      "sha256": "4e8b9a74b867a157420b34c3a38483d5a4dff26d6661aa6e04f4e8dc7293024a",
+      "file": "very-very-valet.json"
+    },
+    {
+      "id": "vigil",
+      "version": "1.0.2",
+      "sha256": "5e345654242b60a5346cb92653504381c2a7de22c36bbcacbdea742eb804b5f0",
+      "file": "vigil.json"
+    },
+    {
+      "id": "void-crew",
+      "version": "1.0.5",
+      "sha256": "2c9849343fa3eb5b050c605f2ce8c6c9b3f7d54f0031beee0f063adf22fea7c7",
+      "file": "void-crew.json"
+    },
+    {
+      "id": "voidwrought",
+      "version": "1.0.5",
+      "sha256": "b3de42f850a7e2a7adde17eb24df32870b98bc9975f7e819b1bd17aa25ba7faf",
+      "file": "voidwrought.json"
+    },
+    {
+      "id": "voodoo-fishin",
+      "version": "1.0.4",
+      "sha256": "1dbd3e300001e6cf7eed139873d403d56acc6699b256b11ec2ce531bd09fd762",
+      "file": "voodoo-fishin.json"
+    },
+    {
+      "id": "vtol-vr",
+      "version": "1.0.5",
+      "sha256": "fcc53332af54e121970511775f62fb8fc74fe0829be442eb8be86c33d227a35c",
+      "file": "vtol-vr.json"
+    },
+    {
+      "id": "wanderburg",
+      "version": "1.0.2",
+      "sha256": "f976fb7662a46fc257fea23d0dc46a09b7c34ef104ec7ad895b6f38c0fad1cb0",
+      "file": "wanderburg.json"
+    },
+    {
+      "id": "waterpark-simulator",
+      "version": "1.0.4",
+      "sha256": "507cff10b93d13f2fe72e288a7c8ae0f5779965078ed42375828ab15df8f2b7b",
+      "file": "waterpark-simulator.json"
+    },
+    {
+      "id": "we-love-katamari-reroll-royal-reverie",
+      "version": "1.0.4",
+      "sha256": "80c817b47ff53b90733ecc12655f8667db385c13ab81b99358224d9a05973924",
+      "file": "we-love-katamari-reroll-royal-reverie.json"
+    },
+    {
+      "id": "west-of-loathing",
+      "version": "1.0.5",
+      "sha256": "1a1981c8b6d8709939b735f5cf20881ac0856a5ae243b81447ce30928ef36759",
+      "file": "west-of-loathing.json"
+    },
+    {
+      "id": "whisper-of-the-house",
+      "version": "1.0.5",
+      "sha256": "74e8119a565f8257f796bab1ebffa23b2fe95aa66b2d7944eef5e3f43fc6ef39",
+      "file": "whisper-of-the-house.json"
+    },
+    {
+      "id": "white-knuckle",
+      "version": "1.0.5",
+      "sha256": "d8a2eeee3a95e047a4169ec396b8aa4c109323871f4107e28de2914d4e7e2af8",
+      "file": "white-knuckle.json"
+    },
+    {
+      "id": "wildfrost",
+      "version": "1.0.4",
+      "sha256": "abad8f47221490b1d0b43ad021aa64757d05cfcb2cf2f59654770c07f2b073e0",
+      "file": "wildfrost.json"
+    },
+    {
+      "id": "wizard-of-legend",
+      "version": "1.0.5",
+      "sha256": "c8833f6b42e680d094c6b4f7ae7a2870e7c521ac496bf1cae1b5f2535e8d5ac1",
+      "file": "wizard-of-legend.json"
+    },
+    {
+      "id": "wizard-with-a-gun",
+      "version": "1.0.5",
+      "sha256": "033b71c40db932c37807d1d11d7a51e4a9002d5ec14bfde270326d2b68b1cb2c",
+      "file": "wizard-with-a-gun.json"
+    },
+    {
+      "id": "wobbly-life",
+      "version": "1.0.5",
+      "sha256": "c040de304b004aee20ced5ee958c4189f93a03e49be1ff1e0f8e95150a690a37",
+      "file": "wobbly-life.json"
+    },
+    {
+      "id": "word-play",
+      "version": "1.0.5",
+      "sha256": "25c3979ed417fe27ea0cd45070fe8b38c18af4e98b914cad2e4af25427dbc24c",
+      "file": "word-play.json"
+    },
+    {
+      "id": "wrestling-empire",
+      "version": "1.0.5",
+      "sha256": "e6718a46012c6685eeea97dbf9fd520ff128927af5086e4fd80b50d7e6478004",
+      "file": "wrestling-empire.json"
+    },
+    {
+      "id": "yapyap",
+      "version": "1.0.5",
+      "sha256": "42cc69a15eb013048261d04c6cea7d6957e8263fb75f0dd5a95d40cec7f229e8",
+      "file": "yapyap.json"
+    },
+    {
+      "id": "zort",
+      "version": "1.0.5",
+      "sha256": "15af46bcee12e29f3a87bfe45010e62ed6e60bb1d4e7c5e202827811bc78b384",
+      "file": "zort.json"
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "kind": "re.module-registry-index",
+  "name": "Rook official registries",
+  "issuedAt": "2026-12-14T09:48:23.0000000+00:00",
+  "expiresAt": "2027-03-14T09:48:23.0000000+00:00",
+  "registries": [
+    {
+      "id": "accounts",
+      "displayName": "Account providers",
+      "url": "registries/accounts/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "b5ae65771eba4046f3c31533390dc41cd8e9562520ce44b8a026a86198b95c24",
+      "tags": [
+        "accounts",
+        "microsoft",
+        "elyby"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules"
+    },
+    {
+      "id": "dev",
+      "displayName": "Developer tools",
+      "url": "registries/dev/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "588077827c0a3862f29c1279aa8d1ad70d2975de4f63a97031ba20c132a59c11",
+      "tags": [
+        "dev",
+        "developer",
+        "tooling"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Dev"
+    },
+    {
+      "id": "discord",
+      "displayName": "Discord Rich Presence",
+      "url": "registries/discord/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "84ddea9fa73064460132dca29edd3131341e5fbb8ab8837b30b9d79812fe7fc1",
+      "tags": [
+        "discord",
+        "presence",
+        "activity",
+        "rich-presence"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord"
+    },
+    {
+      "id": "drg",
+      "displayName": "Deep Rock Galactic",
+      "url": "registries/drg/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "2039ded7ac3a2fd458baea765ca8c467cd2aea20b31d78f41b39199e783f06cb",
+      "tags": [
+        "game",
+        "steam",
+        "pak",
+        "mods"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/drg"
+    },
+    {
+      "id": "hytale",
+      "displayName": "Hytale",
+      "url": "registries/hytale/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "0b91a20e8d1d8ce6fc73c9ed9115eeb83dd1607c9335fdbc9cc1e940e959fad2",
+      "tags": [
+        "game",
+        "hytale",
+        "offline"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/hytale"
+    },
+    {
+      "id": "library",
+      "displayName": "Local game library",
+      "url": "registries/library/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "6ffba348e9bda345f3bdd0c65c9dbc1f3419dafb6fa9b55e28cd43a55536a930",
+      "tags": [
+        "local",
+        "wine",
+        "proton",
+        "emulator",
+        "launcher",
+        "import",
+        "doctor"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library"
+    },
+    {
+      "id": "loaders",
+      "displayName": "Loader families",
+      "url": "registries/loaders/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "3058facc376fcee4d6ea2bf34d6af1faeb49987754094b1ca4b5aab9f478e3cc",
+      "tags": [
+        "loaders",
+        "bepinex",
+        "melonloader",
+        "families"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders"
+    },
+    {
+      "id": "minecraft",
+      "displayName": "Minecraft",
+      "url": "registries/minecraft/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "735932e37c5d199838445b83bf3a44abb89b2eb74a40bb0345a3dd9176cf16e1",
+      "tags": [
+        "game",
+        "java",
+        "mods"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft"
+    },
+    {
+      "id": "netplay",
+      "displayName": "Netplay",
+      "url": "registries/netplay/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "ba93cde5ff3c3c6ba6038055f4ae6611c7c57e35ad2e4ad9e0d3d3c63b2fb029",
+      "tags": [
+        "netplay",
+        "co-op",
+        "iroh",
+        "tunnel"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay"
+    },
+    {
+      "id": "proton",
+      "displayName": "Proton/Wine compatibility tools",
+      "url": "registries/proton/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "d9ab691aa2763abaaec6d59df94f6572195261042586487b213611c010267e80",
+      "tags": [
+        "proton",
+        "steam",
+        "compatibility",
+        "linux",
+        "wine",
+        "dxvk",
+        "vkd3d",
+        "prefix"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Proton"
+    },
+    {
+      "id": "recipes",
+      "displayName": "Game packs and providers",
+      "url": "registries/recipes/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "bb7ac9daea2e5d8023a9c2072fa5dad00ba79b7724e82f4683d599862a36b5ec",
+      "tags": [
+        "game-packs",
+        "bepinex",
+        "melonloader",
+        "thunderstore",
+        "loaders",
+        "package-source"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes"
+    },
+    {
+      "id": "rimworld",
+      "displayName": "RimWorld",
+      "url": "registries/rimworld/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "1ede1708500b21b6f2d570e119c6becd19be1763b7196e3a62832ee6ee633307",
+      "tags": [
+        "game",
+        "mods",
+        "load-order"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/rimworld"
+    },
+    {
+      "id": "ss14",
+      "displayName": "Space Station 14",
+      "url": "registries/ss14/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "108a82566bb6ed54c977b23ba706ee7a9c42bd2fd43b1004df866d352a81b0df",
+      "tags": [
+        "game",
+        "ss14",
+        "robust",
+        "multiplayer"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/ss14"
+    },
+    {
+      "id": "steam",
+      "displayName": "Steam games",
+      "url": "registries/steam/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "2c23ee0958b33932692c2440b5e02ec0dbb637fafbb97e1ef3dbb305d20e2fcb",
+      "tags": [
+        "steam",
+        "launch",
+        "proton",
+        "doctor"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam"
+    },
+    {
+      "id": "sunrise",
+      "displayName": "Sunrise",
+      "url": "registries/sunrise/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "ebfef57ce31c4bc13a9b06250d4be6ae2ff26ae847ec53c9ff7480e08838bce8",
+      "tags": [
+        "game",
+        "instances"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/sunrise"
+    },
+    {
+      "id": "terraria",
+      "displayName": "Terraria",
+      "url": "registries/terraria/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "1847cd3e67e00f2faef1fa21e1efa9b4158ad2010d68a38d07e57548943c9d3d",
+      "tags": [
+        "game",
+        "steam",
+        "workshop"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/terraria"
+    },
+    {
+      "id": "thunderstore",
+      "displayName": "Thunderstore package source",
+      "url": "registries/thunderstore/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "a0df3abf2acab4dd8671079f049ba39ff34df7ee5a3bb5897b00d0134273255a",
+      "tags": [
+        "thunderstore",
+        "package-source",
+        "mods"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore"
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": "MEUCIFzpmaUFlpYCrGEEOkJCo4q9BhIhRa0ycnz8SJ1nl2DkAiEAyk8l9B5qZfkCjsUlxSOi8gq39pUh26sLqKoXp4AnyBs="
+}

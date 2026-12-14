@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "paralives",
+  "version": "1.0.5",
+  "displayName": "Paralives",
+  "aliases": null,
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "paralives"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 1118520
+      }
+    ],
+    "processNames": [
+      "Paralives.exe",
+      "Paralives.app"
+    ],
+    "executables": [
+      "Paralives.exe",
+      "Paralives.app"
+    ],
+    "userDataFolder": "Paralives_Data",
+    "storageKey": "paralives"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "paralives"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "BepInEx",
+      "name": "BepInExPack",
+      "version": "5.4.2305",
+      "sha256": "f99b6302b6bdca5bab26f275c261cca448b29bbac34eaa5cbebb42c4246fb244"
+    },
+    "rootFolder": "BepInExPack",
+    "extraRoots": [],
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "art": {
+    "kind": "png32/v1",
+    "width": 32,
+    "height": 32,
+    "sha256": "0fe8020cbafeb38c2f5917bfcb028d4412df40d0240944d4f7a6af6da59751a0",
+    "data": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZElEQVR42mOQkJD\u002BP5CYAUQ8rW4YEDzqAKIc4HDrPgomZCgp6kcdMDgdQMgAdHlS1Y86YHA6gBILKXHQqAMGpwPoiUcdMDgdMJoLRh1A6wbJqAMGpwOomehISZSjDoA7YCC75wCsM\u002Bsz/liQsgAAAABJRU5ErkJggg=="
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

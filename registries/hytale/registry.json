@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 2,
+  "kind": "re.module-registry",
+  "name": "Hytale module registry",
+  "issuedAt": "2026-12-14T09:48:23.0000000+00:00",
+  "expiresAt": "2027-03-14T09:48:23.0000000+00:00",
+  "modules": [
+    {
+      "id": "hytale",
+      "version": "0.1.0-pre",
+      "kind": "game",
+      "displayName": "Hytale",
+      "summary": "Standalone Hytale install, official and offline identities, catalog mods with dependency resolution, managed Java 25, portable instances, saves, diagnostics and a supervised launch.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.1/hytale-0.1.0-pre.tar.gz",
+        "sha256": "674d4f81a8efd6ff3ec251ac0cbfe09db7f7d0b1fd18193ba2dc5b9ad2a7990e"
+      },
+      "dependencies": [],
+      "optional": false,
+      "default": true,
+      "group": "games",
+      "tags": [
+        "hytale",
+        "offline",
+        "online",
+        "mods",
+        "catalog",
+        "instances"
+      ],
+      "license": "MPL-2.0",
+      "minHostApi": 3
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": "MEQCIHSzRrnUup+QFY7sFhRCabBor3c/dj4BlZej3mLEB5dnAiACigMDv2hgbAGS3E8w05saXxG+aJiaWNb4zW5nc55XaA=="
+}

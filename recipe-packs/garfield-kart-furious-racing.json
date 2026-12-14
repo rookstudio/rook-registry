@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "kind": "game-pack",
+  "family": "bepinex-thunderstore/v1",
+  "id": "garfield-kart-furious-racing",
+  "version": "1.0.5",
+  "displayName": "Garfield Kart - Furious Racing",
+  "aliases": [
+    "GarfieldKartFuriousRacing"
+  ],
+  "upstream": {
+    "source": "thunderstore-ecosystem",
+    "revision": "2026-12-08",
+    "label": "garfield-kart-furious-racing"
+  },
+  "requires": {
+    "minRuntime": 1,
+    "primitives": [
+      "steam.discover",
+      "steam.handoff",
+      "bepinex5.loader",
+      "thunderstore.source",
+      "bepinex.content-profile"
+    ]
+  },
+  "game": {
+    "stores": [
+      {
+        "kind": "steam",
+        "appId": 1085510
+      }
+    ],
+    "processNames": [
+      "Garfield Kart Furious Racing.exe"
+    ],
+    "executables": [
+      "Garfield Kart Furious Racing.exe"
+    ],
+    "userDataFolder": "GarfieldKartFuriousRacing_Data",
+    "storageKey": "garfield-kart-furious-racing"
+  },
+  "source": {
+    "kind": "thunderstore",
+    "community": "garfield-kart-furious-racing"
+  },
+  "loader": {
+    "primitive": "bepinex5.loader",
+    "package": {
+      "owner": "BepInEx",
+      "name": "BepInExPack",
+      "version": "5.4.2305",
+      "sha256": "f99b6302b6bdca5bab26f275c261cca448b29bbac34eaa5cbebb42c4246fb244"
+    },
+    "rootFolder": "BepInExPack",
+    "extraRoots": [],
+    "topLevelFiles": [
+      ".doorstop_version",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ],
+    "allowedPaths": [
+      ".doorstop_version",
+      "BepInEx/config/BepInEx.cfg",
+      "BepInEx/core/0Harmony.dll",
+      "BepInEx/core/0Harmony.xml",
+      "BepInEx/core/0Harmony20.dll",
+      "BepInEx/core/BepInEx.Harmony.dll",
+      "BepInEx/core/BepInEx.Harmony.xml",
+      "BepInEx/core/BepInEx.Preloader.dll",
+      "BepInEx/core/BepInEx.Preloader.xml",
+      "BepInEx/core/BepInEx.dll",
+      "BepInEx/core/BepInEx.xml",
+      "BepInEx/core/HarmonyXInterop.dll",
+      "BepInEx/core/Mono.Cecil.Mdb.dll",
+      "BepInEx/core/Mono.Cecil.Pdb.dll",
+      "BepInEx/core/Mono.Cecil.Rocks.dll",
+      "BepInEx/core/Mono.Cecil.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.dll",
+      "BepInEx/core/MonoMod.RuntimeDetour.xml",
+      "BepInEx/core/MonoMod.Utils.dll",
+      "BepInEx/core/MonoMod.Utils.xml",
+      "doorstop_config.ini",
+      "winhttp.dll"
+    ]
+  },
+  "profile": {
+    "primitive": "bepinex.content-profile",
+    "variant": ""
+  },
+  "storage": null,
+  "launch": {
+    "default": "steam-handoff",
+    "modes": [
+      "steam-handoff"
+    ],
+    "script": null
+  },
+  "art": {
+    "kind": "png32/v1",
+    "width": 32,
+    "height": 32,
+    "sha256": "927c8b1f6c4363e40baf5a4d3d01e1a7b1c46121e30a1c089617772cd297332e",
+    "data": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZUlEQVR42mOQkJD\u002BP5CYAUTcmOaOE08J0UXB\u002BNSSqn7UAXAHUGIBJQ4cdcDgccBoLhh1AD4N1HYAyblg1AGDzgGk4lEHDA0HUJLoKEmUow4YnA6gdYNk1AGD0wGjJeGAO2Agu\u002BcAJeQv8J8FQ5sAAAAASUVORK5CYII="
+  },
+  "share": null,
+  "netplay": null,
+  "provenance": "official-signed"
+}

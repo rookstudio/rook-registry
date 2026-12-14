@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "kind": "re.module-registry",
+  "name": "Account providers module registry",
+  "issuedAt": "2026-12-14T09:48:23.0000000+00:00",
+  "expiresAt": "2027-03-14T09:48:23.0000000+00:00",
+  "modules": [
+    {
+      "id": "accounts.elyby",
+      "version": "0.1.0-pre",
+      "kind": "extension",
+      "displayName": "Ely.by sign-in",
+      "summary": "Optional Ely.by device-code sign-in and refresh for the launcher's account broker.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.1/accounts.elyby-0.1.0-pre.tar.gz",
+        "sha256": "8c91848d1bb2c38ed0e0fec9f91d7353d68d9926637efce4581c13432bf3f445"
+      },
+      "dependencies": [
+        {
+          "id": "accounts",
+          "range": ">=1.0.0"
+        }
+      ],
+      "optional": true,
+      "default": false,
+      "group": "accounts",
+      "tags": [
+        "accounts",
+        "elyby"
+      ],
+      "license": "MPL-2.0",
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.ElyBy",
+      "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.ElyBy",
+      "minHostApi": 3
+    },
+    {
+      "id": "accounts.microsoft",
+      "version": "0.1.0-pre",
+      "kind": "extension",
+      "displayName": "Microsoft sign-in",
+      "summary": "Optional Microsoft/Xbox device-code sign-in and refresh for Minecraft Java sessions.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.1/accounts.microsoft-0.1.0-pre.tar.gz",
+        "sha256": "5dde52fd82c87a35c1bee83aa566ce1fd99f3f876325d7afadeeef8db0de3219"
+      },
+      "dependencies": [
+        {
+          "id": "accounts",
+          "range": ">=1.0.0"
+        }
+      ],
+      "optional": true,
+      "default": false,
+      "group": "accounts",
+      "tags": [
+        "accounts",
+        "microsoft"
+      ],
+      "license": "MPL-2.0",
+      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.Microsoft",
+      "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.Microsoft",
+      "minHostApi": 3
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": "MEYCIQDKgVM3fwb4qq/IyHKfuuIRR/9o+i7mHKuVylAiIoPvGQIhAJ9jtRKq0mv5lm3R8r5zktuIp6uSnfO3n546vF4YBsZO"
+}

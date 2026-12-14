@@ -1,9 +1,9 @@
 {
   "kind": "rook-relay-revocations",
   "schemaVersion": 1,
-  "issuedAt": "2026-12-14T16:01:15.0000000Z",
-  "expiresAt": "2027-01-13T16:01:15.0000000Z",
+  "issuedAt": "2026-12-14T16:33:00.0000000Z",
+  "expiresAt": "2027-01-13T16:33:00.0000000Z",
   "revoked": [],
   "signatureAlgorithm": "ES256",
-  "signature": "P2mu6dkf0puKwgtm_dVobHNPG-9bIPW0LopTcX-V3PbXrPaaq89W8ZSP6YGN-GYVocSOvzZipzAipM-tKVt_Ew"
+  "signature": "b1OE3tb_lz8kX_rJ2zaQ8H-JqLJC4SpH5ICmiKu9vB38DIB29u799q4kmeheN0uYQqsf2Mn3DMOTHe0B441SEA"
 }

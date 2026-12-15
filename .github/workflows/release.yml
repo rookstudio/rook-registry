@@ -49,13 +49,6 @@ jobs:
           path: rook-core
           ref: main
 
-      - name: Check out Respect.CommandLine
-        uses: actions/checkout@v4
-        with:
-          repository: Hoxiee/Respect.CommandLine
-          path: Respect.CommandLine
-          ref: 71d9a8a2fadac46a515d3bd84285619eceda1e1f
-
       - name: Check out ReLib
         uses: actions/checkout@v4
         with:
@@ -73,7 +66,6 @@ jobs:
           dotnet publish rook/src/Re.Cli.App/Re.Cli.App.csproj \
             --configuration Release \
             -p:PublishProfile=linux-x64 \
-            -p:RespectRoot="$GITHUB_WORKSPACE/Respect.CommandLine" \
             --output "$RUNNER_TEMP/rl" \
             --nologo
           [ -x "$RUNNER_TEMP/rl/rl" ]

@@ -8,7 +8,7 @@
     "url": "packages/accounts.elyby-0.1.0-pre.tar.gz"
   },
   "dependencies": [
-    {"id": "accounts", "range": ">=1.0.0"}
+    {"id": "accounts", "range": "*"}
   ],
   "optional": true,
   "default": false,

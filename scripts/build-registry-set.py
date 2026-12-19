@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 INDEX_KIND = "re.module-registry-index"
-INDEX_SCHEMA = 1
+INDEX_SCHEMA = 2
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
@@ -57,10 +57,9 @@ def validate_entry(entry: dict) -> None:
     _text(entry["publisher"], f"registry '{entry['id']}' publisher", 120, required=True)
     if entry["tier"] not in ("official", "community"):
         raise SystemExit(f"registry '{entry['id']}' tier must be official or community")
-    if entry["sha256"] is not None and (
-        not isinstance(entry["sha256"], str) or not _SHA256.fullmatch(entry["sha256"])
-    ):
-        raise SystemExit(f"registry '{entry['id']}' sha256 must be 64 hexadecimal characters")
+    if not isinstance(entry["sha256"], str) or not _SHA256.fullmatch(entry["sha256"]):
+        raise SystemExit(
+            f"registry '{entry['id']}' sha256 must be 64 hexadecimal characters in index schema 2")
     if not isinstance(entry["tags"], list) or len(entry["tags"]) > 16 or any(
         not isinstance(tag, str) or not _TAG.fullmatch(tag) for tag in entry["tags"]
     ):
@@ -154,6 +153,8 @@ def main() -> int:
             url = source.get("url")
             if not url:
                 raise SystemExit(f"{source_path}: external registry needs a url")
+            if not source.get("sha256"):
+                raise SystemExit(f"{source_path}: external registry needs a pinned sha256 in index schema 2")
             entry = {
                 "id": registry_id,
                 "displayName": source["displayName"],

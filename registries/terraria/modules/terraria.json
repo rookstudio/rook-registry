@@ -11,7 +11,11 @@
   "optional": false,
   "default": true,
   "group": "games",
-  "tags": ["steam", "workshop", "mods"],
+  "tags": [
+    "steam",
+    "workshop",
+    "mods"
+  ],
   "license": "MPL-2.0",
-  "minHostApi": 4
+  "minHostApi": 5
 }

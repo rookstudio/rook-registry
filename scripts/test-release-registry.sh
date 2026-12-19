@@ -613,28 +613,26 @@ def canonical_registry(document):
 
 
 def canonical_revocations(document):
-    lines = [
-        document["kind"],
-        str(document["schemaVersion"]),
-        csharp(document["issuedAt"]),
-        csharp(document["expiresAt"]),
-    ]
-    for entry in sorted(
-        document.get("revoked") or [],
-        key=lambda item: (
-            (item.get("id") or "").encode("utf-16-be", "surrogatepass"),
-            (item.get("version") or "").encode("utf-16-be", "surrogatepass"),
-            (item.get("sha256") or "").encode("utf-16-be", "surrogatepass"),
-            (item.get("reason") or "").encode("utf-16-be", "surrogatepass"),
-        ),
-    ):
-        lines.append("\t".join([
-            entry.get("id") or "",
-            entry.get("version") or "",
-            entry.get("sha256") or "",
-            entry.get("reason") or "",
-        ]))
-    return ("\n".join(lines) + "\n").encode("utf-8")
+    def q(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    entries = ",".join(
+        "{" + f'"id":{q(e["id"])},"reason":{q(e["reason"])},"sha256":{q(e["sha256"]) if e.get("sha256") is not None else "null"},"version":{q(e["version"]) if e.get("version") is not None else "null"}' + "}"
+        for e in document["revoked"]
+    )
+    unsigned = (
+        "{"
+        f'"domain":{q(document["domain"])},'
+        f'"expiresAt":{q(document["expiresAt"])},'
+        f'"issuedAt":{q(document["issuedAt"])},'
+        f'"kind":{q(document["kind"])},'
+        f'"revoked":[{entries}],'
+        f'"schemaVersion":{document["schemaVersion"]},'
+        f'"sequence":{document["sequence"]},'
+        f'"signatureAlgorithm":{q(document["signatureAlgorithm"])},'
+        f'"signer":{q(document["signer"])}'
+        "}"
+    ).encode("utf-8")
+    return b"rook.module.revocation.v2\n" + unsigned
 
 
 def canonical_relays(document):

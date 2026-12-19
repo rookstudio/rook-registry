@@ -233,8 +233,8 @@ def _check_module(path: Path, registry_dir: str, seen: dict[str, Path], report: 
             report.error(f"module.{key}", path, f"{key} must be a boolean")
 
     minimum = document.get("minHostApi")
-    if isinstance(minimum, bool) or not isinstance(minimum, int) or not 1 <= minimum <= 4:
-        report.error("module.min-host-api", path, "minHostApi must be an integer between 1 and 4")
+    if isinstance(minimum, bool) or not isinstance(minimum, int) or not 1 <= minimum <= 5:
+        report.error("module.min-host-api", path, "minHostApi must be an integer between 1 and 5")
 
     license_text = document.get("license")
     problem = _safe_text(license_text, 64, required=True)
@@ -391,8 +391,8 @@ def _check_revocations(path: Path, report: Report) -> None:
         return
     report.counts["revocations"] += 1
     expected = {
-        "schemaVersion", "kind", "issuedAt", "expiresAt", "revoked",
-        "signatureAlgorithm", "signature",
+        "domain", "expiresAt", "issuedAt", "kind", "revoked", "schemaVersion",
+        "sequence", "signatureAlgorithm", "signer", "signature",
     }
     unknown = set(document) - expected
     missing = expected - set(document)
@@ -400,55 +400,81 @@ def _check_revocations(path: Path, report: Report) -> None:
         report.error("revocations.shape", path,
                      "fields must be exactly " + ", ".join(sorted(expected)))
         return
-    if document["schemaVersion"] != 1 or isinstance(document["schemaVersion"], bool):
-        report.error("revocations.schema-version", path, "schemaVersion must be 1")
+    if document["schemaVersion"] != 2 or isinstance(document["schemaVersion"], bool):
+        report.error("revocations.schema-version", path,
+                     "schemaVersion must be exactly 2; schema 1 is refused at the Stage 3 cut")
     if document["kind"] != "re.module-revocations":
         report.error("revocations.kind", path, "kind must be re.module-revocations")
     if document["signatureAlgorithm"] != "ecdsa-p256-sha256":
         report.error("revocations.algorithm", path, "signatureAlgorithm must be ecdsa-p256-sha256")
+    domain = document["domain"]
+    if not isinstance(domain, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,127}", domain):
+        report.error("revocations.domain", path, "domain must be a canonical domain identifier")
+    elif domain != "rook":
+        report.error(
+            "revocations.domain", path,
+            "tracked registry revocations must use the canonical 'rook' domain (matches OfficialEnrollment)")
+    sequence = document["sequence"]
+    if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 1:
+        report.error("revocations.sequence", path, "sequence must be an integer >= 1")
+    signer = document["signer"]
+    if not isinstance(signer, str) or not re.fullmatch(r"[0-9a-f]{64}", signer):
+        report.error("revocations.signer", path, "signer must be a lowercase 64-hex SHA-256 fingerprint")
     revoked = document["revoked"]
     if not isinstance(revoked, list):
         report.error("revocations.revoked", path, "revoked must be an array")
     else:
+        previous = None
         for entry in revoked:
             if not isinstance(entry, dict):
                 report.error("revocations.revoked", path,
                              "each revoked entry must be an id/version/sha256/reason object")
                 break
-            fields = {str(key).lower(): value for key, value in entry.items()}
-            if set(fields) - {"id", "version", "sha256", "reason"}:
+            if set(entry) != {"id", "version", "sha256", "reason"}:
                 report.error("revocations.revoked", path,
-                             "revoked entries may carry only id, version, sha256 and reason")
+                             "revoked entries must carry exactly id, version, sha256 and reason")
                 break
-            entry_id = fields.get("id")
+            entry_id = entry.get("id")
             if not isinstance(entry_id, str) or not _ID.fullmatch(entry_id):
                 report.error("revocations.revoked", path,
                              "each revoked entry needs a safe module id")
                 break
-            entry_version = fields.get("version")
+            entry_version = entry.get("version")
             if entry_version is not None and (
                 not isinstance(entry_version, str) or not _VERSION.fullmatch(entry_version)
             ):
                 report.error("revocations.revoked", path,
                              f"revoked entry '{entry_id}' version must be a semantic version")
                 break
-            entry_digest = fields.get("sha256")
+            entry_digest = entry.get("sha256")
             if entry_digest is not None and (
-                not isinstance(entry_digest, str) or not _SHA256.fullmatch(entry_digest)
+                not isinstance(entry_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", entry_digest)
             ):
                 report.error("revocations.revoked", path,
-                             f"revoked entry '{entry_id}' sha256 must be 64 hexadecimal characters")
+                             f"revoked entry '{entry_id}' sha256 must be lowercase 64 hexadecimal characters")
                 break
-            entry_reason = fields.get("reason")
-            if entry_reason is not None:
-                problem = _safe_text(entry_reason, 512)
-                if problem:
-                    report.error("revocations.revoked", path,
-                                 f"revoked entry '{entry_id}' reason {problem}")
-                    break
+            entry_reason = entry.get("reason")
+            if not isinstance(entry_reason, str):
+                report.error("revocations.revoked", path,
+                             f"revoked entry '{entry_id}' reason must be a string")
+                break
+            problem = _safe_text(entry_reason, 512, required=True)
+            if problem:
+                report.error("revocations.revoked", path,
+                             f"revoked entry '{entry_id}' reason {problem}")
+                break
+            current = (entry["id"], entry_version or "", entry_digest or "", entry_reason)
+            if previous is not None and current <= previous:
+                report.error("revocations.revoked", path,
+                             "revoked entries must be in canonical sorted unique order")
+                break
+            previous = current
     signature = document["signature"]
     if signature is not None and not isinstance(signature, str):
         report.error("revocations.signature", path, "signature must be a string or null")
+    elif not signature:
+        report.warning("revocations.unsigned", path,
+                       "tracked revocation snapshot is unsigned; sign with the revocation key before release")
 
     issued = _parse_timestamp(document["issuedAt"])
     expires = _parse_timestamp(document["expiresAt"])

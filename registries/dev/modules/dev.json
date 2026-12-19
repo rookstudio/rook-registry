@@ -11,9 +11,13 @@
   "optional": true,
   "default": false,
   "group": "providers",
-  "tags": ["dev", "profile", "tooling"],
+  "tags": [
+    "dev",
+    "profile",
+    "tooling"
+  ],
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Dev",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Dev",
-  "minHostApi": 4
+  "minHostApi": 5
 }

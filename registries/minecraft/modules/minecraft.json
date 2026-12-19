@@ -8,12 +8,19 @@
     "url": "packages/minecraft-0.1.0-pre.tar.gz"
   },
   "dependencies": [
-    {"id": "accounts", "range": "*"}
+    {
+      "id": "accounts",
+      "range": "*"
+    }
   ],
   "optional": false,
   "default": true,
   "group": "games",
-  "tags": ["java", "mods", "packs"],
+  "tags": [
+    "java",
+    "mods",
+    "packs"
+  ],
   "license": "MPL-2.0",
-  "minHostApi": 4
+  "minHostApi": 5
 }

@@ -84,7 +84,7 @@
           "license": { "type": ["string", "null"], "maxLength": 64 },
           "homepage": { "type": ["string", "null"], "maxLength": 2048 },
           "source": { "type": ["string", "null"], "maxLength": 2048 },
-          "minHostApi": { "type": "integer", "minimum": 1 },
+          "minHostApi": { "type": "integer", "minimum": 1, "maximum": 5 },
           "platforms": {
             "type": "array",
             "maxItems": 6,

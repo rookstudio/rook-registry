@@ -11,9 +11,13 @@
   "optional": true,
   "default": false,
   "group": "providers",
-  "tags": ["thunderstore", "package-source", "mods"],
+  "tags": [
+    "thunderstore",
+    "package-source",
+    "mods"
+  ],
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore",
-  "minHostApi": 4
+  "minHostApi": 5
 }

@@ -1,9 +1,1 @@
-{
-  "schemaVersion": 1,
-  "kind": "re.module-revocations",
-  "issuedAt": "2026-12-14T00:00:00.0000000+00:00",
-  "expiresAt": "2027-01-13T00:00:00.0000000+00:00",
-  "revoked": [],
-  "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIDgdjRojlVMP/+ZSDXYJ1cTW8i2nJuf2EoNk2qwbjNrVAiA9gUznd+myQqEuHOsNHk5E1vGCgNoNaKV3phcCWUa5Lg=="
-}
+{"domain":"rook","expiresAt":"2027-01-13T00:00:00.0000000Z","issuedAt":"2026-12-14T00:00:00.0000000Z","kind":"re.module-revocations","revoked":[],"schemaVersion":2,"sequence":1,"signature":null,"signatureAlgorithm":"ecdsa-p256-sha256","signer":"0946583fe014b7a4cff898f97209749d7f9e9c84a2146be9011ec2973f3260bd"}

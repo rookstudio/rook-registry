@@ -8,14 +8,20 @@
     "url": "packages/accounts.microsoft-0.1.0-pre.tar.gz"
   },
   "dependencies": [
-    {"id": "accounts", "range": "*"}
+    {
+      "id": "accounts",
+      "range": "*"
+    }
   ],
   "optional": true,
   "default": false,
   "group": "accounts",
-  "tags": ["accounts", "microsoft"],
+  "tags": [
+    "accounts",
+    "microsoft"
+  ],
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.Microsoft",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.Microsoft",
-  "minHostApi": 4
+  "minHostApi": 5
 }

@@ -27,7 +27,7 @@ The audit reads `registries/*/source.json`, `registries/*/modules/*.json`, `feed
 - **Recipe-pack feed**: `feeds/recipes.json` carries exactly the pin fields, a `modules-v*`/
   `feed-v*` release, a `recipe-packs-*.tar.gz` asset basename and a lowercase digest. The all-zero
   template digest is reported as a warning because a tagged release refuses it.
-- **Module revocations**: `revocations.json` is parsed for kind, schema version, algorithm,
+- **Module revocations**: `revocations.json` is parsed for kind, schema version 2, algorithm,
   signature presence, the `revoked` array and a valid `issuedAt`/`expiresAt` window. The summary
   reports the expiry date and whether the tracked snapshot has expired. No new revocation format
   is introduced.

@@ -11,7 +11,12 @@
   "optional": false,
   "default": true,
   "group": "games",
-  "tags": ["ss14", "robust", "multiplayer", "accounts"],
+  "tags": [
+    "ss14",
+    "robust",
+    "multiplayer",
+    "accounts"
+  ],
   "license": "MPL-2.0",
-  "minHostApi": 4
+  "minHostApi": 5
 }

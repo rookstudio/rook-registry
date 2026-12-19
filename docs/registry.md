@@ -1,8 +1,8 @@
 # Registry documents and signatures
 
-The launcher reads a signed root **index** of kind `re.module-registry-index`, schema 1. The index
+The launcher reads a signed root **index** of kind `re.module-registry-index`, schema 2. The index
 contains no module metadata and no package bytes. It routes discovery to one or more independently
-published child registries of kind `re.module-registry`, schema 1.
+published child registries of kind `re.module-registry`, schema 2.
 
 ## Root index canonical text
 

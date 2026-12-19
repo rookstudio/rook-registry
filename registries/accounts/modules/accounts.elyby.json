@@ -8,14 +8,20 @@
     "url": "packages/accounts.elyby-0.1.0-pre.tar.gz"
   },
   "dependencies": [
-    {"id": "accounts", "range": "*"}
+    {
+      "id": "accounts",
+      "range": "*"
+    }
   ],
   "optional": true,
   "default": false,
   "group": "accounts",
-  "tags": ["accounts", "elyby"],
+  "tags": [
+    "accounts",
+    "elyby"
+  ],
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.ElyBy",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.ElyBy",
-  "minHostApi": 4
+  "minHostApi": 5
 }

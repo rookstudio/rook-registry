@@ -29,6 +29,10 @@ from urllib.parse import urlsplit
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
+_TRIGGER = re.compile(r"^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)+$")
+_TRIGGERS = ("app-installed:discord", "app-installed:epic", "app-installed:steam")
+_MAX_TRIGGERS = 8
+_MAX_TRIGGER_LENGTH = 64
 _SHA256 = re.compile(r"^[0-9A-Fa-f]{64}$")
 _VERSION = re.compile(
     r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z.-]+)?$"
@@ -134,6 +138,41 @@ def _check_tags(value, path: Path, report: Report, code: str) -> None:
         if tag in seen:
             report.error(code, path, f"tag '{tag}' is repeated")
         seen.add(tag)
+
+
+def _check_triggers(value, path: Path, report: Report) -> None:
+    if value is None:
+        return
+    code = "module.triggers"
+    if not isinstance(value, list):
+        report.error(code, path, "triggers must be an array")
+        return
+    if len(value) > _MAX_TRIGGERS:
+        report.error(code, path, f"triggers must carry at most {_MAX_TRIGGERS} entries")
+        return
+    seen: set[str] = set()
+    previous: str | None = None
+    for trigger in value:
+        if (
+            not isinstance(trigger, str)
+            or len(trigger) > _MAX_TRIGGER_LENGTH
+            or not _TRIGGER.fullmatch(trigger)
+        ):
+            report.error(code, path,
+                         f"trigger {trigger!r} must match {_TRIGGER.pattern} and be at most "
+                         f"{_MAX_TRIGGER_LENGTH} characters")
+            continue
+        if trigger not in _TRIGGERS:
+            report.error(code, path,
+                         f"trigger '{trigger}' is not in the closed vocabulary "
+                         f"({', '.join(_TRIGGERS)})")
+        if trigger in seen:
+            report.error(code, path, f"trigger '{trigger}' is repeated")
+        elif previous is not None and trigger < previous:
+            report.error(code, path,
+                         "triggers must be sorted in canonical ordinal order")
+        previous = trigger
+        seen.add(trigger)
 
 
 def _check_source(path: Path, report: Report) -> dict | None:
@@ -249,6 +288,7 @@ def _check_module(path: Path, registry_dir: str, seen: dict[str, Path], report: 
                 report.error(f"module.{key}", path, f"{key} {problem}")
 
     _check_tags(document.get("tags"), path, report, "module.tags")
+    _check_triggers(document.get("triggers"), path, report)
 
     platforms = document.get("platforms")
     if platforms is not None:
@@ -542,13 +582,15 @@ def _print_report(report: Report) -> None:
 
 
 def _self_test() -> int:
-    """Prove two broken copies are refused, using a temporary tree."""
+    """Prove broken copies are refused, using a temporary tree."""
     failures: list[str] = []
     with tempfile.TemporaryDirectory(prefix="rook-registry-quality.") as work:
         base = Path(work)
-        for name, source_tier, digest, expected_code in (
-            ("digest", "official", "0" * 64, "module.package-digest"),
-            ("entry", "nonsense", None, "source.tier"),
+        for name, source_tier, digest, triggers, expected_code in (
+            ("digest", "official", "0" * 64, None, "module.package-digest"),
+            ("entry", "nonsense", None, None, "source.tier"),
+            ("triggers", "official", None,
+             ["app-installed:steam", "app-installed:discord"], "module.triggers"),
         ):
             root = base / name
             registry = root / "registries" / "demo"
@@ -575,6 +617,8 @@ def _self_test() -> int:
                 "minHostApi": 3,
                 "license": "MPL-2.0",
             }
+            if triggers is not None:
+                module["triggers"] = triggers
             (modules / "demo.json").write_text(json.dumps(module) + "\n", encoding="utf-8")
             if digest is not None:
                 packages = registry / "packages"
@@ -588,7 +632,7 @@ def _self_test() -> int:
         for failure in failures:
             print(f"quality: self-test FAIL: {failure}", file=sys.stderr)
         return 1
-    print("quality: self-test PASS (broken digest and broken entry are refused)")
+    print("quality: self-test PASS (broken digest, broken entry and unsorted triggers are refused)")
     return 0
 
 

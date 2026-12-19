@@ -14,7 +14,7 @@
     "signatureAlgorithm"
   ],
   "properties": {
-    "schemaVersion": { "const": 2 },
+    "schemaVersion": { "const": 3 },
     "kind": { "const": "re.module-registry" },
     "name": { "type": "string", "minLength": 1, "maxLength": 120 },
     "issuedAt": { "type": "string", "format": "date-time" },
@@ -91,6 +91,22 @@
             "uniqueItems": true,
             "items": {
               "enum": ["linux", "windows", "macos", "freebsd", "android", "ios"]
+            }
+          },
+          "triggers": {
+            "type": "array",
+            "maxItems": 8,
+            "uniqueItems": true,
+            "description": "Optional closed discovery-suggestion tokens in canonical ordinal order; never execution authority.",
+            "items": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)+$",
+              "enum": [
+                "app-installed:discord",
+                "app-installed:epic",
+                "app-installed:steam"
+              ]
             }
           }
         }

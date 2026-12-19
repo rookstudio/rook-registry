@@ -608,6 +608,7 @@ def canonical_registry(document):
             ",".join(sorted(entry.get("tags") or [])), entry.get("homepage") or "",
             entry.get("source") or "", entry.get("license") or "",
             ",".join(sorted(entry.get("platforms") or [])),
+            ",".join(sorted(entry.get("triggers") or [])),
         ]))
     return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -745,6 +746,7 @@ for child_path in child_paths:
     if child is None:
         continue
     check(child.get("kind") == "re.module-registry", f"{relative} has the wrong kind")
+    check(child.get("schemaVersion") == 3, f"{relative} must use registry schema 3")
     verify(relative, child, canonical_registry(child), registry_key, raw_p1363=False)
 
     registry_id = child_path.parent.name

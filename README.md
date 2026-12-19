@@ -172,6 +172,9 @@ is reported and skipped; the remaining catalog stays usable.
   in each range and validates the whole set through the normal module loader.
 - `package.url` may be absolute (a release asset in a game's own repository) or relative (a static
   package beside that child registry).
+- `triggers` is optional advisory discovery metadata: unique, ordinally sorted tokens from the
+  closed set (`app-installed:steam`, `app-installed:discord`, `app-installed:epic`), at most eight
+  per offer. The host detector may suggest an offer; a trigger never authorizes execution.
 - Every archive is verified against `package.sha256`, then the module manifest goes through the
   normal signing/staging gate.
 The root index's child `sha256` is verified before the child signature, so a signed child pinned by

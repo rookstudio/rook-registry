@@ -18,9 +18,10 @@ The audit reads `registries/*/source.json`, `registries/*/modules/*.json`, `feed
   bounded text, the package object carries only `url`/`sha256`, a relative package URL is
   `<id>-<version>.tar.gz` and stays inside the registry, `sha256` is 64 hex characters when
   declared, dependencies are `{id, range}` pairs with valid ids and identifiers, `minHostApi` is an
-  integer from 1 to 3, platforms use the launcher vocabulary without duplicates, `optional`/
-  `default` are booleans, `license` is present, `homepage`/`source` are `http`/`https`, and tags
-  follow the grammar.
+  integer from 1 to 3, platforms use the launcher vocabulary without duplicates, `triggers` use
+  the closed lower-case vocabulary with at most eight unique tokens in canonical ordinal order,
+  `optional`/`default` are booleans, `license` is present, `homepage`/`source` are `http`/`https`,
+  and tags follow the grammar.
 - **Staged packages**: when an entry declares `package.sha256` and the referenced archive exists
   under the registry's `packages/`, the archive's SHA-256 must match. A missing `packages/`
   directory is not an error; a declared digest without a staged archive is a warning.
@@ -49,16 +50,16 @@ Findings are labelled with a stable code such as `source.tier`, `module.package-
 
 ## Negative probe
 
-The audit ships its own probe. It builds two throwaway registries in a temporary directory, one
-with a mismatched declared package digest and one with an invalid source tier, and requires both to
-be refused:
+The audit ships its own probe. It builds three throwaway registries in a temporary directory: one
+with a mismatched declared package digest, one with an invalid source tier, and one with unsorted
+`triggers`, and requires all three to be refused:
 
 ```bash
 python3 scripts/check-quality.py --self-test
 ```
 
-It prints `quality: self-test PASS` and exits 0 only when both named findings appear. The readiness
-script runs this probe on every invocation.
+It prints `quality: self-test PASS` and exits 0 only when all three named findings appear. The
+readiness script runs this probe on every invocation.
 
 ## Invocation
 

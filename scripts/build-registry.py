@@ -19,16 +19,24 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KIND = "re.module-registry"
-SCHEMA = 2
+SCHEMA = 3
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
+_TRIGGER = re.compile(r"^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)+$")
+_TRIGGERS = (
+    "app-installed:discord",
+    "app-installed:epic",
+    "app-installed:steam",
+)
+_MAX_TRIGGERS = 8
+_MAX_TRIGGER_LENGTH = 64
 _SHA256 = re.compile(r"^[0-9A-Fa-f]{64}$")
 _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z.-]+)?$")
 _ENTRY_KEYS = {
     "id", "version", "kind", "displayName", "summary", "package", "optional",
     "default", "group", "minHostApi", "dependencies", "tags", "homepage",
-    "source", "license", "platforms",
+    "source", "license", "platforms", "triggers",
 }
 _PLATFORMS = ("linux", "windows", "macos", "freebsd", "android", "ios")
 
@@ -111,6 +119,33 @@ def validate_entry(entry: dict, path: Path) -> None:
             )
         if len(set(platforms)) != len(platforms):
             raise SystemExit(f"{path}: platforms must not contain duplicates")
+    triggers = entry.get("triggers")
+    if triggers is not None:
+        if not isinstance(triggers, list) or len(triggers) > _MAX_TRIGGERS:
+            raise SystemExit(
+                f"{path}: triggers must be a list of at most {_MAX_TRIGGERS} lower-case tokens"
+            )
+        seen_triggers: set[str] = set()
+        for trigger in triggers:
+            if (
+                not isinstance(trigger, str)
+                or len(trigger) > _MAX_TRIGGER_LENGTH
+                or not _TRIGGER.fullmatch(trigger)
+            ):
+                raise SystemExit(
+                    f"{path}: trigger {trigger!r} must match {_TRIGGER.pattern} "
+                    f"and be at most {_MAX_TRIGGER_LENGTH} characters"
+                )
+            if trigger not in _TRIGGERS:
+                raise SystemExit(
+                    f"{path}: trigger '{trigger}' is not in the closed vocabulary "
+                    f"({', '.join(_TRIGGERS)})"
+                )
+            if trigger in seen_triggers:
+                raise SystemExit(f"{path}: trigger '{trigger}' is repeated")
+            seen_triggers.add(trigger)
+        if triggers != sorted(triggers):
+            raise SystemExit(f"{path}: triggers must be sorted in canonical ordinal order")
     dependencies = entry.get("dependencies")
     if dependencies is not None:
         if not isinstance(dependencies, list):
@@ -153,6 +188,7 @@ def canonical(document: dict) -> bytes:
         )
         tags = ",".join(sorted(entry.get("tags") or []))
         platforms = ",".join(sorted(entry.get("platforms") or []))
+        triggers = ",".join(sorted(entry.get("triggers") or []))
         values = [
             entry["id"],
             entry["version"],
@@ -171,6 +207,7 @@ def canonical(document: dict) -> bytes:
             entry.get("source") or "",
             entry.get("license") or "",
             platforms,
+            triggers,
         ]
         for value in values:
             if "\t" in value or "\n" in value or "\r" in value:

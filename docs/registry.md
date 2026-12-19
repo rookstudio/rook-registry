@@ -2,7 +2,7 @@
 
 The launcher reads a signed root **index** of kind `re.module-registry-index`, schema 2. The index
 contains no module metadata and no package bytes. It routes discovery to one or more independently
-published child registries of kind `re.module-registry`, schema 2.
+published child registries of kind `re.module-registry`, schema 3.
 
 ## Root index canonical text
 
@@ -10,7 +10,7 @@ The signature covers UTF-8 bytes with `\n` line endings:
 
 ```text
 re.module-registry-index
-1
+2
 <name>
 <issuedAt>
 <expiresAt>
@@ -33,19 +33,26 @@ The signature covers UTF-8 bytes with `\n` line endings:
 
 ```text
 re.module-registry
-2
+3
 <name>
 <issuedAt>
 <expiresAt>
-<id>\t<version>\t<kind>\t<displayName>\t<summary>\t<package.url>\t<package.sha256>\t<optional>\t<default>\t<group>\t<minHostApi>\t<dep-id=range,...>\t<tags>\t<homepage>\t<source>\t<license>\t<platforms>
+<id>\t<version>\t<kind>\t<displayName>\t<summary>\t<package.url>\t<package.sha256>\t<optional>\t<default>\t<group>\t<minHostApi>\t<dep-id=range,...>\t<tags>\t<homepage>\t<source>\t<license>\t<platforms>\t<triggers>
 ...
 ```
 
-Entries are ordered by `id`, then `version`. Dependencies are ordered by id, then range; tags are
-ordered ordinally. Booleans are lowercase `true`/`false`; missing nullable fields are empty.
-`package.url` is absolute or relative to the child registry document. Schema 2 appends the sorted
-comma-separated `<platforms>` field; an empty field means every platform. Schema 1 documents remain
-readable and keep their original canonical form without the field.
+Entries are ordered by `id`, then `version`. Dependencies are ordered by id, then range; tags,
+platforms and triggers are ordered ordinally. Booleans are lowercase `true`/`false`; missing
+nullable fields are empty. `package.url` is absolute or relative to the child registry document.
+Schema 3 appends the sorted comma-separated `<platforms>` and `<triggers>` fields; an empty
+platform field means every platform and an empty triggers field means no discovery trigger. The
+host accepts exactly schema 3 and refuses schema 1 or schema 2 documents without a migration shim.
+
+`triggers` is an optional, bounded, closed-vocabulary array of lower-case `namespace:name` tokens
+(`app-installed:discord`, `app-installed:epic`, `app-installed:steam`), at most eight unique tokens
+of at most 64 characters each and ordered ordinally. A trigger is advisory discovery metadata: the
+host may suggest an offer when its local detector observes the matching application, but registry
+triggers never supply paths, commands or scripts and never authorize installation or execution.
 
 `kind` is `game`, `extension` or `assets`. An `assets` offer is a data-only theme or locale archive:
 it has no module assembly or `module.json`. The launcher still verifies the registry signature and

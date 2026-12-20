@@ -7,10 +7,23 @@
 # Usage: scripts/release-registry.sh <tag> [--key PEM] [--public-key PEM]
 #          [--relay-key PEM] [--relay-public-key PEM] [--repo owner/name] [--branch NAME]
 #          [--pack-feed PIN] [--pack-feed-dir DIR] [--pack-feed-repo owner/name]
+#          [--official-addons] [--official-addons-channel NAME] [--official-addons-rid RID]
+#          [--official-addons-generation N] [--official-addons-issued-at ISO]
+#          [--official-addons-expires-at ISO] [--host-release FILE]
+#          [--update-key PEM] [--update-public-key PEM] [--update-previous-key PEM]
+#          [--update-previous-public-key PEM] [--update-previous-anchor-sha256 HEX]
+#          [--official-addons-builder PATH] [--inventory-tool PATH] [--rook-root DIR]
 # Packages must already be staged under registries/*/packages/. The relay directory and relay
 # revocation feed are built from relays/source.json and relays/revoked.json and signed with the
 # registry key unless --relay-key overrides it; a missing source skips that document with a
 # warning.
+#
+# --official-addons publishes the update-key-signed
+# official-addons/<channel>/<rid>/inventory.v1.json and detached .sig/.sig.next next to the index
+# on the registry branch. It requires an explicit host release inventory for the RID, the
+# update-role private/public keys, the module and registry public keys for package/child
+# verification, and the build/sign/verify helper in the rook checkout. The default RID is
+# linux-x64 (the default launcher feed); other RIDs publish their own validated path segment.
 #
 # The recipe-pack feed is signed pack data, not a package kind. A tagged release imports it from
 # the immutable modules release asset named by --pack-feed (default feeds/recipes.json), verifies
@@ -22,7 +35,7 @@ cd "$(dirname "$0")/.."
 
 tag=${1:-}
 [ -n "$tag" ] || {
-  printf 'Usage: %s <tag> [--key PEM] [--public-key PEM] [--relay-key PEM] [--relay-public-key PEM] [--repo owner/name] [--branch NAME] [--pack-feed PIN] [--pack-feed-dir DIR] [--pack-feed-repo owner/name]\n' "$0" >&2
+  printf 'Usage: %s <tag> [--key PEM] [--public-key PEM] [--relay-key PEM] [--relay-public-key PEM] [--repo owner/name] [--branch NAME] [--pack-feed PIN] [--pack-feed-dir DIR] [--pack-feed-repo owner/name] [--official-addons ...]\n' "$0" >&2
   exit 2
 }
 shift
@@ -39,6 +52,21 @@ pack_feed_dir=""
 pack_feed_repo="rookstudio/rook-modules"
 repo="rookstudio/rook-registry"
 branch="registry"
+official_addons=0
+official_addons_channel="stable"
+official_addons_rid="linux-x64"
+official_addons_generation=""
+official_addons_issued_at=""
+official_addons_expires_at=""
+host_release=""
+update_key="${RL_UPDATE_SIGNING_KEY:-}"
+update_public_key=""
+update_previous_key="${RL_UPDATE_PREVIOUS_SIGNING_KEY:-}"
+update_previous_public_key=""
+update_previous_anchor_sha256="${UPDATE_PREVIOUS_ANCHOR_SHA256:-}"
+official_addons_builder=""
+inventory_tool="${RL_RELEASE_INVENTORY_TOOL:-}"
+rook_root="${ROOK_ROOT:-../rook}"
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --key)
@@ -87,6 +115,80 @@ while [ "$#" -gt 0 ]; do
       pack_feed_repo="$2"
       shift 2
       ;;
+    --official-addons)
+      official_addons=1
+      shift
+      ;;
+    --official-addons-channel)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --official-addons-channel needs a name\n' >&2; exit 2; }
+      official_addons_channel="$2"
+      shift 2
+      ;;
+    --official-addons-rid)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --official-addons-rid needs a RID\n' >&2; exit 2; }
+      official_addons_rid="$2"
+      shift 2
+      ;;
+    --official-addons-generation)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --official-addons-generation needs a number\n' >&2; exit 2; }
+      official_addons_generation="$2"
+      shift 2
+      ;;
+    --official-addons-issued-at)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --official-addons-issued-at needs a timestamp\n' >&2; exit 2; }
+      official_addons_issued_at="$2"
+      shift 2
+      ;;
+    --official-addons-expires-at)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --official-addons-expires-at needs a timestamp\n' >&2; exit 2; }
+      official_addons_expires_at="$2"
+      shift 2
+      ;;
+    --host-release)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --host-release needs a path\n' >&2; exit 2; }
+      host_release="$2"
+      shift 2
+      ;;
+    --update-key)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --update-key needs a path\n' >&2; exit 2; }
+      update_key="$2"
+      shift 2
+      ;;
+    --update-public-key)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --update-public-key needs a path\n' >&2; exit 2; }
+      update_public_key="$2"
+      shift 2
+      ;;
+    --update-previous-key)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --update-previous-key needs a path\n' >&2; exit 2; }
+      update_previous_key="$2"
+      shift 2
+      ;;
+    --update-previous-public-key)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --update-previous-public-key needs a path\n' >&2; exit 2; }
+      update_previous_public_key="$2"
+      shift 2
+      ;;
+    --update-previous-anchor-sha256)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --update-previous-anchor-sha256 needs a value\n' >&2; exit 2; }
+      update_previous_anchor_sha256="$2"
+      shift 2
+      ;;
+    --official-addons-builder)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --official-addons-builder needs a path\n' >&2; exit 2; }
+      official_addons_builder="$2"
+      shift 2
+      ;;
+    --inventory-tool)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --inventory-tool needs a path\n' >&2; exit 2; }
+      inventory_tool="$2"
+      shift 2
+      ;;
+    --rook-root)
+      [ "$#" -ge 2 ] || { printf 'release-registry: --rook-root needs a path\n' >&2; exit 2; }
+      rook_root="$2"
+      shift 2
+      ;;
     *)
       printf 'release-registry: unknown argument %s\n' "$1" >&2
       exit 2
@@ -97,9 +199,27 @@ done
 [ -n "$relay_key" ] || relay_key="$key"
 [ -n "$relay_public_key" ] || relay_public_key="$public_key"
 
+canon() { realpath -m -- "$1"; }
+canon_var() {
+  local name=$1 value
+  value=${!name:-}
+  [ -n "$value" ] || return 0
+  printf -v "$name" '%s' "$(canon "$value")"
+}
+for name in key public_key relay_key relay_public_key revocation_public_key pack_public_key \
+  update_key update_public_key update_previous_key update_previous_public_key host_release \
+  official_addons_builder inventory_tool rook_root; do
+  canon_var "$name"
+done
+
 relay_scratch=""
 feed_scratch=""
 previous_scratch=""
+official_scratch=""
+official_previous_scratch=""
+update_public_scratch=""
+update_previous_public_scratch=""
+index_ids_file=""
 worktree=""
 cleanup() {
   [ -z "$worktree" ] || {
@@ -108,6 +228,11 @@ cleanup() {
   [ -z "$relay_scratch" ] || rm -rf "$relay_scratch"
   [ -z "$feed_scratch" ] || rm -rf "$feed_scratch"
   [ -z "$previous_scratch" ] || rm -rf "$previous_scratch"
+  [ -z "$official_scratch" ] || rm -rf "$official_scratch"
+  [ -z "$official_previous_scratch" ] || rm -rf "$official_previous_scratch"
+  [ -z "$update_public_scratch" ] || rm -rf "$update_public_scratch"
+  [ -z "$update_previous_public_scratch" ] || rm -rf "$update_previous_public_scratch"
+  [ -z "$index_ids_file" ] || rm -f "$index_ids_file"
 }
 trap cleanup EXIT
 
@@ -116,6 +241,27 @@ command -v curl >/dev/null || { printf 'release-registry: curl is required\n' >&
 command -v python3 >/dev/null || { printf 'release-registry: python3 is required\n' >&2; exit 1; }
 command -v openssl >/dev/null || { printf 'release-registry: openssl is required\n' >&2; exit 1; }
 command -v tar >/dev/null || { printf 'release-registry: tar is required\n' >&2; exit 1; }
+command -v realpath >/dev/null || { printf 'release-registry: realpath is required\n' >&2; exit 1; }
+
+rl_binary="${RL_BINARY:-}"
+if [ -z "$rl_binary" ]; then
+  if [ -x ../rook/artifacts/rl-publish/rl ]; then
+    rl_binary="../rook/artifacts/rl-publish/rl"
+  elif [ -x ../../rook/artifacts/rl-publish/rl ]; then
+    rl_binary="../../rook/artifacts/rl-publish/rl"
+  elif command -v rl >/dev/null 2>&1; then
+    rl_binary=$(command -v rl)
+  fi
+fi
+[ -n "$rl_binary" ] && [ -x "$rl_binary" ] || {
+  printf 'release-registry: no launcher binary with `module registry verify`; set RL_BINARY\n' >&2
+  exit 1
+}
+rl_binary=$(canon "$rl_binary")
+"$rl_binary" module registry verify --help >/dev/null 2>&1 || {
+  printf 'release-registry: %s does not provide `module registry verify`\n' "$rl_binary" >&2
+  exit 1
+}
 
 verify_official_key() {
   local role=$1 path=$2 expected=$3 actual
@@ -132,6 +278,31 @@ verify_official_key() {
   [ "$actual" = "$expected" ] || {
     printf 'release-registry: official %s public key %s has sha256 %s, expected %s\n' \
       "$role" "$path" "$actual" "$expected" >&2
+    exit 1
+  }
+}
+
+verify_private_public_key() {
+  local role=$1 key=$2 public=$3 actual expected
+  [ -f "$key" ] && grep -q 'PRIVATE KEY' "$key" || {
+    printf 'release-registry: %s private key %s is missing or not a private key PEM\n' \
+      "$role" "$key" >&2
+    exit 1
+  }
+  openssl pkey -in "$key" -text -noout 2>/dev/null |
+    grep -Eq 'prime256v1|P-256' || {
+      printf 'release-registry: %s private key %s is not an ECDSA P-256 key\n' "$role" "$key" >&2
+      exit 1
+    }
+  [ -f "$public" ] || {
+    printf 'release-registry: %s public key %s is missing\n' "$role" "$public" >&2
+    exit 1
+  }
+  actual=$(openssl pkey -in "$key" -pubout 2>/dev/null | sha256sum | cut -d' ' -f1)
+  expected=$(openssl pkey -pubin -in "$public" -pubout 2>/dev/null | sha256sum | cut -d' ' -f1)
+  [ -n "$actual" ] && [ "$actual" = "$expected" ] || {
+    printf 'release-registry: %s private key public fingerprint %s does not match %s (%s)\n' \
+      "$role" "${actual:-unreadable}" "$public" "${expected:-unreadable}" >&2
     exit 1
   }
 }
@@ -164,6 +335,149 @@ if [ -n "$key" ]; then
   }
 else
   printf 'release-registry: no --key; publishing unsigned documents\n' >&2
+fi
+if [ "$official_addons" -eq 1 ]; then
+  [[ "$official_addons_channel" =~ ^[a-z0-9][a-z0-9-]{0,31}$ ]] || {
+    printf 'release-registry: channel %s is not a canonical channel token\n' \
+      "$official_addons_channel" >&2
+    exit 1
+  }
+  [ -n "$official_addons_rid" ] || {
+    printf 'release-registry: --official-addons-rid cannot be empty\n' >&2
+    exit 1
+  }
+  [[ "$official_addons_rid" =~ ^[a-z0-9][a-z0-9._-]{0,63}$ ]] || {
+    printf 'release-registry: RID %s is not a canonical path-safe RID token\n' \
+      "$official_addons_rid" >&2
+    exit 1
+  }
+  if [ -n "$official_addons_generation" ]; then
+    [[ "$official_addons_generation" =~ ^[1-9][0-9]*$ ]] || {
+      printf 'release-registry: generation %s must be a positive integer\n' \
+        "$official_addons_generation" >&2
+      exit 1
+    }
+  fi
+  [ -f "$host_release" ] || {
+    printf 'release-registry: host release inventory %s is missing; pass --host-release\n' \
+      "$host_release" >&2
+    exit 1
+  }
+  if ! python3 - "$host_release" "$official_addons_rid" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+rid = sys.argv[2]
+try:
+    document = json.loads(path.read_text(encoding="utf-8"))
+except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    sys.exit(f"release-registry: host release inventory {path} is invalid: {error}")
+if not isinstance(document, dict):
+    sys.exit(f"release-registry: host release inventory {path} must be an object")
+if document.get("rid") != rid:
+    sys.exit(
+        f"release-registry: host release inventory RID {document.get('rid')!r} does not match "
+        f"the official-addons RID {rid!r}"
+    )
+entries = document.get("entries")
+if not isinstance(entries, list) or not entries:
+    sys.exit(f"release-registry: host release inventory {path} has no entries")
+PY
+  then
+    exit 1
+  fi
+  if [ -z "$official_addons_builder" ]; then
+    official_addons_builder="$rook_root/scripts/official-addons-inventory.sh"
+  fi
+  [ -x "$official_addons_builder" ] || {
+    printf 'release-registry: official-addons builder %s is missing or not executable\n' \
+      "$official_addons_builder" >&2
+    exit 1
+  }
+  if [ -z "$inventory_tool" ]; then
+    for candidate in \
+      "$rook_root/tools/Re.ReleaseInventory/bin/Release/net10.0/Re.ReleaseInventory.dll" \
+      "$rook_root/tools/Re.ReleaseInventory/bin/Debug/net10.0/Re.ReleaseInventory.dll"; do
+      if [ -f "$candidate" ]; then
+        inventory_tool=$candidate
+        break
+      fi
+    done
+  fi
+  [ -n "$inventory_tool" ] && [ -f "$inventory_tool" ] || {
+    printf 'release-registry: Re.ReleaseInventory tool is missing; pass --inventory-tool\n' >&2
+    exit 1
+  }
+  [ -n "$update_key" ] || {
+    printf 'release-registry: --update-key (or RL_UPDATE_SIGNING_KEY) is required for --official-addons\n' >&2
+    exit 1
+  }
+  if [ -z "$update_public_key" ]; then
+    update_public_scratch=$(mktemp "${TMPDIR:-/tmp}/rook-update-anchor.XXXXXX")
+    "$rook_root/scripts/update-anchor-public-key.sh" >"$update_public_scratch" || {
+      printf 'release-registry: could not read the update anchor from %s\n' "$rook_root" >&2
+      exit 1
+    }
+    update_public_key=$update_public_scratch
+  fi
+  verify_private_public_key "update" "$update_key" "$update_public_key"
+  if [ "$repo" = "rookstudio/rook-registry" ]; then
+    [ -x "$rook_root/scripts/update-anchor-fingerprint.sh" ] || {
+      printf 'release-registry: rook checkout %s has no update-anchor-fingerprint.sh\n' \
+        "$rook_root" >&2
+      exit 1
+    }
+    expected_update_anchor=$("$rook_root/scripts/update-anchor-fingerprint.sh") || {
+      printf 'release-registry: could not read the compiled update anchor fingerprint\n' >&2
+      exit 1
+    }
+    actual_update_anchor=$(openssl pkey -pubin -in "$update_public_key" -pubout 2>/dev/null \
+      | sha256sum | cut -d' ' -f1)
+    [ "$actual_update_anchor" = "$expected_update_anchor" ] || {
+      printf 'release-registry: update public anchor %s has sha256 %s, expected compiled anchor %s\n' \
+        "$update_public_key" "${actual_update_anchor:-unreadable}" "$expected_update_anchor" >&2
+      exit 1
+    }
+  fi
+  if [ -n "$update_previous_key" ]; then
+    [ -f "$update_previous_key" ] && grep -q 'PRIVATE KEY' "$update_previous_key" || {
+      printf 'release-registry: previous update key %s is missing or not a private key PEM\n' \
+        "$update_previous_key" >&2
+      exit 1
+    }
+    if [ -n "$update_previous_public_key" ]; then
+      verify_private_public_key "previous update" "$update_previous_key" "$update_previous_public_key"
+    else
+      [[ "$update_previous_anchor_sha256" =~ ^[0-9a-f]{64}$ ]] || {
+        printf 'release-registry: a previous update key requires --update-previous-public-key or --update-previous-anchor-sha256\n' >&2
+        exit 1
+      }
+      previous_fingerprint=$(openssl pkey -in "$update_previous_key" -pubout 2>/dev/null \
+        | sha256sum | cut -d' ' -f1)
+      [ "$previous_fingerprint" = "$update_previous_anchor_sha256" ] || {
+        printf 'release-registry: previous update key public fingerprint %s does not match %s\n' \
+          "${previous_fingerprint:-unreadable}" "$update_previous_anchor_sha256" >&2
+        exit 1
+      }
+      update_previous_public_scratch=$(mktemp "${TMPDIR:-/tmp}/rook-update-previous-anchor.XXXXXX")
+      openssl pkey -in "$update_previous_key" -pubout \
+        -out "$update_previous_public_scratch" 2>/dev/null || {
+        printf 'release-registry: could not derive the previous update public anchor\n' >&2
+        exit 1
+      }
+      update_previous_public_key=$update_previous_public_scratch
+    fi
+    current_update_fp=$(openssl pkey -pubin -in "$update_public_key" -pubout 2>/dev/null \
+      | sha256sum | cut -d' ' -f1)
+    previous_update_fp=$(openssl pkey -pubin -in "$update_previous_public_key" -pubout 2>/dev/null \
+      | sha256sum | cut -d' ' -f1)
+    [ "$current_update_fp" != "$previous_update_fp" ] || {
+      printf 'release-registry: current and previous update anchors must be distinct\n' >&2
+      exit 1
+    }
+  fi
 fi
 [ -f revocations.json ] || {
   printf 'release-registry: revocations.json is required for a published registry\n' >&2
@@ -393,12 +707,42 @@ fi
 
 python3 scripts/verify-pack-feed.py --feed "$feed_dir" --public-key "$pack_public_key" >&2
 
-assets=()
-while IFS= read -r -d '' archive; do
-  assets+=("$archive")
-done < <(find registries -path '*/packages/*.tar.gz' -type f -print0 | sort -z)
-[ "${#assets[@]}" -gt 0 ] || {
-  printf 'release-registry: no staged packages under registries/*/packages\n' >&2
+# Only enabled, non-developer, locally published sources are part of a normal release. Disabled
+# or developer-only sources (for example registries/dev) never contribute release assets, branch
+# child documents or official-addons inventory entries.
+registry_is_release_source() {
+  local dir=$1 source=$1/source.json id
+  [ -f "$source" ] || return 1
+  id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("id", ""))' "$source") || return 1
+  [ "$id" = "$(basename "$dir")" ] || return 1
+  python3 - "$source" <<'PY' || return 1
+import json
+import sys
+
+document = json.load(open(sys.argv[1], encoding="utf-8"))
+active = (
+    document.get("id") != "dev"
+    and document.get("enabled", True) is not False
+    and document.get("developerOnly") is not True
+    and document.get("channel") != "developer"
+    and document.get("external") is not True
+)
+raise SystemExit(0 if active else 1)
+PY
+}
+
+active_registries=()
+for dir in registries/*/; do
+  [ -f "$dir/source.json" ] || continue
+  registry=${dir%/}
+  if registry_is_release_source "$registry"; then
+    active_registries+=("$registry")
+  else
+    printf 'release-registry: excluding disabled/developer/non-local source %s\n' "$registry" >&2
+  fi
+done
+[ "${#active_registries[@]}" -gt 0 ] || {
+  printf 'release-registry: no active official registry sources found\n' >&2
   exit 1
 }
 
@@ -420,6 +764,27 @@ if [ -n "$key" ]; then
 fi
 ./scripts/build-registry-set.py "${build[@]}"
 
+# Validate every route, child registry digest/signature and the signed root index before any
+# GitHub release can be created. The native launcher verifies the same tree with its own loader.
+index_ids_file=$(mktemp "${TMPDIR:-/tmp}/rook-index-ids.XXXXXX")
+validate_tree_args=(--root "$PWD" --index-ids-output "$index_ids_file")
+if [ -n "$key" ]; then
+  validate_tree_args+=(--public-key "$public_key")
+else
+  validate_tree_args+=(--allow-unsigned)
+fi
+if ! python3 scripts/validate-release-tree.py "${validate_tree_args[@]}"; then
+  printf 'release-registry: generated registry tree failed route or signature validation\n' >&2
+  exit 1
+fi
+printf 'release-registry: verifying generated registries with the native registry verifier\n' >&2
+if ! native_verify_output=$(RL_REGISTRY_TRUST_KEY="$public_key" \
+    "$rl_binary" --no-color module registry verify --registry "$PWD/index.json" 2>&1); then
+  printf '%s\n' "$native_verify_output" >&2
+  printf 'release-registry: native registry verification failed before release creation\n' >&2
+  exit 1
+fi
+
 # The registry is monotonic. Compare the freshly built child registries with the last published
 # branch before creating a release: an existing module may move forward, or be republished with the
 # same bytes, but it may not go backwards or change bytes under an unchanged version. The branch is
@@ -430,8 +795,128 @@ if [ -n "$published_sha" ]; then
   git fetch --quiet origin "$branch"
   previous_scratch=$(mktemp -d "${TMPDIR:-/tmp}/rook-registry-previous.XXXXXX")
   git archive --format=tar FETCH_HEAD registries | tar -x -C "$previous_scratch"
+  if git cat-file -e "FETCH_HEAD:official-addons" 2>/dev/null; then
+    git archive --format=tar FETCH_HEAD official-addons | tar -x -C "$previous_scratch"
+  fi
   python3 scripts/check-registry-versions.py \
     --previous "$previous_scratch" --current .
+fi
+
+# Collect only the staged archives belonging to active, non-developer sources represented in the
+# freshly built signed index. Files under disabled or developer-only packages/ never become release
+# assets.
+assets=()
+for registry in "${active_registries[@]}"; do
+  registry_id=$(basename "$registry")
+  if ! grep -q -- "^$registry_id"$'\t' "$index_ids_file"; then
+    printf 'release-registry: active source %s is not represented in index.json\n' "$registry" >&2
+    exit 1
+  fi
+  if [ -d "$registry/packages" ]; then
+    while IFS= read -r -d '' archive; do
+      assets+=("$archive")
+    done < <(find "$registry/packages" -maxdepth 1 -type f -name '*.tar.gz' -print0 | sort -z)
+  fi
+done
+[ "${#assets[@]}" -gt 0 ] || {
+  printf 'release-registry: no staged packages under active registries/*/packages\n' >&2
+  exit 1
+}
+
+# Build/sign and independently verify the official-addons snapshot before any release or branch
+# mutation. A missing host inventory, update key, package or signature fails closed here.
+if [ "$official_addons" -eq 1 ]; then
+  official_previous_generation=""
+  official_previous_inventory="$previous_scratch/official-addons/$official_addons_channel/$official_addons_rid/inventory.v1.json"
+  if [ -n "$previous_scratch" ] && [ -f "$official_previous_inventory" ]; then
+    official_previous_generation=$(python3 - \
+      "$official_previous_inventory" \
+      "$official_addons_channel" "$official_addons_rid" <<'PY'
+import json
+import sys
+
+path, channel, rid = sys.argv[1], sys.argv[2], sys.argv[3]
+document = json.load(open(path, encoding="utf-8"))
+if not isinstance(document, dict):
+    sys.exit(f"release-registry: previous official-addons inventory {path} is not an object")
+if document.get("channel") != channel or document.get("rid") != rid:
+    sys.exit(
+        f"release-registry: previous official-addons inventory {path} "
+        f"channel/rid {document.get('channel')!r}/{document.get('rid')!r} "
+        f"does not match {channel!r}/{rid!r}"
+    )
+generation = document.get("generation")
+if isinstance(generation, bool) or not isinstance(generation, int) or generation < 1:
+    sys.exit(f"release-registry: previous official-addons inventory {path} has no valid generation")
+print(generation)
+PY
+) || exit 1
+  fi
+  if [ -n "$official_addons_generation" ]; then
+    if [ -n "$official_previous_generation" ] \
+        && [ "$official_addons_generation" -le "$official_previous_generation" ]; then
+      printf 'release-registry: official-addons generation %s must be greater than the published generation %s\n' \
+        "$official_addons_generation" "$official_previous_generation" >&2
+      exit 1
+    fi
+  elif [ -n "$official_previous_generation" ]; then
+    official_addons_generation=$((official_previous_generation + 1))
+  else
+    official_addons_generation=1
+  fi
+
+  official_scratch=$(mktemp -d "${TMPDIR:-/tmp}/rook-official-addons.XXXXXX")
+  official_build=(
+    build
+    --registry-root "$PWD"
+    --host-release "$host_release"
+    --out "$official_scratch"
+    --channel "$official_addons_channel"
+    --generation "$official_addons_generation"
+    --rid "$official_addons_rid"
+    --module-trust-key "$pack_public_key"
+    --registry-trust-key "$public_key"
+    --update-key "$update_key"
+    --update-public-key "$update_public_key"
+    --tool "$inventory_tool"
+  )
+  if [ -n "$official_addons_issued_at" ]; then
+    official_build+=(--issued-at "$official_addons_issued_at")
+  fi
+  if [ -n "$official_addons_expires_at" ]; then
+    official_build+=(--expires-at "$official_addons_expires_at")
+  fi
+  if [ -n "$update_previous_key" ]; then
+    official_build+=(--update-previous-key "$update_previous_key")
+    official_build+=(--update-previous-public-key "$update_previous_public_key")
+  fi
+  "$official_addons_builder" "${official_build[@]}" >&2 || {
+    printf 'release-registry: could not build/sign the official-addons inventory\n' >&2
+    exit 1
+  }
+  official_inventory="$official_scratch/official-addons/$official_addons_channel/$official_addons_rid/inventory.v1.json"
+  [ -s "$official_inventory" ] || {
+    printf 'release-registry: official-addons inventory %s was not written\n' "$official_inventory" >&2
+    exit 1
+  }
+  official_verify=(
+    verify
+    --inventory "$official_inventory"
+    --registry-root "$PWD"
+    --host-release "$host_release"
+    --rid "$official_addons_rid"
+    --module-trust-key "$pack_public_key"
+    --registry-trust-key "$public_key"
+    --update-public-key "$update_public_key"
+    --tool "$inventory_tool"
+  )
+  if [ -n "$update_previous_key" ]; then
+    official_verify+=(--update-previous-public-key "$update_previous_public_key")
+  fi
+  "$official_addons_builder" "${official_verify[@]}" >&2 || {
+    printf 'release-registry: official-addons inventory failed verification\n' >&2
+    exit 1
+  }
 fi
 
 gh release create "$tag" "${assets[@]}" --repo "$repo" \
@@ -449,6 +934,10 @@ else
   git -C "$worktree" checkout --orphan "$branch" >/dev/null 2>&1
 fi
 
+if [ -d "$worktree/official-addons" ]; then
+  official_previous_scratch=$(mktemp -d "${TMPDIR:-/tmp}/rook-official-previous.XXXXXX")
+  cp -a "$worktree/official-addons/." "$official_previous_scratch/"
+fi
 find "$worktree" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp index.json "$worktree/index.json"
 if [ -f revocations.json ]; then
@@ -463,12 +952,34 @@ fi
 rm -rf "$worktree/recipe-packs"
 mkdir -p "$worktree/recipe-packs"
 cp -a "$feed_dir/." "$worktree/recipe-packs/"
-for registry in registries/*/registry.json; do
-  [ -f "$registry" ] || continue
-  id=$(basename "$(dirname "$registry")")
-  mkdir -p "$worktree/registries/$id"
-  cp "$registry" "$worktree/registries/$id/registry.json"
-done
+while IFS=$'\t' read -r registry_id registry_url; do
+  [ -n "$registry_id" ] || continue
+  case "$registry_url" in
+    http://*|https://*|file://*) continue ;;
+  esac
+  if ! registry_is_release_source "registries/$registry_id"; then
+    printf 'release-registry: index routes a disabled, developer-only or non-local registry %s\n' \
+      "$registry_id" >&2
+    exit 1
+  fi
+  [ -f "registries/$registry_id/registry.json" ] || {
+    printf 'release-registry: generated child registry %s is missing\n' "$registry_id" >&2
+    exit 1
+  }
+  mkdir -p "$worktree/registries/$registry_id"
+  cp "registries/$registry_id/registry.json" "$worktree/registries/$registry_id/registry.json"
+done <"$index_ids_file"
+if [ -n "$official_previous_scratch" ]; then
+  mkdir -p "$worktree/official-addons"
+  cp -a "$official_previous_scratch/." "$worktree/official-addons/"
+fi
+if [ "$official_addons" -eq 1 ]; then
+  target_rid_dir="$worktree/official-addons/$official_addons_channel/$official_addons_rid"
+  rm -rf "$target_rid_dir"
+  mkdir -p "$target_rid_dir"
+  cp -a "$official_scratch/official-addons/$official_addons_channel/$official_addons_rid/." \
+    "$target_rid_dir/"
+fi
 
 git -C "$worktree" add -A
 if git -C "$worktree" diff --cached --quiet; then
@@ -491,3 +1002,9 @@ if [ -n "$relay_revocations" ]; then
 fi
 printf 'recipe packs: https://raw.githubusercontent.com/%s/%s/recipe-packs/index.json\n' "$repo" "$branch"
 printf 'recipe pack mirror: https://cdn.jsdelivr.net/gh/%s@%s/recipe-packs/index.json\n' "$repo" "$branch"
+if [ "$official_addons" -eq 1 ]; then
+  printf 'official-addons: https://raw.githubusercontent.com/%s/%s/official-addons/%s/%s/inventory.v1.json\n' \
+    "$repo" "$branch" "$official_addons_channel" "$official_addons_rid"
+  printf 'official-addons mirror: https://cdn.jsdelivr.net/gh/%s@%s/official-addons/%s/%s/inventory.v1.json\n' \
+    "$repo" "$branch" "$official_addons_channel" "$official_addons_rid"
+fi

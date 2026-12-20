@@ -33,12 +33,17 @@ Content repositories:
 - [`rook-modules`](https://github.com/rookstudio/rook-modules) — official optional account providers
   (`accounts.microsoft` and `accounts.elyby`), the generic `steam` game surface, the local
   `library` recipes, the game-neutral `netplay` provider, the optional `discord` Rich Presence
-  publisher, the optional `dev` developer-tools extension and other non-game modules.
+  publisher and other non-game modules. Its `dev` extension is developer-only and never part of
+  this normal index: `registries/dev/source.json` is `enabled: false` with
+  `channel: "developer"` / `developerOnly: true`, so the builder skips it.
 
 Community publishers can publish their own child registries with `tier: community`; none are
-bundled into this official index by default. The `dev` child registry is optional developer
-tooling: a clean checkout carries only its entry, and the archive is staged from `rook-modules`
-`artifacts/modules` with `scripts/stage-packages.sh` like every other publisher package.
+bundled into this official index by default. The `dev` child registry is an explicit developer
+feed, not a normal catalog entry: build it outside `registries/` with
+`../rook-modules/scripts/build-dev-registry.sh --out /tmp/rook-dev-registry` and use
+`--registry /tmp/rook-dev-registry/index.json` or
+`RL_REGISTRY=/tmp/rook-dev-registry/index.json`. The default index never lists or installs `dev`,
+and normal packaging/signing selections skip the disabled developer source.
 
 ## Layout
 

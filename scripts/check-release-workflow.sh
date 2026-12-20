@@ -57,6 +57,38 @@ require("./scripts/check-release-workflow.sh" in ci_text,
 # Text checks that hold whether or not a YAML parser is installed.
 require("registry-v*" in text, "workflow does not trigger on the registry-v* tag")
 require("secrets.REGISTRY_SIGNING_KEY" in text, "workflow does not read secrets.REGISTRY_SIGNING_KEY")
+require("secrets.UPDATE_SIGNING_KEY" in text, "workflow does not read secrets.UPDATE_SIGNING_KEY")
+require("secrets.UPDATE_PREVIOUS_SIGNING_KEY" in text,
+        "workflow does not read secrets.UPDATE_PREVIOUS_SIGNING_KEY")
+require("vars.UPDATE_PREVIOUS_ANCHOR_SHA256" in text,
+        "workflow does not read vars.UPDATE_PREVIOUS_ANCHOR_SHA256")
+require("repository: rookstudio/rook-modules" in text,
+        "workflow does not check out rook-modules for the bundled base inventory")
+require("Re.ReleaseInventory.csproj" in text,
+        "workflow does not build the release inventory tool")
+require("build-host-release-inventory.sh" in text,
+        "workflow does not build the protected host release inventory")
+require("--host-release \"$RUNNER_TEMP/host-release-inventory.json\"" in text,
+        "workflow release does not pass the protected host release inventory")
+require("--official-addons" in text, "workflow release does not enable official add-ons")
+require("--official-addons-rid linux-x64" in text,
+        "workflow release does not pin the default linux-x64 official feed")
+require("--update-key \"$update_keyfile\"" in text,
+        "workflow release does not pass the temporary update key path")
+require("--update-public-key \"$update_anchor\"" in text,
+        "workflow release does not pass the compiled update anchor")
+require("update-anchor-public-key.sh" in text,
+        "workflow does not extract the compiled update public anchor")
+require("update-anchor-fingerprint.sh" in text,
+        "workflow does not verify the extracted anchor fingerprint")
+require("--update-previous-key \"$previous_keyfile\"" in text,
+        "workflow release does not support the previous update key for rotation")
+require("--update-previous-anchor-sha256" in text,
+        "workflow release does not bind the rotated previous key to its anchor")
+require("--official-addons-builder" in text,
+        "workflow release does not pass the official-addons builder")
+require("--inventory-tool" in text,
+        "workflow release does not pass the release inventory tool")
 require("GH_TOKEN" in text, "workflow does not set GH_TOKEN for gh")
 require("revocations.json" in text, "preflight does not check revocations.json")
 require("*/packages/*.tar.gz" in text, "preflight does not check staged packages")
@@ -65,13 +97,15 @@ require("chmod 600" in text, "temporary key file is not chmod 600")
 require("umask 077" in text, "temporary key file is not created under a restrictive umask")
 require("trap cleanup EXIT" in text, "temporary key file is not removed by an EXIT trap")
 require("rm -f \"$keyfile\"" in text, "temporary key file is not removed")
+require("rm -f \"$keyfile\" \"$update_keyfile\"" in text,
+        "temporary update key file is not removed")
 require("set -x" not in text, "workflow enables shell tracing near the signing key")
 require(
     not re.search(
-        r"(?im)^[ \t]*(?:echo|printf)\b(?![^\n]*>\s*\"\$keyfile\")[^\n]*\$\{?REGISTRY_SIGNING_KEY",
+        r"(?im)^[ \t]*(?:echo|printf)\b(?![^\n]*>\s*\"\$(?:keyfile|update_keyfile|previous_keyfile)\")[^\n]*\$\{?(?:REGISTRY_SIGNING_KEY|UPDATE_SIGNING_KEY|UPDATE_PREVIOUS_SIGNING_KEY)",
         text,
     ),
-    "workflow appears to echo the signing key",
+    "workflow appears to echo a signing key",
 )
 require("--key" in text, "workflow does not pass --key to the release script")
 require(
@@ -159,16 +193,42 @@ if doc is not None:
                 any("secrets.REGISTRY_SIGNING_KEY" in str(value) for value in env.values()),
                 "release step does not receive secrets.REGISTRY_SIGNING_KEY",
             )
+            require(
+                any("secrets.UPDATE_SIGNING_KEY" in str(value) for value in env.values()),
+                "release step does not receive secrets.UPDATE_SIGNING_KEY",
+            )
+            require(
+                any("secrets.UPDATE_PREVIOUS_SIGNING_KEY" in str(value) for value in env.values()),
+                "release step does not receive secrets.UPDATE_PREVIOUS_SIGNING_KEY",
+            )
+            require(
+                any("vars.UPDATE_PREVIOUS_ANCHOR_SHA256" in str(value) for value in env.values()),
+                "release step does not receive vars.UPDATE_PREVIOUS_ANCHOR_SHA256",
+            )
             require("GH_TOKEN" in env, "release step does not set GH_TOKEN")
             require('release-registry.sh "$GITHUB_REF_NAME" --key "$keyfile"' in run,
                     "release step does not pass the tagged name and temporary key path")
             require("--pack-feed feeds/recipes.json" in run,
                     "release step does not pin the recipe-pack feed")
+            require("--official-addons" in run,
+                    "release step does not enable official add-ons")
+            require('--host-release "$RUNNER_TEMP/host-release-inventory.json"' in run,
+                    "release step does not pass the protected host release inventory")
+            require('--update-key "$update_keyfile"' in run,
+                    "release step does not pass the temporary update key")
+            require('--update-public-key "$update_anchor"' in run,
+                    "release step does not pass the compiled update anchor")
+            require('--official-addons-rid linux-x64' in run,
+                    "release step does not pin the linux-x64 official feed")
 
 for needle in ("REGISTRY_SIGNING_KEY", "registry-v", "release-registry.sh", "--key",
                "test-release-registry.sh", "feeds/recipes.json", "--pack-feed",
                "recipe-packs", "official-module-public.pem", "modules-v", "feed-v",
-               "check-registry-versions.py"):
+               "check-registry-versions.py", "UPDATE_SIGNING_KEY", "UPDATE_PREVIOUS_SIGNING_KEY",
+               "UPDATE_PREVIOUS_ANCHOR_SHA256", "--official-addons", "--host-release",
+               "--update-key", "--update-public-key", "official-addons-inventory.sh",
+               "host-release-inventory", "linux-x64", "RL_OFFICIAL_ADDONS_URL",
+               "official-addons/<channel>/<rid>/inventory.v1.json", ".sig.next"):
     require(needle in releasing, f"RELEASING.md does not mention {needle}")
 require(re.search(r"registry-v\d{4}-\d{2}-\d{2}\.\d+", releasing) is not None,
         "RELEASING.md has no registry-v<date>.<n> tag example")

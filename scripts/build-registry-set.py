@@ -142,11 +142,64 @@ def main() -> int:
     expires = issued + timedelta(days=args.expires_days)
     entries = []
 
-    for source_path in sorted((root / "registries").glob("*/source.json")):
-        source = json.loads(source_path.read_text())
-        if not source.get("enabled", True):
+    source_files = sorted((root / "registries").glob("*/source.json"))
+    loaded_sources = []
+    for source_path in source_files:
+        if not source_path.parent.is_dir():
             continue
-        registry_id = source["id"]
+        try:
+            source = json.loads(source_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as error:
+            raise SystemExit(f"{source_path}: invalid source.json: {error}")
+        if not isinstance(source, dict):
+            raise SystemExit(f"{source_path}: source.json must be an object")
+        registry_id = source.get("id")
+        directory_name = source_path.parent.name
+        if not isinstance(registry_id, str) or not _SAFE_ID.fullmatch(registry_id):
+            raise SystemExit(f"{source_path}: source id is missing or not a safe id")
+        if registry_id != directory_name:
+            raise SystemExit(
+                f"{source_path}: source id {registry_id!r} does not match directory {directory_name!r}"
+            )
+        developer_only = source.get("developerOnly", False)
+        channel = source.get("channel")
+        if not isinstance(developer_only, bool):
+            raise SystemExit(f"{source_path}: developerOnly must be a boolean")
+        if channel is not None and channel != "developer":
+            raise SystemExit(f"{source_path}: channel may only be 'developer'")
+        if bool(developer_only) != (channel == "developer"):
+            raise SystemExit(
+                f"{source_path}: developerOnly true and channel developer must be paired"
+            )
+        enabled = source.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise SystemExit(f"{source_path}: enabled must be a boolean")
+        loaded_sources.append((source_path, source, registry_id, enabled, developer_only, channel))
+
+    # The explicit developer-feed tooling builds a throwaway root containing only the enabled
+    # `dev` source. Apart from that standalone developer feed, normal roots never include a
+    # developer/disabled source and must reject a developer source that claims enabled true.
+    standalone_developer_feed = (
+        len(loaded_sources) == 1
+        and loaded_sources[0][2] == "dev"
+        and loaded_sources[0][4] is True
+        and loaded_sources[0][5] == "developer"
+        and loaded_sources[0][3] is True
+    )
+
+    for source_path, source, registry_id, enabled, developer_only, channel in loaded_sources:
+        developer_source = developer_only is True or channel == "developer"
+        is_dev_source = developer_source or registry_id == "dev" or source_path.parent.name == "dev"
+        if is_dev_source:
+            if not standalone_developer_feed:
+                if developer_source and enabled is not False:
+                    raise SystemExit(
+                        f"{source_path}: developerOnly true and channel developer must be paired "
+                        "with enabled false"
+                    )
+                continue
+        elif not enabled:
+            continue
         registry_dir = source_path.parent
         registry_path = registry_dir / "registry.json"
         if source.get("external"):

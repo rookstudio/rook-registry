@@ -77,6 +77,105 @@ openssl pkey -in "$work/private/revocation.pem" -pubout -out "$repo/keys/officia
 openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/module.pem" 2>/dev/null
 openssl pkey -in "$work/private/module.pem" -pubout -out "$repo/keys/official-module-public.pem" 2>/dev/null
 openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/module-wrong.pem" 2>/dev/null
+openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/update.pem" 2>/dev/null
+openssl pkey -in "$work/private/update.pem" -pubout -out "$work/private/update-public.pem" 2>/dev/null
+openssl ecparam -name prime256v1 -genkey -noout -out "$work/private/update-previous.pem" 2>/dev/null
+openssl pkey -in "$work/private/update-previous.pem" -pubout -out "$work/private/update-previous-public.pem" 2>/dev/null
+update_previous_anchor_sha256=$(openssl pkey -pubin -in "$work/private/update-previous-public.pem" -pubout 2>/dev/null | sha256sum | cut -d' ' -f1)
+cat > "$work/host-release.json" <<'JSON'
+{
+  "schemaVersion": 1,
+  "kind": "rook.release-inventory",
+  "releaseId": "rook-host-linux-x64",
+  "rid": "linux-x64",
+  "entries": [
+    {
+      "id": "library",
+      "version": "1.0.0"
+    }
+  ]
+}
+JSON
+: > "$work/fake-inventory-tool"
+cat > "$work/fake-official-addons-builder.sh" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+mode=${1:-}
+shift
+fallback=${FAKE_OFFICIAL_BUILDER_FAIL:-0}
+[ "$fallback" = 1 ] && {
+  printf 'fake official-addons builder: deliberate failure\n' >&2
+  exit 1
+}
+out=""
+channel=""
+generation=""
+rid=""
+inventory=""
+module_trust_key=""
+registry_trust_key=""
+rotation=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --out) out=$2; shift 2 ;;
+    --channel) channel=$2; shift 2 ;;
+    --generation) generation=$2; shift 2 ;;
+    --rid) rid=$2; shift 2 ;;
+    --inventory) inventory=$2; shift 2 ;;
+    --module-trust-key) module_trust_key=$2; shift 2 ;;
+    --registry-trust-key) registry_trust_key=$2; shift 2 ;;
+    --update-previous-key|--update-previous-public-key|--update-previous-anchor-sha256)
+      rotation=1; shift 2 ;;
+    --*) shift 2 ;;
+    *) shift ;;
+  esac
+done
+printf '%s %s %s %s\n' "$mode" "${channel:-}" "${generation:-}" "$rid" >> "${FAKE_OFFICIAL_LOG:-/dev/null}"
+[ -n "$module_trust_key" ] && [ -n "$registry_trust_key" ] || {
+  printf 'fake official-addons builder: module and registry trust keys are required\n' >&2
+  exit 2
+}
+case "$mode" in
+  build)
+    [ -n "$out" ] && [ -n "$channel" ] && [ -n "$generation" ] && [ -n "$rid" ]
+    mkdir -p "$out/official-addons/$channel/$rid"
+    inventory="$out/official-addons/$channel/$rid/inventory.v1.json"
+    python3 - "$inventory" "$channel" "$generation" "$rid" <<'PY'
+import json
+import sys
+
+path, channel, generation, rid = sys.argv[1:5]
+document = {
+    "schemaVersion": 1,
+    "kind": "rook.official-addons",
+    "channel": channel,
+    "generation": int(generation),
+    "rid": rid,
+    "entries": [],
+    "signature": "fake",
+}
+with open(path, "w", encoding="utf-8", newline="\n") as output:
+    json.dump(document, output, indent=2)
+    output.write("\n")
+PY
+    printf 'fake-signature\n' > "$inventory.sig"
+    if [ "$rotation" -eq 1 ]; then
+      printf 'fake-next-signature\n' > "$inventory.sig.next"
+    fi
+    ;;
+  verify)
+    [ -n "$inventory" ] && [ -f "$inventory" ] && [ -f "$inventory.sig" ]
+    if [ "$rotation" -eq 1 ]; then
+      [ -f "$inventory.sig.next" ]
+    fi
+    ;;
+  *)
+    printf 'fake official-addons builder: unknown mode %s\n' "$mode" >&2
+    exit 2
+    ;;
+esac
+SH
+chmod +x "$work/fake-official-addons-builder.sh"
 
 assert_p256 -in "$work/private/registry.pem"
 assert_p256 -pubin -in "$repo/keys/official-registry-public.pem"
@@ -85,11 +184,17 @@ assert_p256 -pubin -in "$repo/keys/official-revocation-public.pem"
 assert_p256 -in "$work/private/module.pem"
 assert_p256 -pubin -in "$repo/keys/official-module-public.pem"
 assert_p256 -in "$work/private/module-wrong.pem"
+assert_p256 -in "$work/private/update.pem"
+assert_p256 -pubin -in "$work/private/update-public.pem"
+assert_p256 -in "$work/private/update-previous.pem"
+assert_p256 -pubin -in "$work/private/update-previous-public.pem"
 
 pem_body_prefix() { grep -v '^-----' "$1" | tr -d '\n' | cut -c1-40; }
 registry_secret=$(pem_body_prefix "$work/private/registry.pem")
 revocation_secret=$(pem_body_prefix "$work/private/revocation.pem")
 module_secret=$(pem_body_prefix "$work/private/module.pem")
+update_secret=$(pem_body_prefix "$work/private/update.pem")
+update_previous_secret=$(pem_body_prefix "$work/private/update-previous.pem")
 
 make_registry() {
   local id=$1 kind=$2 label=$3 dir payload
@@ -126,6 +231,20 @@ JSON
 
 make_registry alpha game game
 make_registry beta extension extension
+# A developer-only source must stay out of normal release assets, child documents and the
+# public root index even if its packages are staged in the release checkout.
+make_registry dev extension developer
+python3 - "$repo/registries/dev/source.json" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+document = json.load(open(path, encoding="utf-8"))
+document["enabled"] = False
+document["channel"] = "developer"
+document["developerOnly"] = True
+open(path, "w", encoding="utf-8").write(json.dumps(document, indent=2) + "\n")
+PY
 
 cat > "$repo/relays/source.json" <<'JSON'
 {
@@ -232,7 +351,8 @@ git -C "$repo" config tag.gpgsign false
 git -C "$repo" add -A
 # Staged archives are gitignored in normal development; a release tree commits them explicitly.
 git -C "$repo" add -f registries/alpha/packages/alpha-1.0.0.tar.gz \
-  registries/beta/packages/beta-1.0.0.tar.gz
+  registries/beta/packages/beta-1.0.0.tar.gz \
+  registries/dev/packages/dev-1.0.0.tar.gz
 git -C "$repo" commit -qm "fixture"
 git init -q --bare "$remote"
 git -C "$repo" remote add origin "$remote"
@@ -407,9 +527,18 @@ cat > "$fakebin/rl" <<'SH'
 set -u
 case "$*" in
   *"module registry check --help") exit 0 ;;
+  *"module registry verify --help") exit 0 ;;
   *"module registry check"*)
     if [ "${FAKE_RL_REJECT:-0}" = 1 ]; then
       printf 'fake rl: package rejected\n' >&2
+      exit 1
+    fi
+    exit 0
+    ;;
+  *"module registry verify"*)
+    printf '%s\n' "$*" >> "${RL_BINARY_LOG:-/dev/null}"
+    if [ "${FAKE_RL_REJECT:-0}" = 1 ]; then
+      printf 'fake rl: registry rejected\n' >&2
       exit 1
     fi
     exit 0
@@ -421,6 +550,8 @@ chmod +x "$fakebin/rl"
 : > "$work/gh.log"
 : > "$work/gh.tags"
 : > "$work/curl.log"
+: > "$work/official.log"
+: > "$work/rl.log"
 
 release_in_repo() {
   local repo_arg=$1 tag=$2
@@ -434,7 +565,10 @@ release_in_repo() {
       CURL_LOG="$work/curl.log" \
       CURL_FEEDS="$feed_releases" \
       RL_BINARY="$fakebin/rl" \
+      RL_BINARY_LOG="$work/rl.log" \
       FAKE_RL_REJECT="${FAKE_RL_REJECT:-0}" \
+      FAKE_OFFICIAL_BUILDER_FAIL="${FAKE_OFFICIAL_BUILDER_FAIL:-0}" \
+      FAKE_OFFICIAL_LOG="$work/official.log" \
       ./scripts/release-registry.sh "$tag" \
         --key "$work/private/registry.pem" \
         --public-key keys/official-registry-public.pem \
@@ -464,6 +598,12 @@ assert_file_has_no_key_material() {
   [ -z "$module_secret" ] || {
     grep -aqF -- "$module_secret" "$file" && die "$label contains module key material"
   }
+  [ -z "$update_secret" ] || {
+    grep -aqF -- "$update_secret" "$file" && die "$label contains update key material"
+  }
+  [ -z "$update_previous_secret" ] || {
+    grep -aqF -- "$update_previous_secret" "$file" && die "$label contains previous update key material"
+  }
   return 0
 }
 
@@ -471,29 +611,53 @@ assert_assets() {
   local tag=$1 dir expected actual archive name file
   dir="$assets/$tag"
   [ -d "$dir" ] || die "$tag: fake gh never received a release"
-  expected=$(
-    while IFS= read -r -d '' archive; do
-      basename -- "$archive"
-    done < <(find "$repo/registries" -path '*/packages/*.tar.gz' -type f -print0 | sort -z) |
-      sort
+  expected=$(python3 - "$repo" <<'PY'
+import pathlib
+import sys
+
+repo = pathlib.Path(sys.argv[1])
+names = []
+for directory in sorted((repo / "registries").iterdir()):
+    source = directory / "source.json"
+    if not source.is_file():
+        continue
+    import json
+    document = json.loads(source.read_text(encoding="utf-8"))
+    active = (
+        document.get("id") == directory.name
+        and document.get("id") != "dev"
+        and document.get("enabled", True) is not False
+        and document.get("developerOnly") is not True
+        and document.get("channel") != "developer"
+        and document.get("external") is not True
+    )
+    if not active:
+        continue
+    names.extend(sorted(path.name for path in (directory / "packages").glob("*.tar.gz")))
+print("\n".join(sorted(names)))
+PY
   )
-  [ -n "$expected" ] || die "the fixture staged no package archives"
+  [ -n "$expected" ] || die "the fixture staged no active package archives"
   actual=$(find "$dir" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
   if [ "$actual" != "$expected" ]; then
     printf 'test-release-registry: %s release payload mismatch\n' "$tag" >&2
     diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual") >&2 || true
-    die "$tag: release payload does not carry exactly the staged archives"
+    die "$tag: release payload does not carry exactly the active staged archives"
   fi
+  [ ! -e "$dir/dev-1.0.0.tar.gz" ] || die "$tag: disabled developer package was published as a release asset"
   while IFS= read -r -d '' archive; do
     name=$(basename -- "$archive")
     cmp -s -- "$archive" "$dir/$name" || die "$tag: asset $name differs from the staged archive"
-  done < <(find "$repo/registries" -path '*/packages/*.tar.gz' -type f -print0 | sort -z)
+  done < <(find "$repo/registries" -path '*/packages/*.tar.gz' -type f \
+    ! -path "$repo/registries/dev/*" -print0 | sort -z)
   while IFS= read -r -d '' file; do
     assert_file_has_no_key_material "$file" "$tag/$file"
   done < <(find "$dir" -mindepth 1 -maxdepth 1 -type f -print0)
 }
 
 expected_branch_documents() {
+  local official=${1:-0} rotation=${2:-0} rid=${3:-linux-x64}
+  shift 3 2>/dev/null || shift $#
   printf '%s\n' \
     index.json \
     recipe-packs/external-demo.json \
@@ -504,16 +668,36 @@ expected_branch_documents() {
     relay-revocations.json \
     relays.json \
     revocations.json
+  if [ "$official" -eq 1 ]; then
+    printf '%s\n' \
+      "official-addons/stable/$rid/inventory.v1.json" \
+      "official-addons/stable/$rid/inventory.v1.json.sig"
+    if [ "$rotation" -eq 1 ]; then
+      printf '%s\n' "official-addons/stable/$rid/inventory.v1.json.sig.next"
+    fi
+  fi
+  local extra_rid
+  for extra_rid in "$@"; do
+    printf '%s\n' \
+      "official-addons/stable/$extra_rid/inventory.v1.json" \
+      "official-addons/stable/$extra_rid/inventory.v1.json.sig"
+  done
 }
 
 assert_branch_documents() {
+  local official=${1:-0} rotation=${2:-0} rid=${3:-linux-x64}
+  shift 3 2>/dev/null || shift $#
   local expected actual path
-  expected=$(expected_branch_documents | sort)
+  expected=$(expected_branch_documents "$official" "$rotation" "$rid" "$@" | sort)
   actual=$(git --git-dir="$remote" ls-tree -r --name-only "$branch_ref" | sort)
   if [ "$actual" != "$expected" ]; then
     printf 'test-release-registry: registry branch content mismatch\n' >&2
-    diff -u <(expected_branch_documents | sort) <(printf '%s\n' "$actual") >&2 || true
+    diff -u <(expected_branch_documents "$official" "$rotation" "$rid" "$@" | sort) \
+      <(printf '%s\n' "$actual") >&2 || true
     die "the registry branch does not carry exactly the expected documents"
+  fi
+  if git --git-dir="$remote" ls-tree -r --name-only "$branch_ref" | grep -q '^registries/dev/'; then
+    die "the registry branch published a disabled developer child registry"
   fi
   while IFS= read -r path; do
     [ -n "$path" ] || continue
@@ -882,7 +1066,8 @@ PY
   feed_documents=$(find "$work/published/recipe-packs" -name '*.json' -type f 2>/dev/null | wc -l)
   [ "$documents" -gt 1 ] || die "the registry branch published no documents"
   # Each in-band document carries its own signature field; the feed adds one detached index.sig
-  # for all of its pack documents.
+  # for all of its pack documents. A rotation adds an optional detached .sig.next beside the
+  # inventory, which is not counted by the *.sig glob above.
   [ "$signatures" -eq "$((documents - feed_documents + 1))" ] ||
     die "published $documents documents (${feed_documents} feed) but only $signatures .sig files"
 }
@@ -1327,9 +1512,246 @@ expect_version_failure "registry downgrade" registry-vbad-downgrade.1 "would dow
 cp "$work/alpha-entry.json" "$alpha_entry"
 rm -f "$repo/registries/alpha/packages/alpha-0.9.0.tar.gz"
 
+cp "$repo/registries/alpha/packages/alpha-1.0.0.tar.gz" "$work/alpha-1.0.0-original.tar.gz"
 mkdir -p "$work/alpha-mutable"
 printf '{"id":"alpha","version":"1.0.0","mutable":true}\n' > "$work/alpha-mutable/module.json"
 tar -C "$work/alpha-mutable" -czf "$repo/registries/alpha/packages/alpha-1.0.0.tar.gz" module.json
 expect_version_failure "mutable same version" registry-vbad-mutable.1 "changes package digest"
+cp "$work/alpha-1.0.0-original.tar.gz" "$repo/registries/alpha/packages/alpha-1.0.0.tar.gz"
+
+# Official add-ons publication: the release script asks the official-addons builder to sign the
+# candidate inventory, verifies it independently, then publishes inventory.v1.json with its
+# detached .sig (and .sig.next during a rotation) beside the index and child registries.
+official_common=(
+  --official-addons
+  --official-addons-channel stable
+  --official-addons-rid linux-x64
+  --official-addons-issued-at 2026-12-10T00:00:00Z
+  --official-addons-expires-at 2026-12-19T00:00:00Z
+  --host-release "$work/host-release.json"
+  --update-key "$work/private/update.pem"
+  --update-public-key "$work/private/update-public.pem"
+  --official-addons-builder "$work/fake-official-addons-builder.sh"
+  --inventory-tool "$work/fake-inventory-tool"
+  --rook-root "$work/no-rook"
+)
+
+assert_official_inventory() {
+  local generation=$1 rotation=$2 rid=${3:-linux-x64}
+  git --git-dir="$remote" show "$branch_ref:official-addons/stable/$rid/inventory.v1.json" \
+    > "$work/branch-official.json"
+  python3 - "$work/branch-official.json" "$generation" "$rid" <<'PY'
+import json
+import sys
+
+document = json.load(open(sys.argv[1], encoding="utf-8"))
+expected_generation = int(sys.argv[2])
+expected_rid = sys.argv[3]
+assert document.get("channel") == "stable", document
+assert document.get("rid") == expected_rid, document
+assert document.get("generation") == expected_generation, document
+PY
+  [ -s "$work/branch-official.json" ]
+  git --git-dir="$remote" show "$branch_ref:official-addons/stable/$rid/inventory.v1.json.sig" \
+    > "$work/branch-official.sig"
+  [ -s "$work/branch-official.sig" ]
+  if [ "$rotation" -eq 1 ]; then
+    git --git-dir="$remote" show "$branch_ref:official-addons/stable/$rid/inventory.v1.json.sig.next" \
+      > "$work/branch-official.sig.next"
+    [ -s "$work/branch-official.sig.next" ]
+  else
+    ! git --git-dir="$remote" cat-file -e \
+      "$branch_ref:official-addons/stable/$rid/inventory.v1.json.sig.next" 2>/dev/null
+  fi
+  assert_file_has_no_key_material "$work/branch-official.json" "published official-addons inventory"
+  assert_file_has_no_key_material "$work/branch-official.sig" "published official-addons signature"
+}
+
+expect_official_failure() {
+  local label=$1 tag=$2 expected=$3
+  shift 3
+  local branch_before tags_before creates_before status
+  branch_before=$(git --git-dir="$remote" rev-parse "$branch_ref")
+  tags_before=$(wc -l < "$work/gh.tags")
+  creates_before=$(grep -cF -- "release create $tag " "$work/gh.log" || true)
+  set +e
+  release "$tag" "$@" > "$work/official-fail.out" 2> "$work/official-fail.err"
+  status=$?
+  set -e
+  [ "$status" -ne 0 ] || die "$label was accepted"
+  grep -qF -- "$expected" "$work/official-fail.err" || {
+    printf 'test-release-registry: %s: missing error %s\n' "$label" "$expected" >&2
+    cat "$work/official-fail.out" "$work/official-fail.err" >&2
+    die "$label did not fail for the expected reason"
+  }
+  [ "$(git --git-dir="$remote" rev-parse "$branch_ref")" = "$branch_before" ] ||
+    die "$label moved the registry branch"
+  [ "$(wc -l < "$work/gh.tags")" -eq "$tags_before" ] || die "$label created a release"
+  [ "$(grep -cF -- "release create $tag " "$work/gh.log" || true)" -eq "$creates_before" ] ||
+    die "$label called gh release create"
+  [ ! -d "$assets/$tag" ] || die "$label published assets"
+  assert_no_key_material "$work/official-fail.out" "$work/official-fail.err"
+}
+
+tag4=registry-v2026-12-10.1
+branch_before4=$(git --git-dir="$remote" rev-parse "$branch_ref")
+if ! release "$tag4" --pack-feed-dir "$feed_dir" --official-addons-generation 1 \
+    "${official_common[@]}" > "$work/run4.out" 2> "$work/run4.err"; then
+  printf 'test-release-registry: official-addons release %s failed\n' "$tag4" >&2
+  cat "$work/run4.out" "$work/run4.err" >&2
+  exit 1
+fi
+assert_no_key_material "$work/run4.out" "$work/run4.err"
+grep -qF -- "official-addons: https://raw.githubusercontent.com/test/repo/registry/official-addons/stable/linux-x64/inventory.v1.json" \
+  "$work/run4.out" || die "the official-addons release did not print the per-RID feed URL"
+grep -qF -- "module registry verify" "$work/rl.log" ||
+  die "the release did not run native registry verification before gh release create"
+assert_assets "$tag4"
+assert_branch_documents 1 0
+[ "$(git --git-dir="$remote" rev-list --count "$branch_ref")" -eq 4 ] ||
+  die "the official-addons release did not append exactly one branch commit"
+[ "$(git --git-dir="$remote" rev-parse "$branch_ref^")" = "$branch_before4" ] ||
+  die "the official-addons release rewrote the branch history instead of appending"
+verify_branch "$tag4"
+assert_official_inventory 1 0
+assert_gh_invocations "$tag4"
+
+branch_before5=$(git --git-dir="$remote" rev-parse "$branch_ref")
+tag5=registry-v2026-12-10.2
+if ! release "$tag5" --pack-feed-dir "$feed_dir" "${official_common[@]}" \
+    --update-previous-key "$work/private/update-previous.pem" \
+    --update-previous-anchor-sha256 "$update_previous_anchor_sha256" \
+    > "$work/run5.out" 2> "$work/run5.err"; then
+  printf 'test-release-registry: rotation release %s failed\n' "$tag5" >&2
+  cat "$work/run5.out" "$work/run5.err" >&2
+  exit 1
+fi
+assert_no_key_material "$work/run5.out" "$work/run5.err"
+assert_assets "$tag5"
+assert_branch_documents 1 1
+[ "$(git --git-dir="$remote" rev-list --count "$branch_ref")" -eq 5 ] ||
+  die "the rotation release did not append exactly one branch commit"
+[ "$(git --git-dir="$remote" rev-parse "$branch_ref^")" = "$branch_before5" ] ||
+  die "the rotation release rewrote the branch history instead of appending"
+verify_branch "$tag5"
+assert_official_inventory 2 1
+grep -qF -- "build stable 2 linux-x64" "$work/official.log" ||
+  die "the rotation release did not advance the official-addons generation"
+assert_gh_invocations "$tag5"
+
+cat > "$work/host-release-win.json" <<'JSON'
+{
+  "schemaVersion": 1,
+  "kind": "rook.release-inventory",
+  "releaseId": "rook-host-win-x64",
+  "rid": "win-x64",
+  "entries": [
+    {
+      "id": "library",
+      "version": "1.0.0"
+    }
+  ]
+}
+JSON
+
+# Publishing a second RID on the same channel must keep the first RID and start its own generation.
+branch_before6=$(git --git-dir="$remote" rev-parse "$branch_ref")
+tag6=registry-v2026-12-10.3
+if ! release "$tag6" --pack-feed-dir "$feed_dir" "${official_common[@]}" \
+    --official-addons-rid win-x64 --host-release "$work/host-release-win.json" \
+    > "$work/run6.out" 2> "$work/run6.err"; then
+  printf 'test-release-registry: second-RID release %s failed\n' "$tag6" >&2
+  cat "$work/run6.out" "$work/run6.err" >&2
+  exit 1
+fi
+assert_no_key_material "$work/run6.out" "$work/run6.err"
+grep -qF -- "official-addons: https://raw.githubusercontent.com/test/repo/registry/official-addons/stable/win-x64/inventory.v1.json" \
+  "$work/run6.out" || die "the second-RID release did not print the win-x64 feed URL"
+assert_assets "$tag6"
+assert_branch_documents 1 1 linux-x64 win-x64
+[ "$(git --git-dir="$remote" rev-list --count "$branch_ref")" -eq 6 ] ||
+  die "the second-RID release did not append exactly one branch commit"
+[ "$(git --git-dir="$remote" rev-parse "$branch_ref^")" = "$branch_before6" ] ||
+  die "the second-RID release rewrote the branch history instead of appending"
+verify_branch "$tag6"
+assert_official_inventory 1 0 win-x64
+assert_official_inventory 2 1 linux-x64
+grep -qF -- "build stable 1 win-x64" "$work/official.log" ||
+  die "the second-RID release did not start a separate generation"
+assert_gh_invocations "$tag6"
+
+# Closed failure cases: generation rollback, RID mismatch, wrong/identical update keys, a failed
+# builder, invalid source pairing and a bad index route never create a release or move the branch.
+expect_official_failure "official-addons generation rollback" \
+  registry-vbad-official-generation.1 "must be greater than the published generation 2" \
+  --pack-feed-dir "$feed_dir" "${official_common[@]}" --official-addons-generation 2
+
+expect_official_failure "official-addons RID mismatch" \
+  registry-vbad-official-rid.1 "does not match the official-addons RID" \
+  --pack-feed-dir "$feed_dir" "${official_common[@]}" \
+  --official-addons-generation 3 --host-release "$work/host-release-win.json"
+
+expect_official_failure "official-addons update key mismatch" \
+  registry-vbad-official-key.1 "does not match" \
+  --pack-feed-dir "$feed_dir" "${official_common[@]}" \
+  --official-addons-generation 3 --update-key "$work/private/module.pem"
+
+update_public_anchor_sha256=$(openssl pkey -pubin -in "$work/private/update-public.pem" -pubout 2>/dev/null | sha256sum | cut -d' ' -f1)
+expect_official_failure "official-addons identical rotation keys" \
+  registry-vbad-official-same-key.1 "current and previous update anchors must be distinct" \
+  --pack-feed-dir "$feed_dir" "${official_common[@]}" \
+  --official-addons-generation 3 \
+  --update-previous-key "$work/private/update.pem" \
+  --update-previous-anchor-sha256 "$update_public_anchor_sha256"
+
+FAKE_OFFICIAL_BUILDER_FAIL=1 expect_official_failure \
+  "official-addons builder failure" registry-vbad-official-builder.1 \
+  "could not build/sign the official-addons inventory" \
+  --pack-feed-dir "$feed_dir" "${official_common[@]}" --official-addons-generation 3
+
+alpha_source="$repo/registries/alpha/source.json"
+cp "$alpha_source" "$work/alpha-source.json"
+python3 - "$alpha_source" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+document = json.load(open(path, encoding="utf-8"))
+document["url"] = "registries/missing/registry.json"
+open(path, "w", encoding="utf-8").write(json.dumps(document, indent=2) + "\n")
+PY
+expect_official_failure "bad index route" registry-vbad-route.1 "route" \
+  --pack-feed-dir "$feed_dir" "${official_common[@]}" --official-addons-generation 3
+cp "$work/alpha-source.json" "$alpha_source"
+
+python3 - "$alpha_source" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+document = json.load(open(path, encoding="utf-8"))
+document["id"] = "alpha-mismatch"
+open(path, "w", encoding="utf-8").write(json.dumps(document, indent=2) + "\n")
+PY
+expect_official_failure "source id pairing" registry-vbad-source-pair.1 "does not match directory" \
+  --pack-feed-dir "$feed_dir"
+cp "$work/alpha-source.json" "$alpha_source"
+
+python3 - "$alpha_source" <<'PY'
+import json
+import sys
+
+path = sys.argv[1]
+document = json.load(open(path, encoding="utf-8"))
+document["developerOnly"] = True
+document["channel"] = "developer"
+open(path, "w", encoding="utf-8").write(json.dumps(document, indent=2) + "\n")
+PY
+expect_official_failure "developer source pairing" registry-vbad-source-dev-pair.1 "developer-only channel pairing" \
+  --pack-feed-dir "$feed_dir"
+cp "$work/alpha-source.json" "$alpha_source"
+
+[ "$(git --git-dir="$remote" rev-list --count "$branch_ref")" -eq 6 ] ||
+  die "official-addons failure cases mutated the registry branch"
 
 printf 'RELEASE REGISTRY E2E OK\n'

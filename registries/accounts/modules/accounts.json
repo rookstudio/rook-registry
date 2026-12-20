@@ -1,0 +1,23 @@
+{
+  "id": "accounts",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Account broker",
+  "summary": "Optional provider-neutral account store, offline provider, typed account commands and game-session broker.",
+  "package": {
+    "url": "packages/accounts-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "accounts",
+  "tags": [
+    "accounts",
+    "offline",
+    "broker"
+  ],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+  "source": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+  "minHostApi": 5
+}

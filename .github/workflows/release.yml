@@ -42,6 +42,13 @@ jobs:
           path: rook
           ref: main
 
+      - name: Check out the bundled base module source
+        uses: actions/checkout@v4
+        with:
+          repository: rookstudio/rook-modules
+          path: rook-modules
+          ref: main
+
       - name: Check out rook-core
         uses: actions/checkout@v4
         with:
@@ -78,6 +85,33 @@ jobs:
           sudo apt-get install -y --no-install-recommends jq openssl python3
           command -v gh >/dev/null || {
             printf 'tooling: gh is required but is not on the runner\n' >&2
+            exit 1
+          }
+
+      # The official-addons inventory is derived from a protected host release inventory over
+      # the bundled launcher base modules. Build that inventory from this launch boundary before
+      # any signing key is read, so a stale editor or editor-only base cannot enter the allowlist.
+      - name: Build the release inventory tool and protected host inventory
+        run: |
+          set -euo pipefail
+          dotnet build rook/tools/Re.ReleaseInventory/Re.ReleaseInventory.csproj \
+            --configuration Release \
+            --nologo
+          inventory_tool="$GITHUB_WORKSPACE/rook/tools/Re.ReleaseInventory/bin/Release/net10.0/Re.ReleaseInventory.dll"
+          [ -f "$inventory_tool" ] || {
+            printf 'inventory: Re.ReleaseInventory.dll was not built\n' >&2
+            exit 1
+          }
+          (
+            cd "$GITHUB_WORKSPACE/rook"
+            ROOK_MODULES_ROOT="$GITHUB_WORKSPACE/rook-modules" \
+              ./scripts/build-host-release-inventory.sh \
+                --rid linux-x64 \
+                --out "$RUNNER_TEMP/host-release-inventory.json" \
+                --tool "$inventory_tool"
+          )
+          [ -s "$RUNNER_TEMP/host-release-inventory.json" ] || {
+            printf 'inventory: host release inventory was not written\n' >&2
             exit 1
           }
 
@@ -179,6 +213,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REGISTRY_SIGNING_KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          UPDATE_PREVIOUS_SIGNING_KEY: ${{ secrets.UPDATE_PREVIOUS_SIGNING_KEY }}
+          UPDATE_PREVIOUS_ANCHOR_SHA256: ${{ vars.UPDATE_PREVIOUS_ANCHOR_SHA256 }}
           RL_BINARY: ${{ runner.temp }}/rl/rl
         run: |
           set -euo pipefail
@@ -187,24 +224,93 @@ jobs:
             printf 'publish: the REGISTRY_SIGNING_KEY repository secret is not set\n' >&2
             exit 1
           fi
+          if [ -z "${UPDATE_SIGNING_KEY:-}" ]; then
+            printf 'publish: the UPDATE_SIGNING_KEY repository secret is not set\n' >&2
+            exit 1
+          fi
 
           umask 077
           keyfile=$(mktemp "${RUNNER_TEMP:-/tmp}/registry-signing-key.XXXXXX")
-          cleanup() { rm -f "$keyfile"; }
+          update_keyfile=$(mktemp "${RUNNER_TEMP:-/tmp}/update-signing-key.XXXXXX")
+          previous_keyfile=""
+          cleanup() {
+            rm -f "$keyfile" "$update_keyfile"
+            [ -z "$previous_keyfile" ] || rm -f "$previous_keyfile"
+          }
           trap cleanup EXIT
 
           printf '%s\n' "$REGISTRY_SIGNING_KEY" > "$keyfile"
           chmod 600 "$keyfile"
           unset REGISTRY_SIGNING_KEY
 
+          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$update_keyfile"
+          chmod 600 "$update_keyfile"
+          unset UPDATE_SIGNING_KEY
+
           grep -q 'PRIVATE KEY' "$keyfile" || {
             printf 'publish: REGISTRY_SIGNING_KEY does not contain a PEM private key\n' >&2
             exit 1
           }
+          grep -q 'PRIVATE KEY' "$update_keyfile" || {
+            printf 'publish: UPDATE_SIGNING_KEY does not contain a PEM private key\n' >&2
+            exit 1
+          }
+
+          inventory_tool="$GITHUB_WORKSPACE/rook/tools/Re.ReleaseInventory/bin/Release/net10.0/Re.ReleaseInventory.dll"
+          update_anchor="$RUNNER_TEMP/update-public.pem"
+          "$GITHUB_WORKSPACE/rook/scripts/update-anchor-public-key.sh" > "$update_anchor"
+          expected_update_anchor=$("$GITHUB_WORKSPACE/rook/scripts/update-anchor-fingerprint.sh")
+          actual_update_anchor=$(openssl pkey -pubin -in "$update_anchor" -pubout 2>/dev/null | sha256sum | cut -d' ' -f1)
+          [ "$actual_update_anchor" = "$expected_update_anchor" ] || {
+            printf 'publish: extracted update anchor %s does not match compiled fingerprint %s\n' \
+              "$actual_update_anchor" "$expected_update_anchor" >&2
+            exit 1
+          }
+          update_key_fingerprint=$(openssl pkey -in "$update_keyfile" -pubout 2>/dev/null | sha256sum | cut -d' ' -f1)
+          [ "$update_key_fingerprint" = "$expected_update_anchor" ] || {
+            printf 'publish: UPDATE_SIGNING_KEY fingerprint %s does not match the compiled update anchor %s\n' \
+              "$update_key_fingerprint" "$expected_update_anchor" >&2
+            exit 1
+          }
+
+          previous_args=()
+          if [ -n "${UPDATE_PREVIOUS_SIGNING_KEY:-}" ]; then
+            [ -n "${UPDATE_PREVIOUS_ANCHOR_SHA256:-}" ] || {
+              printf 'publish: UPDATE_PREVIOUS_ANCHOR_SHA256 is required during an update-key rotation\n' >&2
+              exit 1
+            }
+            [[ "$UPDATE_PREVIOUS_ANCHOR_SHA256" =~ ^[0-9a-f]{64}$ ]] || {
+              printf 'publish: UPDATE_PREVIOUS_ANCHOR_SHA256 must be 64 lowercase hex characters\n' >&2
+              exit 1
+            }
+            previous_keyfile=$(mktemp "${RUNNER_TEMP:-/tmp}/update-previous-signing-key.XXXXXX")
+            printf '%s\n' "$UPDATE_PREVIOUS_SIGNING_KEY" > "$previous_keyfile"
+            chmod 600 "$previous_keyfile"
+            unset UPDATE_PREVIOUS_SIGNING_KEY
+            grep -q 'PRIVATE KEY' "$previous_keyfile" || {
+              printf 'publish: UPDATE_PREVIOUS_SIGNING_KEY does not contain a PEM private key\n' >&2
+              exit 1
+            }
+            previous_args+=(--update-previous-key "$previous_keyfile")
+            previous_args+=(--update-previous-anchor-sha256 "$UPDATE_PREVIOUS_ANCHOR_SHA256")
+          elif [ -n "${UPDATE_PREVIOUS_ANCHOR_SHA256:-}" ]; then
+            printf 'publish: UPDATE_PREVIOUS_ANCHOR_SHA256 is set but UPDATE_PREVIOUS_SIGNING_KEY is empty\n' >&2
+            exit 1
+          fi
 
           git config user.name "rook-registry release"
           git config user.email "registry-release@rookstudio.invalid"
 
           # GH_TOKEN authorizes `gh`; the checkout credential authorizes the registry branch push.
           ./scripts/release-registry.sh "$GITHUB_REF_NAME" --key "$keyfile" \
-            --pack-feed feeds/recipes.json
+            --pack-feed feeds/recipes.json \
+            --official-addons \
+            --official-addons-rid linux-x64 \
+            --official-addons-channel stable \
+            --host-release "$RUNNER_TEMP/host-release-inventory.json" \
+            --update-key "$update_keyfile" \
+            --update-public-key "$update_anchor" \
+            --official-addons-builder "$GITHUB_WORKSPACE/rook/scripts/official-addons-inventory.sh" \
+            --inventory-tool "$inventory_tool" \
+            --rook-root "$GITHUB_WORKSPACE/rook" \
+            "${previous_args[@]}"

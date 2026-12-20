@@ -39,18 +39,52 @@ command -v jq >/dev/null || {
   exit 1
 }
 
+registry_is_active() {
+  local dir=$1 source id
+  source="$dir/source.json"
+  [ -f "$source" ] || return 1
+  [ "$(jq -r '.enabled != false' "$source")" = true ] || return 1
+  [ "$(jq -r '.developerOnly == true' "$source")" != true ] || return 1
+  [ "$(jq -r '.channel // empty' "$source")" != developer ] || return 1
+  id=$(jq -r '.id // empty' "$source")
+  [ "$id" != dev ] || return 1
+  [ "$(basename "$dir")" != dev ] || return 1
+}
+
 registry_for() {
   local module_id=$1 dir manifest
   if [ -f "registries/$module_id/source.json" ]; then
+    if ! registry_is_active "registries/$module_id"; then
+      printf 'stage-packages: registry %s is disabled or developer-only; skipping %s\n' \
+        "$module_id" "$module_id" >&2
+      return 1
+    fi
     printf '%s\n' "$module_id"
     return 0
   fi
   for dir in registries/*/; do
     [ -f "$dir/source.json" ] || continue
+    registry_is_active "${dir%/}" || continue
     for manifest in "$dir"modules/*.json; do
       [ -f "$manifest" ] || continue
       if [ "$(jq -r '.id // empty' "$manifest")" = "$module_id" ]; then
         basename "$dir"
+        return 0
+      fi
+    done
+  done
+  return 1
+}
+
+module_is_excluded() {
+  local module_id=$1 dir manifest
+  [ -n "$module_id" ] || return 1
+  for dir in registries/*/; do
+    [ -f "$dir/source.json" ] || continue
+    registry_is_active "${dir%/}" && continue
+    for manifest in "$dir"modules/*.json; do
+      [ -f "$manifest" ] || continue
+      if [ "$(jq -r '.id // empty' "$manifest")" = "$module_id" ]; then
         return 0
       fi
     done
@@ -72,11 +106,15 @@ update_entry() {
 
 count=0
 skipped=0
+excluded=0
 for archive in "$source"/*.tar.gz; do
   [ -f "$archive" ] || continue
   id=$(tar -tzf "$archive" | sed -n '1s#/.*##p')
   registry=$(registry_for "${id:-}") || registry=""
   if [ -z "$id" ] || [ -z "$registry" ]; then
+    if module_is_excluded "${id:-}"; then
+      excluded=$((excluded + 1))
+    fi
     printf 'stage-packages: no registry for %s (%s), skipped\n' "${id:-unknown}" "$archive" >&2
     skipped=$((skipped + 1))
     continue
@@ -138,8 +176,12 @@ for archive in "$source"/*.tar.gz; do
   fi
 done
 
-[ "$count" -gt 0 ] || {
+if [ "$count" -eq 0 ]; then
+  if [ "$excluded" -gt 0 ] && [ "$skipped" -eq "$excluded" ]; then
+    printf 'stage-packages: staged 0 archive(s), skipped %s disabled/developer archive(s)\n' "$excluded"
+    exit 0
+  fi
   printf 'stage-packages: no matching .tar.gz packages in %s\n' "$source" >&2
   exit 1
-}
+fi
 printf 'stage-packages: staged %s archive(s), skipped %s\n' "$count" "$skipped"

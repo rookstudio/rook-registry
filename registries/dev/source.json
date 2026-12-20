@@ -3,7 +3,9 @@
   "displayName": "Developer tools",
   "publisher": "Rook Studio",
   "tier": "official",
-  "enabled": true,
+  "enabled": false,
+  "channel": "developer",
+  "developerOnly": true,
   "tags": ["dev", "developer", "tooling"],
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Dev"
 }

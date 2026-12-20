@@ -202,6 +202,28 @@ def _check_source(path: Path, report: Report) -> dict | None:
         report.error("source.external", path, "external must be a boolean")
     if not isinstance(enabled, bool):
         report.error("source.enabled", path, "enabled must be a boolean")
+
+    developer_only = document.get("developerOnly")
+    if "developerOnly" in document and not isinstance(developer_only, bool):
+        report.error("source.developer-only", path, "developerOnly must be a boolean")
+    channel = document.get("channel")
+    if "channel" in document and channel != "developer":
+        report.error("source.channel", path, 'channel must be "developer" when present')
+    developer_flag = developer_only is True
+    developer_channel = channel == "developer"
+    if developer_flag != developer_channel:
+        report.error(
+            "source.developer-channel",
+            path,
+            'developerOnly: true and channel: "developer" must be paired',
+        )
+    if developer_channel and enabled is not False:
+        report.error(
+            "source.developer-enabled",
+            path,
+            'developer channel sources must set enabled: false',
+        )
+
     url = document.get("url")
     if isinstance(external, bool) and external:
         problem = _http_url(url)
@@ -586,11 +608,15 @@ def _self_test() -> int:
     failures: list[str] = []
     with tempfile.TemporaryDirectory(prefix="rook-registry-quality.") as work:
         base = Path(work)
-        for name, source_tier, digest, triggers, expected_code in (
-            ("digest", "official", "0" * 64, None, "module.package-digest"),
-            ("entry", "nonsense", None, None, "source.tier"),
+        for name, source_tier, digest, triggers, expected_code, source_extra in (
+            ("digest", "official", "0" * 64, None, "module.package-digest", {}),
+            ("entry", "nonsense", None, None, "source.tier", {}),
             ("triggers", "official", None,
-             ["app-installed:steam", "app-installed:discord"], "module.triggers"),
+             ["app-installed:steam", "app-installed:discord"], "module.triggers", {}),
+            ("dev-enabled", "official", None, None, "source.developer-enabled",
+             {"enabled": True, "channel": "developer", "developerOnly": True}),
+            ("dev-pairing", "official", None, None, "source.developer-channel",
+             {"enabled": False, "channel": "developer"}),
         ):
             root = base / name
             registry = root / "registries" / "demo"
@@ -600,6 +626,7 @@ def _self_test() -> int:
                 "displayName": "Demo",
                 "publisher": "Rook Studio",
                 "tier": source_tier,
+                **source_extra,
             }
             (registry / "source.json").write_text(json.dumps(source) + "\n", encoding="utf-8")
             modules = registry / "modules"
@@ -632,7 +659,10 @@ def _self_test() -> int:
         for failure in failures:
             print(f"quality: self-test FAIL: {failure}", file=sys.stderr)
         return 1
-    print("quality: self-test PASS (broken digest, broken entry and unsorted triggers are refused)")
+    print(
+        "quality: self-test PASS (broken digest, broken entry, unsorted triggers and "
+        "developer-channel mismatches are refused)"
+    )
     return 0
 
 

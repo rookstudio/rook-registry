@@ -75,8 +75,25 @@ fi
 checked=0
 for dir in registries/*/; do
   [ -f "$dir/source.json" ] || continue
+  if ! jq -e '
+    ((has("developerOnly") | not) or (.developerOnly | type == "boolean"))
+    and ((has("channel") | not) or (.channel == "developer"))
+    and (
+      (has("developerOnly") and .developerOnly)
+      == (has("channel") and (.channel == "developer"))
+    )
+    and (
+      ((has("channel") and (.channel == "developer")) | not)
+      or (.enabled == false)
+    )
+  ' "$dir/source.json" >/dev/null; then
+    printf 'verify-packages: %s has an invalid developer-only channel pairing\n' \
+      "$dir/source.json" >&2
+    exit 1
+  fi
   if [ "$(jq -r '.external // false' "$dir/source.json")" = true ] \
-      || [ "$(jq -r '.enabled // true' "$dir/source.json")" != true ]; then
+      || [ "$(jq -r '.enabled != false' "$dir/source.json")" != true ] \
+      || [ "$(jq -r '.developerOnly == true or .channel == "developer"' "$dir/source.json")" = true ]; then
     continue
   fi
 

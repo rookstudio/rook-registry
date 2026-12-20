@@ -1,12 +1,50 @@
 # Releasing the official registry
 
 The registry is published from `rook-registry`. Packages are immutable GitHub release assets; the
-root index, revocations, relay directory, relay revocation feed and recipe-pack feed live on the
-generated `registry` branch. The launcher reads those documents from raw.githubusercontent.com,
-with a jsDelivr mirror, so discovery does not use the GitHub API. Official documents are signed
-with the registry key (`keys/official-registry-public.pem`); module packages and the recipe-pack
-feed are signed with the separate module key; revocations use the revocation key. The private keys
-stay outside this repository.
+root index, revocations, relay directory, relay revocation feed, recipe-pack feed and the
+update-key-signed `official-addons/<channel>/<rid>/inventory.v1.json` (with `.sig` and optional
+`.sig.next`) live on the generated `registry` branch. The launcher reads those documents from
+raw.githubusercontent.com, with a jsDelivr mirror, so discovery does not use the GitHub API.
+Official documents are signed with the registry key (`keys/official-registry-public.pem`); module
+packages and the recipe-pack feed are signed with the separate module key; revocations use the
+revocation key. The official-addons inventory is signed by the update-role key compiled into
+`rook/src/Re.LauncherHost/OfficialTrust.cs` (`UPDATE_SIGNING_KEY`, plus
+`UPDATE_PREVIOUS_SIGNING_KEY` during a rotation). The private keys stay outside this repository.
+Disabled and developer-only sources such as `registries/dev` are never packaged, published as
+release assets, routed by the root index or copied to the `registry` branch by a production
+release.
+
+## Official add-ons feed (per RID)
+
+The launcher default feed is
+`https://raw.githubusercontent.com/rookstudio/rook-registry/registry/official-addons/stable/linux-x64/inventory.v1.json`
+for `linux-x64`. The registry release builds and signs one inventory per explicit RID; pass
+`--official-addons-rid <rid>` with a host release inventory produced for that same RID. A host on
+another platform cannot use the `linux-x64` inventory: set `RL_OFFICIAL_ADDONS_URL` to the
+published URL for its channel/RID (for example
+`.../official-addons/stable/win-x64/inventory.v1.json`) and the launcher verifies that document
+against the compiled update anchor. The default channel is `stable`; `--official-addons-channel`
+selects another canonical channel. Missing keys, a host release RID mismatch, a stale or missing
+package archive, a tampered signature or a generation rollback fails before `gh release create`
+or any branch update. The inventory generation is monotonic against the previous published
+`official-addons/<channel>/<rid>/inventory.v1.json` (`--official-addons-generation` must be greater when
+provided; otherwise it advances by one). During an update-anchor rotation the release carries
+`.sig` signed by the previous key and `.sig.next` signed by the new key.
+
+Production inputs and secrets:
+
+- `UPDATE_SIGNING_KEY` (repository secret): the update-role private key matching the compiled
+  update anchor in the checked-out `rook` source.
+- `UPDATE_PREVIOUS_SIGNING_KEY` (repository secret, rotation only): the previous update-role
+  private key; `UPDATE_PREVIOUS_ANCHOR_SHA256` (repository variable) pins its normalized
+  public-PEM SHA-256.
+- `REGISTRY_SIGNING_KEY` (repository secret): the registry-role private key matching
+  `keys/official-registry-public.pem`.
+- Sibling checkouts of `rook` and `rook-modules` at their matching official head; the release
+  workflow checks them out under those names. The launcher checkout builds
+  `tools/Re.ReleaseInventory` and `scripts/build-host-release-inventory.sh` to produce the
+  protected host release inventory over the bundled base modules. Package staging and
+  `build-official-addons.sh` additionally use a local `rook-games` checkout.
 
 ## Prerequisites
 
@@ -17,7 +55,11 @@ stay outside this repository.
   launcher binary from the matching release.
 - The official registry and revocation ECDSA P-256 private keys held outside the repository, plus
   the public halves under `keys/`. The feed needs only the module public key
-  (`keys/official-module-public.pem`); it adds no new signing secret.
+  (`keys/official-module-public.pem`); it adds no new signing secret. The official-addons
+  inventory additionally needs the update-role key matching the compiled update anchor
+  (`UPDATE_SIGNING_KEY`; rotation adds `UPDATE_PREVIOUS_SIGNING_KEY` and
+  `UPDATE_PREVIOUS_ANCHOR_SHA256`), the built `Re.ReleaseInventory` tool and the protected host
+  release inventory from `rook/scripts/build-host-release-inventory.sh`.
 - Write access to `rookstudio/rook-registry` and permission to create the release tag.
 
 ## Build packages and stage them
@@ -154,14 +196,28 @@ Pushing a tag named `registry-v<date>.<n>`, for example `registry-v2026-12-07.1`
 `.github/workflows/release.yml`. The tag must start with `registry-v`; other tags never publish.
 The workflow:
 
-1. checks out the tagged commit with full history and tags;
-2. fails unless the repository secret `REGISTRY_SIGNING_KEY` is set, writes it to a `0600`
-   temporary file, and removes that file on exit — the key is never echoed or uploaded;
-3. runs the preflight: the tag prefix, `revocations.json`, staged packages, the module public key,
+1. checks out the tagged commit with full history and tags, plus the matching official `rook` and
+   `rook-modules` sources under `rook/` and `rook-modules/`;
+2. builds the launcher publication gate (`rl`) and `tools/Re.ReleaseInventory`, then runs
+   `rook/scripts/build-host-release-inventory.sh --rid linux-x64 --out
+   "$RUNNER_TEMP/host-release-inventory.json"` over the bundled base modules;
+3. fails unless the repository secrets `REGISTRY_SIGNING_KEY` and `UPDATE_SIGNING_KEY` are set,
+   writes each to a `0600` temporary file under `umask 077`, removes every key file on exit, and
+   compares the update key's public fingerprint with the compiled `OfficialTrust` anchor from
+   `rook/scripts/update-anchor-public-key.sh` and `rook/scripts/update-anchor-fingerprint.sh` —
+   keys are never echoed or uploaded. During a rotation it also writes
+   `UPDATE_PREVIOUS_SIGNING_KEY` to a `0600` temporary file and requires
+   `UPDATE_PREVIOUS_ANCHOR_SHA256`;
+4. runs the preflight: the tag prefix, `revocations.json`, staged packages, the module public key,
    and a `feeds/recipes.json` pin whose digest is not the all-zero template;
-4. re-runs the offline `./scripts/gate.sh`;
-5. runs `./scripts/release-registry.sh` with `$GITHUB_REF_NAME`, the temporary key and
-   `--pack-feed feeds/recipes.json`.
+5. re-runs the offline `./scripts/gate.sh`;
+6. runs `./scripts/release-registry.sh` with `$GITHUB_REF_NAME`, the temporary registry key,
+   `--pack-feed feeds/recipes.json`, `--official-addons`, `--official-addons-rid linux-x64`,
+   `--official-addons-channel stable`, `--host-release
+   "$RUNNER_TEMP/host-release-inventory.json"`, the temporary update key via `--update-key`, the
+   compiled public anchor via `--update-public-key`, `--inventory-tool`, and the
+   `--official-addons-builder` from `rook/scripts/official-addons-inventory.sh` (plus
+   `--update-previous-key` and `--update-previous-anchor-sha256` during rotation).
 
 The same key signs the relay directory and relay revocation feed by default. The release script
 builds `relays.json` from `relays/source.json` and `relay-revocations.json` from
@@ -200,7 +256,11 @@ and requires an authenticated `gh` and the private key path:
 ```bash
 ./scripts/release-registry.sh registry-v2026-12-07.1 \
   --key /secure/registry-private.pem \
-  --pack-feed feeds/recipes.json
+  --pack-feed feeds/recipes.json \
+  --official-addons --official-addons-rid linux-x64 \
+  --host-release /secure/host-release-inventory.json \
+  --update-key /secure/update-private.pem \
+  --update-public-key /secure/update-public.pem
 
 # Offline fallback: import an already extracted, signed feed instead of downloading the asset.
 ./scripts/release-registry.sh registry-v2026-12-07.1 \
@@ -219,12 +279,26 @@ The script:
    signature and every digest;
 3. runs `scripts/verify-packages.sh --trust-key keys/official-module-public.pem --require-all`
    over every staged archive, using `RL_BINARY`; an unsigned, ABI-mismatched, host-owned or
-   unreferenced package stops the release here;
-4. builds every child registry and the root index with package URLs rooted at
+   unreferenced package stops the release here. Disabled and developer-only registry sources
+   (including `registries/dev`) are excluded from release assets, the root index routing and
+   branch child registries;
+4. builds every active child registry and the root index with package URLs rooted at
    `https://github.com/rookstudio/rook-registry/releases/download/<tag>/`;
-5. creates the GitHub release and uploads every staged archive;
-6. commits `index.json`, `revocations.json`, `relays.json`, `relay-revocations.json`,
-   `recipe-packs/` and `registries/*/registry.json` to the `registry` branch.
+5. when `--official-addons` is passed, checks the update key against
+   `--update-public-key` (and against the compiled anchor from the checked-out `rook` source
+   when `--repo rookstudio/rook-registry`), validates the host release inventory RID and
+   generation against the previous `official-addons/<channel>/<rid>/inventory.v1.json`, invokes the
+   `official-addons-inventory.sh` builder to extract the exact allowlist from staged active
+   registries (verifying child registry and package v6 signatures) and build/sign with
+   `--update-key` (plus `--update-previous-key` and `--update-previous-anchor-sha256` for
+   rotation), and verifies role-bound `inventory.v1.json`, `.sig` and `.sig.next` before any
+   release is created; the release also validates every index route/child digest and runs the
+   native `module registry verify` before `gh release create`;
+6. creates the GitHub release and uploads every active staged archive;
+7. commits `index.json`, `revocations.json`, `relays.json`, `relay-revocations.json`,
+   `recipe-packs/`, `registries/*/registry.json` and
+   `official-addons/<channel>/<rid>/inventory.v1.json` with `.sig` (and `.sig.next` during
+   rotation) to the `registry` branch, preserving other published channels and RIDs.
 
 The private key never enters this repository. The launcher build embeds the matching public key, so
 official clients verify the release without environment configuration.
@@ -265,6 +339,19 @@ The feed is served from
 `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/recipe-packs/index.json`, with
 the jsDelivr mirror of the same path. Its `index.sig` is a detached signature over the exact
 `index.json` bytes, so a host that rewrites the document invalidates it.
+
+For a hermetic end-to-end proof of the official-addons pipeline (throwaway keys, sample module,
+allowlist extraction, inventory signing/rotation, native registry checks and launcher admission)
+run `../rook/scripts/check-official-addons.sh` from a checkout with built launcher and
+`Re.ReleaseInventory` artifacts. To build the complete staged official-addon registry tree in a
+scratch directory from sibling `rook-modules` and `rook-games` checkouts, use
+`../rook/scripts/build-official-addons.sh --rid linux-x64` with explicit key paths; it builds the
+host release inventory via `build-host-release-inventory.sh` when `--host-release` is not passed,
+packages launcher-owned modules with `package-module.sh`, runs the native `module registry
+check`/`verify` gates, extracts exactly the allowlist and writes
+`official-addons/<channel>/<rid>/inventory.v1.json` with `.sig`/`.sig.next`. The production registry
+workflow invokes `official-addons-inventory.sh` through `release-registry.sh` and never copies a
+private key into the repository or branch.
 
 ## Rollback and revocation
 

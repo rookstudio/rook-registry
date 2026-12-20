@@ -45,6 +45,23 @@ for source_path in "${sources[@]}"; do
     continue
   fi
 
+  if ! jq -e '
+    ((has("developerOnly") | not) or (.developerOnly | type == "boolean"))
+    and ((has("channel") | not) or (.channel == "developer"))
+    and (
+      (has("developerOnly") and .developerOnly)
+      == (has("channel") and (.channel == "developer"))
+    )
+    and (
+      ((has("channel") and (.channel == "developer")) | not)
+      or (.enabled == false)
+    )
+  ' "$source_path" >/dev/null; then
+    fail "$source_path: developerOnly true and channel developer must be paired with enabled false"
+    skip_build[$registry_dir]=invalid
+    continue
+  fi
+
   source_id=$(jq -r '.id' "$source_path")
   [ "$source_id" = "$registry_dir" ] ||
     fail "$source_path: id '$source_id' does not match directory '$registry_dir'"
@@ -53,7 +70,7 @@ for source_path in "${sources[@]}"; do
     [ -n "$(jq -r '.url // empty' "$source_path")" ] ||
       fail "$source_path: external registry needs a url"
     skip_build[$registry_dir]=external
-  elif [ "$(jq -r '.enabled // true' "$source_path")" != true ]; then
+  elif [ "$(jq -r '.enabled != false' "$source_path")" != true ]; then
     skip_build[$registry_dir]=disabled
   elif [ ! -d "registries/$registry_dir/packages" ]; then
     skip_build[$registry_dir]=packages
@@ -105,10 +122,27 @@ for module in registries/*/modules/*.json; do
   fi
 done
 
-# Package gate: when archives are staged, the launcher must read every one. JSON shape and file
+# Package gate: when archives are staged by an enabled non-developer registry, the launcher
+# must read every one. A disabled/developer-only source such as `dev` never triggers this gate
+# even if a stale local archive exists under its packages/ directory. JSON shape and file
 # existence are not enough for executable code. The strict key is required here, so a local draft
 # with unsigned packages is refused; pass RL_BINARY from a current rook build.
-if [ -n "$(find registries -path '*/packages/*.tar.gz' -type f -print -quit 2>/dev/null)" ]; then
+staged_package=false
+for source_path in "${sources[@]}"; do
+  registry_dir=${source_path%/source.json}
+  registry_dir=${registry_dir#registries/}
+  [ "$(jq -r '.external == true' "$source_path")" != true ] || continue
+  [ "$(jq -r '.enabled != false' "$source_path")" = true ] || continue
+  if [ "$(jq -r '.developerOnly == true or .channel == "developer"' "$source_path")" = true ]; then
+    continue
+  fi
+  if [ -n "$(find "registries/$registry_dir/packages" -maxdepth 1 -type f \
+      -name '*.tar.gz' -print -quit 2>/dev/null)" ]; then
+    staged_package=true
+    break
+  fi
+done
+if [ "$staged_package" = true ]; then
   [ -n "${RL_BINARY:-}" ] || {
     fail "staged packages need RL_BINARY (a current rl with module registry check)"
     RL_BINARY=""
@@ -313,7 +347,7 @@ for source_path in "${sources[@]}"; do
   registry_dir=${registry_dir#registries/}
 
   case "${skip_build[$registry_dir]:-}" in
-    external|disabled|packages) continue ;;
+    external|disabled|packages|invalid) continue ;;
   esac
 
   stage="$work/$registry_dir"
@@ -405,6 +439,16 @@ fi
 
 if ! python3 scripts/check-quality.py; then
   fail "scripts/check-quality.py failed"
+fi
+
+# A workspace checkout also carries rook-modules; prove the normal root index excludes dev, the
+# explicit developer feed contains it and normal packaging/signing selections skip it. Standalone
+# registry checkouts skip this sibling-owned guard.
+if [ -x ../rook-modules/scripts/test-dev-registry.sh ]; then
+  if ! ../rook-modules/scripts/test-dev-registry.sh >"$work/dev-channel.log" 2>&1; then
+    cat "$work/dev-channel.log" >&2
+    fail "scripts/test-dev-registry.sh failed"
+  fi
 fi
 
 if [ "$failed" -ne 0 ]; then

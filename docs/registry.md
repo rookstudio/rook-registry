@@ -59,6 +59,28 @@ it has no module assembly or `module.json`. The launcher still verifies the regi
 `package.sha256`, then routes the archive to the asset installer. Asset entries may not declare
 dependencies and are never mixed with executable modules in one install resolution.
 
+## Developer-only sources
+
+A `source.json` may mark a developer-only publisher with `channel: "developer"` and
+`developerOnly: true`, and must then also set `enabled: false`. These are source-only builder
+metadata, ignored by the signed root index and child registry schemas. `gate.sh`,
+`verify-packages.sh` and `check-quality.py` reject a source where those two fields are unpaired or
+where a developer-channel source is not disabled. The builder skips disabled sources, so
+`registries/dev` produces no child `registry.json` and no root index entry; the normal catalog,
+release bundle and official-addons allowlist never see `dev`. The gate, package verification,
+normal packaging and registry signing scripts skip disabled developer sources by default, while
+an explicit module or registry id still selects one for local authoring.
+
+Developers who need `dev` use a separate feed under their own path:
+`../rook-modules/scripts/build-dev-registry.sh --out DIR` requires an explicit output directory
+outside both source checkouts and never an ancestor of the workspace, `$HOME` or `$TMPDIR`; it
+packs the module (or accepts `--package FILE`) and emits only a standalone root index, child
+registry and package, and `--force` may replace only a recognizable prior developer feed. Point
+the launcher at it explicitly with `--registry DIR/index.json` or `RL_REGISTRY=DIR/index.json`;
+the default index never points at it.
+`../rook-modules/scripts/test-dev-registry.sh` proves the normal root index excludes `dev`, the
+explicit feed contains it, and normal packaging/signing selections skip it.
+
 ## Loading and selection
 
 1. The launcher reads the index and verifies its signature and freshness.

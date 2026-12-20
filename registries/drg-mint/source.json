@@ -1,0 +1,9 @@
+{
+  "id": "drg-mint",
+  "displayName": "DRG Mint integration",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["drg", "game", "mint", "integration", "mods"],
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/drg/modules/Re.Module.DrgMint"
+}

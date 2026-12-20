@@ -1,0 +1,24 @@
+{
+  "id": "drg-mint",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "DRG Mint integration",
+  "summary": "Optional DRG Mint cooked-asset plan and runtime integration provider for Deep Rock Galactic.",
+  "package": {
+    "url": "packages/drg-mint-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "drg",
+    "mint",
+    "integration",
+    "mods"
+  ],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/drg/modules/Re.Module.DrgMint",
+  "source": "https://github.com/rookstudio/rook-games/tree/main/games/drg/modules/Re.Module.DrgMint",
+  "minHostApi": 5
+}

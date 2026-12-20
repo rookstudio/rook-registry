@@ -11,8 +11,10 @@ The audit reads `registries/*/source.json`, `registries/*/modules/*.json`, `feed
 
 - **Publisher sources**: `id` is a safe registry id and matches its directory, `displayName` and
   `publisher` are bounded text, `tier` is `official` or `community`, `enabled`/`external` are
-  booleans, an external registry carries an absolute `http`/`https` URL while a local one does not,
-  tags follow the lower-case grammar without duplicates, and `homepage`/`registryName` are sane.
+  booleans, `developerOnly` is a boolean when present, `channel` is `"developer"` when present,
+  `developerOnly: true` and `channel: "developer"` must be paired and also set `enabled: false`,
+  an external registry carries an absolute `http`/`https` URL while a local one does not, tags
+  follow the lower-case grammar without duplicates, and `homepage`/`registryName` are sane.
 - **Module entries**: unique `id@version` per registry, the id stays inside its registry namespace,
   `version` is semver, `kind` is one of `game`/`extension`/`assets`, `displayName`/`summary` are
   bounded text, the package object carries only `url`/`sha256`, a relative package URL is
@@ -50,15 +52,16 @@ Findings are labelled with a stable code such as `source.tier`, `module.package-
 
 ## Negative probe
 
-The audit ships its own probe. It builds three throwaway registries in a temporary directory: one
-with a mismatched declared package digest, one with an invalid source tier, and one with unsorted
-`triggers`, and requires all three to be refused:
+The audit ships its own probe. It builds throwaway registries in a temporary directory: one with a
+mismatched declared package digest, one with an invalid source tier, one with unsorted `triggers`,
+one with an enabled developer channel and one with unpaired developer-channel metadata, and
+requires each finding to be refused:
 
 ```bash
 python3 scripts/check-quality.py --self-test
 ```
 
-It prints `quality: self-test PASS` and exits 0 only when all three named findings appear. The
+It prints `quality: self-test PASS` and exits 0 only when every named finding appears. The
 readiness script runs this probe on every invocation.
 
 ## Invocation

@@ -1,12 +1,10 @@
 # Registry documents and signatures
 
-The launcher reads a signed root **index** of kind `re.module-registry-index`, schema 2. The index
-contains no module metadata and no package bytes. It routes discovery to one or more independently
-published child registries of kind `re.module-registry`, schema 3.
+Launcher reads a signed root **index** (`re.module-registry-index`, schema 2) containing no module metadata/package bytes; it routes discovery to independently published child registries (`re.module-registry`, schema 3).
 
-## Root index canonical text
+## Canonical text
 
-The signature covers UTF-8 bytes with `\n` line endings:
+Root index signature covers UTF-8 bytes with `\n` endings:
 
 ```text
 re.module-registry-index
@@ -18,18 +16,9 @@ re.module-registry-index
 ...
 ```
 
-Registries are ordered by `id`; tags are ordered ordinally. Missing nullable fields are empty.
-Text fields must not contain tabs or newlines. Timestamps use the invariant `O` form
-`YYYY-MM-DDTHH:MM:SS.fffffff+00:00` in UTC. `url` is absolute or relative to the index document.
+Registries ordered by `id`; tags ordered ordinally; missing nullable fields empty; no tabs/newlines inside fields; timestamps invariant UTC `O` form `YYYY-MM-DDTHH:MM:SS.fffffff+00:00`; `url` absolute or relative to index. `scripts/build-registry-set.py` writes canonical text and signs with OpenSSL. When index records child digest, child URL + whole-document SHA-256 are signed together, preventing compromised static host swap; child without digest relies on its own signature.
 
-`scripts/build-registry-set.py` writes this text and signs it with OpenSSL. When the index records a
-child digest, the child URL and its whole-document SHA-256 are signed together, so a compromised
-static host cannot swap that child for a different one. A child without a recorded digest relies
-on its own signature.
-
-## Child registry canonical text
-
-The signature covers UTF-8 bytes with `\n` line endings:
+Child registry canonical text:
 
 ```text
 re.module-registry
@@ -41,187 +30,41 @@ re.module-registry
 ...
 ```
 
-Entries are ordered by `id`, then `version`. Dependencies are ordered by id, then range; tags,
-platforms and triggers are ordered ordinally. Booleans are lowercase `true`/`false`; missing
-nullable fields are empty. `package.url` is absolute or relative to the child registry document.
-Schema 3 appends the sorted comma-separated `<platforms>` and `<triggers>` fields; an empty
-platform field means every platform and an empty triggers field means no discovery trigger. The
-host accepts exactly schema 3 and refuses schema 1 or schema 2 documents without a migration shim.
+Entries ordered by `id` then `version`; dependencies by id then range; tags/platforms/triggers ordinal; booleans lowercase `true`/`false`; missing nullable fields empty; `package.url` absolute or relative. Schema 3 appends sorted comma-separated `<platforms>` and `<triggers>`; empty platforms = every platform, empty triggers = none. Host accepts exactly schema 3, refusing schema 1/2 without migration shim.
 
-`triggers` is an optional, bounded, closed-vocabulary array of lower-case `namespace:name` tokens
-(`app-installed:discord`, `app-installed:epic`, `app-installed:steam`), at most eight unique tokens
-of at most 64 characters each and ordered ordinally. A trigger is advisory discovery metadata: the
-host may suggest an offer when its local detector observes the matching application, but registry
-triggers never supply paths, commands or scripts and never authorize installation or execution.
+`triggers`: optional bounded closed vocabulary of lower-case `namespace:name` (`app-installed:discord`, `app-installed:epic`, `app-installed:steam`), ≤8 unique tokens ≤64 chars, ordinal order. Advisory discovery only: host may suggest when local detector sees the app; triggers never supply paths/commands/scripts or authorize install/execution.
 
-`kind` is `game`, `extension` or `assets`. An `assets` offer is a data-only theme or locale archive:
-it has no module assembly or `module.json`. The launcher still verifies the registry signature and
-`package.sha256`, then routes the archive to the asset installer. Asset entries may not declare
-dependencies and are never mixed with executable modules in one install resolution.
+`kind`: `game`, `extension` or `assets`. `assets` is a data-only theme/locale archive with no assembly/`module.json`; launcher still verifies registry signature + `package.sha256`, then routes to asset installer. Asset entries may not declare dependencies and are never mixed with executable modules in one install resolution.
 
 ## Developer-only sources
 
-A `source.json` may mark a developer-only publisher with `channel: "developer"` and
-`developerOnly: true`, and must then also set `enabled: false`. These are source-only builder
-metadata, ignored by the signed root index and child registry schemas. `gate.sh`,
-`verify-packages.sh` and `check-quality.py` reject a source where those two fields are unpaired or
-where a developer-channel source is not disabled. The builder skips disabled sources, so
-`registries/dev` produces no child `registry.json` and no root index entry; the normal catalog,
-release bundle and official-addons allowlist never see `dev`. The gate, package verification,
-normal packaging and registry signing scripts skip disabled developer sources by default, while
-an explicit module or registry id still selects one for local authoring.
+`source.json` may mark a developer publisher with `channel: "developer"` and `developerOnly: true`, which must also set `enabled: false`. Builder metadata only, ignored by signed index/child schemas. `gate.sh`, `verify-packages.sh` and `check-quality.py` reject unpaired fields or enabled developer-channel source. Builder skips disabled sources, so `registries/dev` produces no child `registry.json` or root entry; normal catalog, release bundle and official-addons allowlist never see `dev`. Packaging/verification/signing skip disabled sources by default; explicit module/registry id still selects one for local authoring.
 
-Developers who need `dev` use a separate feed under their own path:
-`../rook-modules/scripts/build-dev-registry.sh --out DIR` requires an explicit output directory
-outside both source checkouts and never an ancestor of the workspace, `$HOME` or `$TMPDIR`; it
-packs the module (or accepts `--package FILE`) and emits only a standalone root index, child
-registry and package, and `--force` may replace only a recognizable prior developer feed. Point
-the launcher at it explicitly with `--registry DIR/index.json` or `RL_REGISTRY=DIR/index.json`;
-the default index never points at it.
-`../rook-modules/scripts/test-dev-registry.sh` proves the normal root index excludes `dev`, the
-explicit feed contains it, and normal packaging/signing selections skip it.
+Developers use a separate feed: `../rook-modules/scripts/build-dev-registry.sh --out DIR` requires explicit output outside source checkouts, never ancestor of workspace/`$HOME`/`$TMPDIR`; packs module (or `--package FILE`), emits standalone root index, child registry and package; `--force` replaces only recognizable prior developer feed. Point launcher explicitly with `--registry DIR/index.json` or `RL_REGISTRY=DIR/index.json`; default index never points there. `test-dev-registry.sh` proves normal root excludes `dev`, explicit feed contains it, normal packaging/signing skips it.
 
-## Loading and selection
+## Loading, selection, location
 
-1. The launcher reads the index and verifies its signature and freshness.
-2. Each enabled child document is downloaded, checked against the index `sha256` when the index
-   records one, then verified as a signed registry.
-3. A broken child is reported and skipped; remaining sources stay usable.
-4. Entries from all children form one catalog. Duplicate id/version offers must carry the same
-   archive digest; a conflict is refused.
-5. Installing an entry resolves its required dependency ranges across the catalog.
-6. Optional entries are never selected implicitly. `--with id[,id]` selects them explicitly.
-7. An offer whose `platforms` list does not include the current host is hidden from discovery and
-   refused before a package is downloaded. A missing or empty list is universal.
-8. The package is downloaded, checked against `package.sha256`, extracted, checked for a matching
-   manifest id/version, then staged through the same loader and trust gate as a local install.
-9. A bundled module cannot be shadowed. A registry install skips it and reports why.
+1. Read index; verify signature and freshness. 2. Download each enabled child; check index `sha256` when present; verify signed registry. 3. Broken child reported/skipped; remaining sources usable. 4. Entries form one catalog; duplicate id/version offers must share archive digest or conflict is refused. 5. Install resolves required dependency ranges across catalog. 6. Optional entries never implicit; `--with id[,id]` selects. 7. Offer whose `platforms` excludes current host is hidden and refused before download (missing/empty = universal). 8. Download package, check `package.sha256`, extract, check matching manifest id/version, stage through same loader/trust gate as local install. 9. Bundled module cannot be shadowed; registry install skips it and reports why. Highest published version satisfying a range wins; `default`/`group` are presentation metadata only.
 
-The highest published version satisfying a range wins. `default` and `group` are presentation
-metadata; they do not change resolution.
-
-## Published location
-
-The official index is published to the generated `registry` branch and served from
-`https://raw.githubusercontent.com/rookstudio/rook-registry/registry/index.json`. The launcher
-tries `https://cdn.jsdelivr.net/gh/rookstudio/rook-registry@registry/index.json` when that host
-fails. Both are static files; no launcher request uses the GitHub REST API, so discovery does not
-consume API quota. Child document URLs are relative to the index, and official package URLs point
-at immutable assets under `releases/download/<tag>/`.
-
-Neither `index.json`, `relays.json`, `relay-revocations.json`, `recipe-packs/` nor
-`registries/*/registry.json` is committed to `main`: they
-are generated by `scripts/release-registry.sh` on the `registry` branch. `main` holds sources only,
-and CI runs `scripts/gate.sh`, which validates every `source.json` and module entry, runs the
-native `rl module registry check` package gate when staged archives and `RL_BINARY` are present,
-builds each child registry unsigned in a temporary directory when its packages are staged, builds
-the relay
-directory and relay revocation feed unsigned from `relays/source.json` and `relays/revoked.json`,
-and runs the hermetic release harness. The harness signs only a throwaway fixture with generated
-keys and pushes it to a local bare remote; the gate uses no production key, publishes no real
-release, touches no network, and never rewrites tracked files. `scripts/check-quality.py` adds an
-offline audit of source metadata, module entries, the feed pin and the tracked revocation snapshot;
-see [`QUALITY.md`](QUALITY.md) for its scope and the readiness invocation.
+Official index is published to generated `registry` branch at `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/index.json`, falling back to `https://cdn.jsdelivr.net/gh/rookstudio/rook-registry@registry/index.json`. Both static; no launcher request uses GitHub REST API. Child URLs are relative to index; official package URLs point at immutable assets under `releases/download/<tag>/`. `index.json`, `relays.json`, `relay-revocations.json`, `recipe-packs/` and `registries/*/registry.json` are generated on `registry` branch, never `main`; CI `gate.sh` validates sources/entries, runs native `rl module registry check` when staged packages + `RL_BINARY` exist, builds child/relay docs unsigned in temp, runs hermetic harness with throwaway keys/local bare remote (no production key/network/tracked-file writes). `check-quality.py` adds offline metadata/feed/revocation audit ([QUALITY.md](QUALITY.md)).
 
 ## Recipe-pack feed
 
-The optional recipe-pack feed is signed pack data, not a new package kind or registry entry. The
-registry branch publishes it under `recipe-packs/`:
-
-- `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/recipe-packs/index.json`
-- `https://cdn.jsdelivr.net/gh/rookstudio/rook-registry@registry/recipe-packs/index.json`
-
-The directory is flat and carries exactly three kinds of file:
+Signed pack data, not a package kind/registry entry, published under `recipe-packs/` on `registry` branch (`raw.githubusercontent.com/.../recipe-packs/index.json`, jsDelivr mirror):
 
 ```text
-recipe-packs/index.json      ordered {"schema": 1, "packs": [...]} feed index
-recipe-packs/index.sig       base64 DER ECDSA P-256/SHA-256 signature over the exact index bytes
-recipe-packs/<pack>.json     one pack document per index entry
+recipe-packs/index.json      ordered {"schema": 1, "packs": [...]} index
+recipe-packs/index.sig       base64 DER ECDSA P-256/SHA-256 signature over exact index bytes
+recipe-packs/<pack>.json     one pack per index entry
 ```
 
-Every index entry names `id`, `version`, `sha256` (64 lowercase hex) and `file`, where `file` is a
-safe basename equal to `<id>.json`. The signature is produced with the module publisher key and
-verified with [`keys/official-module-public.pem`](../keys/official-module-public.pem), the same
-anchor that verifies module manifests; the feed adds no secret. A launcher verifies `index.sig`
-over the exact `index.json` bytes, then every pack digest, then the pack document's id and version.
-Symlinks, unlisted or missing files, uppercase digests, duplicate ids, unsafe names and a
-non-verifying signature are refused.
+Entry: `id`, `version`, `sha256` (64 lowercase hex), `file` safe basename `<id>.json`. Signature uses module publisher key, verified with `keys/official-module-public.pem` (feed adds no secret). Launcher verifies `index.sig` over exact bytes, every pack digest, then pack id/version; refuses symlinks, unlisted/missing files, uppercase digests, duplicate ids, unsafe names, bad signature. Install directly after audit bootstraps revocation cache: `rl module audit`, `rl feed install --from https://raw.githubusercontent.com/rookstudio/rook-registry/registry/recipe-packs --yes`.
 
-The published feed is installable directly from the registry branch:
+Pin on `main` in `feeds/recipes.json`: `schemaVersion: 1`, `id: "recipes"`, `release` (`rook-modules` tag), `asset` (`recipe-packs-*.tar.gz`), lowercase `sha256` (archive digest published as `.sha256`). `feed-v*` carries only feed; `modules-v*` can carry feed beside module archives. All-zero pin refused by tagged release. Update order: publish feed/modules release, commit real pin, push registry tag. Before release, publisher compares built child registries with live branch: newer version allowed; downgrade or changed digest under same version refused. Release fetches public `https://github.com/rookstudio/rook-modules/releases/download/<tag>/<asset>` with `curl` (no cross-repo token), checks digest, rejects unsafe archive members, extracts to scratch, runs `scripts/verify-pack-feed.py --feed <dir> --public-key keys/official-module-public.pem`, copies only `recipe-packs/` to branch; archive never committed/published here; `--pack-feed-dir <feed>` imports extracted feed offline. Rollback restores previous branch commit including `recipe-packs/` generation; to withdraw a pack publish new modules feed without it, pin new digest, tag new registry release; module revocation remains separate signed `revocations.json`.
 
-```bash
-rl module audit
-rl feed install --from https://raw.githubusercontent.com/rookstudio/rook-registry/registry/recipe-packs --yes
-```
+## Relay directory and revocations
 
-The audit bootstraps the signed revocation cache that pack admission requires on a fresh profile;
-the feed command itself performs no other network request before verifying the feed.
-
-The registry records which immutable modules or feed release asset it publishes in a pin on `main`,
-`feeds/recipes.json`:
-
-```json
-{
-  "schemaVersion": 1,
-  "id": "recipes",
-  "release": "feed-v2026-12-14.6",
-  "asset": "recipe-packs-feed-v2026-12-14.6.tar.gz",
-  "sha256": "fab4152217e8091375e06f793c42ea742d715e4f0faed383e5c322502cfaa262"
-}
-```
-
-`release` is the `rook-modules` tag, `asset` is its `recipe-packs-*.tar.gz` asset, and `sha256` is
-the archive digest published beside the asset as `recipe-packs-<tag>.tar.gz.sha256`. A `feed-v*`
-release carries only the feed; a `modules-v*` release can carry the feed beside the module archives.
-An all-zero pin is refused by a tagged release; the current commit pins the real feed. Update order
-is: publish the feed (or modules) release, commit the real pin, then push the registry tag. Before
-creating the release, the publisher also compares the built child registries with the live
-`registry` branch: a module may move to a newer version, but a downgrade or a changed package digest
-under the same version is refused. The release fetches the public
-`https://github.com/rookstudio/rook-modules/releases/download/<tag>/<asset>` URL with `curl` (the
-registry workflow token needs no access to `rook-modules`), checks the archive digest, rejects
-unsafe archive members, extracts to a scratch directory, runs
-`scripts/verify-pack-feed.py --feed <dir> --public-key keys/official-module-public.pem`, and copies
-only `recipe-packs/` to the branch. The archive is never committed or published by this repository,
-and `--pack-feed-dir <feed>` imports an already extracted feed for an offline release.
-
-Rollback restores the previous `registry` branch commit, including its `recipe-packs/` generation.
-To withdraw a pack, publish a new modules feed without it, pin the new digest, and tag a new
-registry release; revocation of modules remains the separate signed `revocations.json` feed.
-
-## Relay directory
-
-The release also publishes a signed netplay relay directory at `relays.json`, next to `index.json`
-and `revocations.json` on the `registry` branch:
-
-- `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/relays.json`
-- `https://cdn.jsdelivr.net/gh/rookstudio/rook-registry@registry/relays.json`
-
-The directory is empty unless operators add relays. The tracked source is `relays/source.json`:
-
-```json
-{
-  "ttlDays": 30,
-  "relays": []
-}
-```
-
-`relays` is required and carries at most 16 entries. Each entry has an absolute `http` or `https`
-`url` with a host, no credentials, no whitespace or control characters, and at most 512 characters;
-`region` and `contact` are optional hints of at most 64 characters without control characters.
-Duplicate URLs are refused. The default publication is therefore an empty but signed document.
-`ttlDays` is the default validity window; `--expires-days` overrides it for one build.
-
-An entry looks like this:
-
-```json
-{ "url": "https://relay.example/", "region": "eu-west", "contact": "ops@example" }
-```
-
-The document has kind `rook-relay-directory`, `schemaVersion` 1, `issuedAt` and `expiresAt` in the
-invariant UTC `O` form `YYYY-MM-DDTHH:MM:SS.fffffffZ` (seven fractional digits), the `relays`
-array, `signatureAlgorithm` `ES256`, and a base64url `signature`. The signature covers UTF-8 bytes
-with `\n` line endings:
+Signed netplay relay directory at `relays.json` (`raw.githubusercontent.com/.../relays.json`, jsDelivr mirror); empty unless operators add relays. Source `relays/source.json`: `{ "ttlDays": 30, "relays": [] }`. `relays` required, ≤16 entries; each absolute `http`/`https` URL with host, no credentials/whitespace/control chars, ≤512 chars; optional `region`/`contact` ≤64 chars without control chars; duplicate URLs refused. Default publication is empty signed doc; `ttlDays` default validity, `--expires-days` overrides one build. Entry `{ "url": "https://relay.example/", "region": "eu-west", "contact": "ops@example" }`. Document kind `rook-relay-directory`, `schemaVersion` 1, `issuedAt`/`expiresAt` invariant UTC `O` with seven fractional digits + `Z`, `relays`, `signatureAlgorithm` `ES256`, base64url signature over UTF-8 `\n` lines:
 
 ```text
 rook-relay-directory
@@ -234,45 +77,9 @@ contact=<contact-or-empty>
 ...
 ```
 
-Relays stay in source order and every field is bound; an absent region or contact is empty. The
-signature is the raw 64-byte IEEE-P1363 `r||s` value encoded as base64url (not DER).
-`scripts/build-relay-directory.py` validates the source, writes the document, signs it with an
-ECDSA P-256/SHA-256 key, and verifies the produced signature when given `--public-key`.
-`scripts/release-registry.sh` signs with the registry key by default, accepts
-`--relay-key`/`--relay-public-key` overrides, verifies before publishing, copies the document to
-the `registry` branch, and prints both URLs. If `relays/source.json` is absent the release skips the
-relay document with a warning instead of failing.
+Source order and every field bound; absent region/contact empty; signature raw 64-byte IEEE-P1363 `r||s` base64url (not DER). `build-relay-directory.py` validates/signs/verifies with `--public-key`; `release-registry.sh` signs with registry key by default, accepts `--relay-key`/`--relay-public-key`, verifies before publishing, copies both docs to branch and prints URLs; absent source skips with warning. This is data for launcher verifier `NetplayRelayDirectory`; publishing does not claim a live relay.
 
-This document is data for the launcher-side verifier in `rook-modules`
-(`NetplayRelayDirectory`); publishing it does not claim a live relay.
-
-## Relay revocations
-
-The release also publishes a signed relay revocation feed at `relay-revocations.json`, next to
-`relays.json` on the `registry` branch:
-
-- `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/relay-revocations.json`
-- `https://cdn.jsdelivr.net/gh/rookstudio/rook-registry@registry/relay-revocations.json`
-
-The feed is empty unless operators withdraw relays. The tracked source is `relays/revoked.json`:
-
-```json
-{
-  "ttlDays": 30,
-  "revoked": []
-}
-```
-
-`revoked` is required and carries at most 64 entries. Each entry is an absolute `http` or `https`
-URL with a host, no credentials, no whitespace or control characters, and at most 512 characters.
-Duplicate URLs and unknown source fields are refused. The default publication is therefore an
-empty but signed document: an empty revocation set still publishes a signed feed.
-`ttlDays` is the default validity window; `--expires-days` overrides it for one build.
-
-The document has kind `rook-relay-revocations`, `schemaVersion` 1, `issuedAt` and `expiresAt` in
-the invariant UTC `O` form `YYYY-MM-DDTHH:MM:SS.fffffffZ` (seven fractional digits), the `revoked`
-array, `signatureAlgorithm` `ES256`, and a base64url `signature`. The signature covers UTF-8 bytes
-with `\n` line endings:
+Relay revocations at `relay-revocations.json` (same hosts); source `relays/revoked.json`: `{ "ttlDays": 30, "revoked": [] }`; `revoked` required, ≤64 absolute `http`/`https` URLs with host, no credentials/whitespace/control chars, ≤512 chars; duplicates/unknown source fields refused; empty set still publishes signed feed. Document kind `rook-relay-revocations`, `schemaVersion` 1, same UTC `O` timestamps, `revoked`, `ES256`, base64url signature over:
 
 ```text
 rook-relay-revocations
@@ -283,54 +90,12 @@ revoked=<url>
 ...
 ```
 
-URLs stay in source order (`revoked` in the JSON document mirrors that order) and every entry is
-bound. The signature is the raw 64-byte IEEE-P1363 `r||s` value encoded as base64url (not DER).
-`scripts/build-relay-revocations.py` validates the source, writes the document, signs it with an
-ECDSA P-256/SHA-256 key, and verifies the produced signature when given `--public-key`.
-`scripts/release-registry.sh` signs with the registry key by default, accepts
-`--relay-key`/`--relay-public-key` overrides, verifies before publishing, copies the document to
-the `registry` branch, and prints both URLs. If `relays/revoked.json` is absent the release skips
-the feed with a warning instead of failing.
+URLs in source order, each bound; raw 64-byte IEEE-P1363 `r||s` base64url (not DER). `build-relay-revocations.py` validates/signs/verifies; release signs with registry key or relay overrides, verifies, copies and prints URLs; absent source skips with warning. Data for launcher verifier `NetplayRelayRevocations`; empty feed revokes nothing and publication does not claim a live revocation.
 
-This document is data for the launcher-side verifier in `rook-modules`
-(`NetplayRelayRevocations`); an empty feed revokes nothing and publishing it does not claim a live
-revocation.
+## Trust, per-game repos, account providers
 
-## Trust
+Index/child registries use dedicated registry ECDSA P-256/SHA-256 key; module manifests use separate module anchor. Launcher embeds both official public keys ([`keys/official-registry-public.pem`](../keys/official-registry-public.pem), SHA-256 `a22393037c961f0c3066d21d07c73ad275f1a38e30c1a3b7bdc5b245454e7f6f`), so default installs verify the official release. `RL_REGISTRY_TRUST_KEY` or deployment trust-key file replaces anchor for another publisher. Pinned trust requires signed/fresh documents; permissive trust (default) accepts unsigned with warning. Community sources added via another index are not implicitly trusted. Launcher caches each document for five minutes; on network failure uses cached doc within `RL_MODULE_REVOCATION_GRACE_DAYS` (30 days default); `--refresh` bypasses fresh cache; CDN mirror consulted only after canonical host failure; cached verified copy wins over both.
 
-The index and child registries use the dedicated registry ECDSA P-256/SHA-256 key; module
-manifests use the separate module anchor. The launcher embeds both official public keys
-([`keys/official-registry-public.pem`](../keys/official-registry-public.pem), SHA-256
-`a22393037c961f0c3066d21d07c73ad275f1a38e30c1a3b7bdc5b245454e7f6f`), so a default installation
-verifies the official release. `RL_REGISTRY_TRUST_KEY` or a deployment trust-key file replaces the
-anchor for another publisher. Under pinned trust every document must be signed and fresh; under
-permissive trust, the default, an unsigned document is accepted with a warning. Community sources
-can be added through another index; they are not implicitly trusted.
+Each game/provider repo owns module source, tests, release archive and generated child `registry.json`, publishing `<module>-<version>.tar.gz`, its own signed `registry.json` (one or more entries), optionally release note with archive SHA-256. Central `rook-registry` keeps a staging copy of each official child entry to build/sign root index without cloning every publisher; when a package changes update both publisher child output and central staging entry. Moving a game to another host/repo changes one URL in central index, no launcher code.
 
-The launcher caches each index and child document under its cache directory for five minutes. On a
-network failure it uses the cached document while it remains inside
-`RL_MODULE_REVOCATION_GRACE_DAYS` (30 days by default); pass `--refresh` to bypass a fresh cache.
-The CDN mirror is consulted only after the canonical host fails; a cached verified copy wins over
-both.
-
-## Per-game repositories
-
-Each game or provider repository owns its module source, tests, release archive and generated child
-`registry.json`. It publishes:
-
-- `<module>-<version>.tar.gz`;
-- its own signed `registry.json` containing one or more entries;
-- optionally a release note with the archive SHA-256.
-
-The central `rook-registry` repository keeps a staging copy of each official child entry so it can
-build and sign the root index without cloning every publisher. When a package changes, update both
-the publisher's child output and the central staging entry. Moving a game to another host or
-repository changes one URL in the central index; no launcher code changes.
-
-## Account providers
-
-Microsoft and Ely.by are independent identity providers, not games. Both are optional entries in
-the official `accounts` child registry published by
-[`rook-modules`](https://github.com/rookstudio/rook-modules). The base launcher bundles neither;
-a user installs the provider they want. Community publishers can still host other providers under
-their own `tier: community` registries.
+Microsoft and Ely.by are independent identity providers, not games; both are optional entries in official `accounts` child registry published by [`rook-modules`](https://github.com/rookstudio/rook-modules). Base launcher bundles neither; user installs wanted provider. Community publishers may host others under `tier: community` registries.

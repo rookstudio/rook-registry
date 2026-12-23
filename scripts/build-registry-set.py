@@ -21,26 +21,14 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from _registry_common import canonical_index, csharp_timestamp, openssl, registry_text
+
 INDEX_KIND = "re.module-registry-index"
 INDEX_SCHEMA = 2
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
 _SHA256 = re.compile(r"^[0-9A-Fa-f]{64}$")
-
-
-def _text(value, label: str, maximum: int, *, required: bool = False) -> None:
-    if value is None:
-        if required:
-            raise SystemExit(f"{label} is required")
-        return
-    if not isinstance(value, str) or len(value) > maximum or any(
-        character in "\t\r\n" or ord(character) < 0x20 or ord(character) == 0x7F
-        for character in value
-    ):
-        raise SystemExit(f"{label} is not safe text of at most {maximum} characters")
-    if required and not value.strip():
-        raise SystemExit(f"{label} must not be empty")
 
 
 def validate_entry(entry: dict) -> None:
@@ -50,11 +38,11 @@ def validate_entry(entry: dict) -> None:
         raise SystemExit("index entry must carry exactly the registry routing fields")
     if not isinstance(entry["id"], str) or not _SAFE_ID.fullmatch(entry["id"]):
         raise SystemExit(f"registry id {entry['id']!r} is not a safe id")
-    _text(entry["displayName"], f"registry '{entry['id']}' displayName", 120, required=True)
-    _text(entry["url"], f"registry '{entry['id']}' url", 2048, required=True)
+    registry_text(entry["displayName"], f"registry '{entry['id']}' displayName", 120, required=True)
+    registry_text(entry["url"], f"registry '{entry['id']}' url", 2048, required=True)
     if not (entry["url"].startswith(("https://", "http://", "file://")) or "://" not in entry["url"]):
         raise SystemExit(f"registry '{entry['id']}' url must be http(s), file or relative")
-    _text(entry["publisher"], f"registry '{entry['id']}' publisher", 120, required=True)
+    registry_text(entry["publisher"], f"registry '{entry['id']}' publisher", 120, required=True)
     if entry["tier"] not in ("official", "community"):
         raise SystemExit(f"registry '{entry['id']}' tier must be official or community")
     if not isinstance(entry["sha256"], str) or not _SHA256.fullmatch(entry["sha256"]):
@@ -64,55 +52,19 @@ def validate_entry(entry: dict) -> None:
         not isinstance(tag, str) or not _TAG.fullmatch(tag) for tag in entry["tags"]
     ):
         raise SystemExit(f"registry '{entry['id']}' tags must be at most 16 lower-case tags")
-    _text(entry["homepage"], f"registry '{entry['id']}' homepage", 2048)
-
-
-def csharp_timestamp(value: datetime) -> str:
-    value = value.astimezone(timezone.utc)
-    return value.strftime("%Y-%m-%dT%H:%M:%S") + f".{value.microsecond:06d}0+00:00"
-
-
-def canonical_index(document: dict) -> bytes:
-    lines = [
-        document["kind"],
-        str(document["schemaVersion"]),
-        document["name"],
-        csharp_timestamp(datetime.fromisoformat(document["issuedAt"].replace("Z", "+00:00"))),
-        csharp_timestamp(datetime.fromisoformat(document["expiresAt"].replace("Z", "+00:00"))),
-    ]
-    registries = sorted(document["registries"], key=lambda entry: entry["id"])
-    for entry in registries:
-        values = [
-            entry["id"],
-            entry["displayName"],
-            entry["url"],
-            entry["publisher"],
-            entry["tier"],
-            (entry.get("sha256") or "").lower(),
-            ",".join(sorted(entry.get("tags") or [])),
-            entry.get("homepage") or "",
-        ]
-        for value in values:
-            if "\t" in value or "\n" in value or "\r" in value:
-                raise SystemExit(f"registry {entry['id']} contains a tab or newline")
-        lines.append("\t".join(values))
-    return ("\n".join(lines) + "\n").encode("utf-8")
+    registry_text(entry["homepage"], f"registry '{entry['id']}' homepage", 2048)
 
 
 def sign(document: dict, key: str | None) -> None:
     if not key:
         document["signature"] = None
         return
-    result = subprocess.run(
+    signed = openssl(
         ["openssl", "dgst", "-sha256", "-sign", key],
-        input=canonical_index(document),
-        check=False,
-        capture_output=True,
+        canonical_index(document, validate_safe_text=True),
+        error="openssl signing failed",
     )
-    if result.returncode != 0:
-        sys.stderr.write(result.stderr.decode("utf-8", "replace"))
-        raise SystemExit("openssl signing failed")
-    document["signature"] = base64.b64encode(result.stdout).decode("ascii")
+    document["signature"] = base64.b64encode(signed).decode("ascii")
 
 
 def main() -> int:
@@ -263,8 +215,8 @@ def main() -> int:
         "schemaVersion": INDEX_SCHEMA,
         "kind": INDEX_KIND,
         "name": args.name,
-        "issuedAt": csharp_timestamp(issued),
-        "expiresAt": csharp_timestamp(expires),
+        "issuedAt": csharp_timestamp(issued, "+00:00"),
+        "expiresAt": csharp_timestamp(expires, "+00:00"),
         "registries": entries,
         "signatureAlgorithm": "ecdsa-p256-sha256",
     }

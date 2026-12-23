@@ -15,16 +15,15 @@ digest is refused. Run it before a registry release copies the feed to the ``reg
 from __future__ import annotations
 
 import argparse
-import base64
 import binascii
 import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
+
+from _registry_common import decode_base64_strict, verify_der_signature
 
 SCHEMA = 1
 MAX_PACKS = 1024
@@ -195,29 +194,18 @@ def verify_signature(feed: Path, public_key: Path) -> None:
     if any(character.isspace() for character in stripped):
         fail("index.sig is not a single base64 value")
     try:
-        signature = base64.b64decode(stripped, validate=True)
+        signature = decode_base64_strict(stripped)
     except (ValueError, binascii.Error) as error:
         fail(f"index.sig is not valid base64: {error}")
     if not signature:
         fail("index.sig decodes to an empty signature")
     if not public_key.is_file():
         fail(f"public key {public_key} is missing")
-    with tempfile.TemporaryDirectory() as directory:
-        signature_file = Path(directory) / "index.sig.der"
-        signature_file.write_bytes(signature)
-        result = subprocess.run(
-            [
-                "openssl",
-                "dgst",
-                "-sha256",
-                "-verify",
-                str(public_key),
-                "-signature",
-                str(signature_file),
-                str(feed / "index.json"),
-            ],
-            capture_output=True,
-        )
+    try:
+        index_bytes = (feed / "index.json").read_bytes()
+    except OSError as error:
+        fail(f"index.sig does not verify over the exact index bytes: {error}")
+    result = verify_der_signature(public_key, index_bytes, signature)
     if result.returncode != 0:
         detail = result.stderr.decode("utf-8", "replace").strip()
         fail(f"index.sig does not verify over the exact index bytes{': ' + detail if detail else ''}")

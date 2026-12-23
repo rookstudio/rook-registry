@@ -7,15 +7,13 @@ public key, and the signature over `rook.module.revocation.v2\\n` + unsigned bod
 """
 from __future__ import annotations
 
-import base64
 import hashlib
 import json
-import os
 import re
-import subprocess
 import sys
-import tempfile
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
+
+from _registry_common import decode_base64_strict, run_openssl, verify_der_signature
 
 PATH, PUBLIC_KEY = sys.argv[1:3]
 ALGORITHM = "ecdsa-p256-sha256"
@@ -120,33 +118,23 @@ full = head + f",\"signature\":{q(signature)}".encode("utf-8") + tail
 if raw != full:
     fail("JSON bytes are not the exact canonical schema-2 document")
 
-public_der = subprocess.run(
+public_der_result = run_openssl(
     ["openssl", "pkey", "-pubin", "-in", PUBLIC_KEY, "-outform", "DER"],
-    capture_output=True,
 )
-if public_der.returncode != 0:
+if public_der_result.returncode != 0:
     fail("cannot read public key")
-fingerprint = hashlib.sha256(public_der.stdout).hexdigest()
+fingerprint = hashlib.sha256(public_der_result.stdout).hexdigest()
 if fingerprint != signer:
     fail(f"signer {signer} does not match public key fingerprint {fingerprint}")
 try:
-    decoded = base64.b64decode(signature, validate=True)
+    decoded = decode_base64_strict(signature)
 except ValueError as error:
     fail(f"signature is not valid base64: {error}")
-with tempfile.NamedTemporaryFile(delete=False) as canonical:
-    canonical.write(b"rook.module.revocation.v2\n" + unsigned)
-    canonical_path = canonical.name
-with tempfile.NamedTemporaryFile(delete=False) as sig:
-    sig.write(decoded)
-    sig_path = sig.name
-try:
-    result = subprocess.run(
-        ["openssl", "dgst", "-sha256", "-verify", PUBLIC_KEY, "-signature", sig_path, canonical_path],
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        fail("signature verification failed")
-finally:
-    os.unlink(canonical_path)
-    os.unlink(sig_path)
+result = verify_der_signature(
+    PUBLIC_KEY,
+    b"rook.module.revocation.v2\n" + unsigned,
+    decoded,
+)
+if result.returncode != 0:
+    fail("signature verification failed")
 print(f"verify-revocation-v2: domain {domain} sequence {sequence} OK")

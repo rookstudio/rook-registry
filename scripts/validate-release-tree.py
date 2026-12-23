@@ -13,11 +13,16 @@ import base64
 import hashlib
 import json
 import re
-import subprocess
 import sys
-import tempfile
-from datetime import datetime, timezone
 from pathlib import Path
+
+from _registry_common import (
+    canonical_index,
+    canonical_timestamp as csharp_timestamp,
+    decode_base64_strict,
+    raw_to_der,
+    verify_der_signature,
+)
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _INDEX_KIND = "re.module-registry-index"
@@ -34,11 +39,6 @@ def fail(message: str) -> None:
 
 def canonical_path(value: str) -> Path:
     return Path(value).resolve()
-
-
-def csharp_timestamp(value: str) -> str:
-    moment = datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
-    return moment.strftime("%Y-%m-%dT%H:%M:%S") + f".{moment.microsecond:06d}0+00:00"
 
 
 def canonical_registry(document: dict) -> bytes:
@@ -82,53 +82,6 @@ def canonical_registry(document: dict) -> bytes:
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
-def canonical_index(document: dict) -> bytes:
-    lines = [
-        document["kind"],
-        str(document["schemaVersion"]),
-        document["name"],
-        csharp_timestamp(document["issuedAt"]),
-        csharp_timestamp(document["expiresAt"]),
-    ]
-    for entry in sorted(document["registries"], key=lambda item: item["id"]):
-        lines.append(
-            "\t".join(
-                [
-                    entry["id"],
-                    entry["displayName"],
-                    entry["url"],
-                    entry["publisher"],
-                    entry["tier"],
-                    entry.get("sha256").lower(),
-                    ",".join(sorted(entry.get("tags") or [])),
-                    entry.get("homepage") or "",
-                ]
-            )
-        )
-    return ("\n".join(lines) + "\n").encode("utf-8")
-
-
-def der_length(length: int) -> bytes:
-    if length < 0x80:
-        return bytes([length])
-    encoded = length.to_bytes((length.bit_length() + 7) // 8, "big")
-    return bytes([0x80 | len(encoded)]) + encoded
-
-
-def raw_to_der(signature: bytes) -> bytes:
-    if len(signature) != 64:
-        raise ValueError("signature is neither DER nor a 64-byte P-1363 value")
-
-    def integer(raw: bytes) -> bytes:
-        raw = raw.lstrip(b"\x00") or b"\x00"
-        if raw[0] & 0x80:
-            raw = b"\x00" + raw
-        return b"\x02" + der_length(len(raw)) + raw
-
-    body = integer(signature[:32]) + integer(signature[32:])
-    return b"\x30" + der_length(len(body)) + body
-
-
 def verify_signature(document: dict, canonical: bytes, public_key: Path, label: str) -> None:
     if document.get("signatureAlgorithm") != _ALGORITHM:
         fail(f"{label}: signatureAlgorithm must be {_ALGORITHM}")
@@ -136,36 +89,20 @@ def verify_signature(document: dict, canonical: bytes, public_key: Path, label: 
     if not isinstance(signature_text, str) or not signature_text.strip():
         fail(f"{label}: signature is missing")
     try:
-        signature = base64.b64decode(signature_text.strip(), validate=True)
+        signature = decode_base64_strict(signature_text.strip())
         if len(signature) == 64:
-            signature = raw_to_der(signature)
+            signature = raw_to_der(
+                signature,
+                length_error="signature is neither DER nor a 64-byte P-1363 value",
+            )
     except (ValueError, base64.binascii.Error) as error:
         fail(f"{label}: signature is not valid base64: {error}")
-    with tempfile.TemporaryDirectory(prefix="rook-release-tree-verify-") as temporary:
-        directory = Path(temporary)
-        signature_path = directory / "signature.der"
-        canonical_path = directory / "canonical.txt"
-        signature_path.write_bytes(signature)
-        canonical_path.write_bytes(canonical)
-        result = subprocess.run(
-            [
-                "openssl",
-                "dgst",
-                "-sha256",
-                "-verify",
-                str(public_key),
-                "-signature",
-                str(signature_path),
-                str(canonical_path),
-            ],
-            capture_output=True,
-            check=False,
+    result = verify_der_signature(public_key, canonical, signature)
+    if result.returncode != 0:
+        fail(
+            f"{label}: signature does not verify under {public_key}: "
+            + result.stderr.decode("utf-8", "replace").strip()
         )
-        if result.returncode != 0:
-            fail(
-                f"{label}: signature does not verify under {public_key}: "
-                + result.stderr.decode("utf-8", "replace").strip()
-            )
 
 
 def load_source(source_path: Path) -> tuple[dict, bool]:

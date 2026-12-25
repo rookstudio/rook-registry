@@ -12,6 +12,7 @@
   "default": true,
   "group": "games",
   "tags": [
+    "steam-app.294100",
     "mods",
     "load-order",
     "workshop",

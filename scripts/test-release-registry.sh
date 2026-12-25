@@ -271,7 +271,7 @@ cat > "$revoked_input" <<JSON
     "id": "alpha",
     "version": "1.0.0",
     "sha256": "$revoked_sha",
-    "reason": "release harness withdrawal"
+    "reason": "release harness withdrawal — 撤回"
   }
 ]
 JSON
@@ -799,7 +799,7 @@ def canonical_registry(document):
 
 def canonical_revocations(document):
     def q(value):
-        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        return json.dumps(value, ensure_ascii=True, separators=(",", ":"))
     entries = ",".join(
         "{" + f'"id":{q(e["id"])},"reason":{q(e["reason"])},"sha256":{q(e["sha256"]) if e.get("sha256") is not None else "null"},"version":{q(e["version"]) if e.get("version") is not None else "null"}' + "}"
         for e in document["revoked"]
@@ -918,6 +918,7 @@ def load(relative):
 index = load("index.json")
 if index is not None:
     check(index.get("kind") == "re.module-registry-index", "index has the wrong kind")
+    check(index.get("schemaVersion") == 2, "index must use schema 2")
     check(index.get("signatureAlgorithm") == "ecdsa-p256-sha256",
           "index uses an unexpected signature algorithm")
     verify("index.json", index, canonical_index(index), registry_key, raw_p1363=False)
@@ -962,6 +963,8 @@ for child_path in child_paths:
 
 revocations = load("revocations.json")
 if revocations is not None:
+    check(revocations.get("schemaVersion") == 2, "revocations must use schema 2")
+    check(revocations.get("domain") == "rook", "revocations must use canonical domain rook")
     check(revocations.get("kind") == "re.module-revocations",
           "revocations has the wrong kind")
     verify("revocations.json", revocations, canonical_revocations(revocations),

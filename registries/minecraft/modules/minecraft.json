@@ -17,6 +17,7 @@
   "default": true,
   "group": "games",
   "tags": [
+    "accepts.minecraft-session",
     "java",
     "mods",
     "packs"

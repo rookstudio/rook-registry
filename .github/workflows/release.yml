@@ -143,12 +143,14 @@ jobs:
           except (OSError, ValueError) as error:
               sys.exit(f"preflight: revocations.json is invalid: {error}")
 
-          required = ("domain", "sequence", "signer", "kind", "schemaVersion", "issuedAt", "expiresAt", "revoked", "signature")
+          required = ("domain", "sequence", "signer", "kind", "schemaVersion", "issuedAt", "expiresAt", "revoked", "signature", "signatureAlgorithm")
           missing = [name for name in required if name not in document]
           if missing:
               sys.exit("preflight: revocations.json is missing " + ", ".join(missing))
           if document.get("schemaVersion") != 2:
               sys.exit("preflight: revocations.json schemaVersion must be 2")
+          if document.get("signatureAlgorithm") != "ecdsa-p256-sha256":
+              sys.exit("preflight: revocations.json signatureAlgorithm must be ecdsa-p256-sha256")
           if not isinstance(document.get("signature"), str) or not document["signature"]:
               sys.exit("preflight: revocations.json must carry a schema-2 signature")
           PY

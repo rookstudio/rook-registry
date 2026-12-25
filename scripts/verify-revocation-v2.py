@@ -7,6 +7,8 @@ public key, and the signature over `rook.module.revocation.v2\\n` + unsigned bod
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import json
 import re
@@ -18,13 +20,61 @@ from _registry_common import decode_base64_strict, run_openssl, verify_der_signa
 PATH, PUBLIC_KEY = sys.argv[1:3]
 ALGORITHM = "ecdsa-p256-sha256"
 KIND = "re.module-revocations"
+MAX_DOCUMENT_BYTES = 512 * 1024
+MAX_REASON_LENGTH = 512
+MAX_SIGNATURE_LENGTH = 512
+MAX_ENTRIES = 512
 
 def fail(message: str) -> None:
     sys.stderr.write(f"verify-revocation-v2: {message}\n")
     raise SystemExit(1)
 
+
+def is_identifier(value: str, maximum: int = 128) -> bool:
+    if not isinstance(value, str) or not value or len(value) > maximum:
+        return False
+    if not ("a" <= value[0] <= "z"):
+        return False
+    after_separator = False
+    for character in value[1:]:
+        if ("a" <= character <= "z") or ("0" <= character <= "9"):
+            after_separator = False
+        elif character in "./-":
+            if after_separator:
+                return False
+            after_separator = True
+        else:
+            return False
+    return not after_separator
+
+
+def is_version(value: str) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) <= 64
+        and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", value) is not None
+    )
+
+
+def required_text(value: str, maximum: int) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    if len(value.encode("utf-16-be")) // 2 > maximum:
+        return False
+    return not any(ord(character) < 0x20 or 0x7F <= ord(character) <= 0x9F for character in value)
+
+
+def ordinal(value: str) -> bytes:
+    return value.encode("utf-16-be")
+
 try:
     raw = open(PATH, "rb").read()
+    if len(raw) > MAX_DOCUMENT_BYTES:
+        fail(f"document exceeds the {MAX_DOCUMENT_BYTES}-byte bound")
     document = json.loads(raw.decode("utf-8"))
 except (OSError, UnicodeDecodeError, ValueError) as error:
     fail(str(error))
@@ -38,11 +88,11 @@ if document["schemaVersion"] != 2 or isinstance(document["schemaVersion"], bool)
 if document["kind"] != KIND:
     fail("wrong kind")
 domain = document["domain"]
-if not isinstance(domain, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,127}", domain):
+if not is_identifier(domain):
     fail("invalid domain")
 sequence = document["sequence"]
-if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 1:
-    fail("sequence must be a positive integer")
+if isinstance(sequence, bool) or not isinstance(sequence, int) or not 1 <= sequence <= (1 << 63) - 1:
+    fail("sequence must be a positive 64-bit integer")
 if document["signatureAlgorithm"] != ALGORITHM:
     fail("unsupported signatureAlgorithm")
 signer = document["signer"]
@@ -51,6 +101,8 @@ if not isinstance(signer, str) or not re.fullmatch(r"[0-9a-f]{64}", signer):
 signature = document["signature"]
 if not isinstance(signature, str) or not signature:
     fail("signature is required for schema 2")
+if len(signature) > MAX_SIGNATURE_LENGTH:
+    fail("signature exceeds the 512-character bound")
 
 def parse_timestamp(value):
     if not isinstance(value, str):
@@ -71,28 +123,33 @@ if expires <= issued:
 revoked = document["revoked"]
 if not isinstance(revoked, list):
     fail("revoked must be an array")
-if len(revoked) > 512:
-    fail("revoked exceeds 512 entries")
+if len(revoked) > MAX_ENTRIES:
+    fail(f"revoked exceeds {MAX_ENTRIES} entries")
 allowed_entry = {"id", "reason", "sha256", "version"}
 previous = None
 for item in revoked:
     if not isinstance(item, dict) or set(item) != allowed_entry:
         fail("each revoked entry must carry exactly id, reason, sha256 and version")
-    if not isinstance(item["id"], str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,127}", item["id"]):
+    if not is_identifier(item["id"]):
         fail("invalid revoked id")
-    if not isinstance(item["reason"], str) or not item["reason"].strip() or len(item["reason"]) > 512 or any(ord(c) < 0x20 or c == "\x7f" for c in item["reason"]):
+    if not required_text(item["reason"], MAX_REASON_LENGTH):
         fail("invalid revoked reason")
-    if item["version"] is not None and (not isinstance(item["version"], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", item["version"])):
+    if item["version"] is not None and not is_version(item["version"]):
         fail("invalid revoked version")
     if item["sha256"] is not None and (not isinstance(item["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", item["sha256"])):
         fail("invalid revoked sha256")
-    key = (item["id"], item["version"] or "", item["sha256"] or "", item["reason"])
+    key = (
+        ordinal(item["id"]),
+        ordinal(item["version"] or ""),
+        ordinal(item["sha256"] or ""),
+        ordinal(item["reason"]),
+    )
     if previous is not None and key <= previous:
         fail("revoked entries are not in canonical sorted unique order")
     previous = key
 
 def q(value):
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(value, ensure_ascii=True, separators=(",", ":"))
 
 def body_parts() -> tuple[bytes, bytes]:
     entries = ",".join(
@@ -128,8 +185,10 @@ if fingerprint != signer:
     fail(f"signer {signer} does not match public key fingerprint {fingerprint}")
 try:
     decoded = decode_base64_strict(signature)
-except ValueError as error:
+except (ValueError, binascii.Error) as error:
     fail(f"signature is not valid base64: {error}")
+if base64.b64encode(decoded).decode("ascii") != signature:
+    fail("signature is not canonical base64")
 result = verify_der_signature(
     PUBLIC_KEY,
     b"rook.module.revocation.v2\n" + unsigned,

@@ -10,7 +10,8 @@
   "dependencies": [],
   "optional": true,
   "default": false,
-  "group": "providers",
+  "group": "stores",
+  "triggers": ["app-installed:steam"],
   "tags": [
     "steam",
     "workshop",

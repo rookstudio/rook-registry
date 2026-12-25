@@ -21,6 +21,9 @@
   "default": false,
   "group": "providers",
   "tags": [
+    "steam-app.3241660",
+    "steam-app.892970",
+    "steam-app.1966720",
     "game-packs",
     "bepinex",
     "thunderstore",

@@ -1,3 +1,5 @@
+Status: current · Owner: rook-registry · Read next: [publisher guide](../README.md)
+
 # Registry documents and signatures
 
 Launcher reads a signed root **index** (`re.module-registry-index`, schema 2) containing no module metadata/package bytes; it routes discovery to independently published child registries (`re.module-registry`, schema 3).
@@ -35,6 +37,21 @@ Entries ordered by `id` then `version`; dependencies by id then range; tags/plat
 `triggers`: optional bounded closed vocabulary of lower-case `namespace:name` (`app-installed:discord`, `app-installed:epic`, `app-installed:steam`), ≤8 unique tokens ≤64 chars, ordinal order. Advisory discovery only: host may suggest when local detector sees the app; triggers never supply paths/commands/scripts or authorize install/execution.
 
 `kind`: `game`, `extension` or `assets`. `assets` is a data-only theme/locale archive with no assembly/`module.json`; launcher still verifies registry signature + `package.sha256`, then routes to asset installer. Asset entries may not declare dependencies and are never mixed with executable modules in one install resolution.
+
+## Discovery links
+
+Use signed **module** `tags` for optional discovery. Each tag is at most 32 characters;
+use lowercase letters, digits, dots and hyphens, starting with a letter. Matches are exact.
+
+- `<identity-kind>.<value>` associates a game or extension with a store card, e.g. `steam-app.548430`.
+- `game.<module-id>` targets a game module without requiring it to be installed.
+- A consumer declares `accepts.<key>` and independent extensions declare `provides.<key>`.
+  For example, `accepts.minecraft-session` matches both sign-in extensions without listing either by name.
+- A required `dependencies` edge already connects an extension to its game. Do not duplicate it
+  in tags. Sharing a dependency does not make two modules compatible.
+
+These are suggestions, not install instructions or evidence of runtime authority. A user selects
+an optional module; only required dependencies enter the resolver automatically.
 
 ## Developer-only sources
 

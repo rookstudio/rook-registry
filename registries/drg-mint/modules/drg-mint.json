@@ -7,7 +7,12 @@
   "package": {
     "url": "packages/drg-mint-0.1.0-pre.tar.gz"
   },
-  "dependencies": [],
+  "dependencies": [
+    {
+      "id": "drg",
+      "range": "*"
+    }
+  ],
   "optional": true,
   "default": false,
   "group": "providers",

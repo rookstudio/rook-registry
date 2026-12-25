@@ -69,20 +69,75 @@ from pathlib import Path
 
 key, public_key, out, domain, sequence_text, issued_at, expires_days, revoked_path = sys.argv[1:9]
 
-if not isinstance(domain, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._/-]{0,127}", domain):
+MAX_DOCUMENT_BYTES = 512 * 1024
+MAX_REASON_LENGTH = 512
+MAX_ENTRIES = 512
+
+
+def is_identifier(value: str, maximum: int = 128) -> bool:
+    if not isinstance(value, str) or not value or len(value) > maximum:
+        return False
+    if not ("a" <= value[0] <= "z"):
+        return False
+    after_separator = False
+    for character in value[1:]:
+        if ("a" <= character <= "z") or ("0" <= character <= "9"):
+            after_separator = False
+        elif character in "./-":
+            if after_separator:
+                return False
+            after_separator = True
+        else:
+            return False
+    return not after_separator
+
+
+def is_version(value: str) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) <= 64
+        and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", value) is not None
+    )
+
+
+def required_text(value: str, maximum: int) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    if len(value.encode("utf-16-be")) // 2 > maximum:
+        return False
+    return not any(ord(character) < 0x20 or 0x7F <= ord(character) <= 0x9F for character in value)
+
+
+def ordinal(value: str) -> bytes:
+    return value.encode("utf-16-be")
+
+
+if not is_identifier(domain):
     raise SystemExit(f"build-revocations: invalid domain {domain!r}")
 try:
     sequence = int(sequence_text)
 except ValueError:
     raise SystemExit("build-revocations: sequence must be an integer")
-if sequence < 1:
-    raise SystemExit("build-revocations: sequence must be at least 1")
-issued = (
-    datetime.fromisoformat(issued_at.replace("Z", "+00:00"))
-    if issued_at
-    else datetime.now(timezone.utc)
-).replace(microsecond=0)
-expires = issued + timedelta(days=int(expires_days))
+if sequence < 1 or sequence > (1 << 63) - 1:
+    raise SystemExit("build-revocations: sequence must be a positive 64-bit integer")
+try:
+    days = int(expires_days)
+except ValueError:
+    raise SystemExit("build-revocations: expires-days must be an integer")
+if days < 1:
+    raise SystemExit("build-revocations: expires-days must be at least 1")
+if issued_at:
+    parsed = datetime.fromisoformat(issued_at.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    issued = parsed.astimezone(timezone.utc).replace(microsecond=0)
+else:
+    issued = datetime.now(timezone.utc).replace(microsecond=0)
+expires = issued + timedelta(days=days)
 
 
 def timestamp(value: datetime) -> str:
@@ -101,6 +156,10 @@ def load_revoked(path: str) -> list[dict]:
         raw = raw["revoked"]
     if not isinstance(raw, list):
         raise SystemExit(f"build-revocations: {path}: revoked must be a JSON array")
+    if len(raw) > MAX_ENTRIES:
+        raise SystemExit(
+            f"build-revocations: {path}: revoked exceeds {MAX_ENTRIES} entries"
+        )
     entries = []
     allowed = {"id", "version", "sha256", "reason"}
     for index, item in enumerate(raw):
@@ -110,19 +169,18 @@ def load_revoked(path: str) -> list[dict]:
         if extra:
             raise SystemExit(f"build-revocations: {path}: entry {index} unknown fields: {', '.join(extra)}")
         entry_id = item.get("id")
-        if not isinstance(entry_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,127}", entry_id):
+        if not is_identifier(entry_id):
             raise SystemExit(f"build-revocations: {path}: entry {index} needs a safe module id")
         reason = item.get("reason")
-        if not isinstance(reason, str) or not reason.strip() or len(reason) > 512 or any(
-            ord(c) < 0x20 or c == "\x7f" for c in reason
-        ):
-            raise SystemExit(f"build-revocations: {path}: entry {index} needs a non-empty reason")
+        if not required_text(reason, MAX_REASON_LENGTH):
+            raise SystemExit(
+                f"build-revocations: {path}: entry {index} needs a non-empty reason "
+                f"of at most {MAX_REASON_LENGTH} characters without control characters"
+            )
         entry = {"id": entry_id, "reason": reason}
         version = item.get("version")
         if version is not None:
-            if not isinstance(version, str) or not re.fullmatch(
-                r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", version
-            ):
+            if not is_version(version):
                 raise SystemExit(f"build-revocations: {path}: entry {index} has an invalid version")
             entry["version"] = version
         digest = item.get("sha256")
@@ -131,10 +189,18 @@ def load_revoked(path: str) -> list[dict]:
                 raise SystemExit(f"build-revocations: {path}: entry {index} sha256 must be lowercase 64-hex")
             entry["sha256"] = digest
         entries.append(entry)
-    entries.sort(key=lambda e: (e["id"], e.get("version", ""), e.get("sha256", ""), e["reason"]))
+    entries.sort(key=lambda e: (
+        ordinal(e["id"]),
+        ordinal(e.get("version", "")),
+        ordinal(e.get("sha256", "")),
+        ordinal(e["reason"]),
+    ))
     for previous, current in zip(entries, entries[1:]):
-        if previous == current:
-            raise SystemExit(f"build-revocations: duplicate revoked entry {current['id']}")
+        if (
+            (previous["id"], previous.get("version", ""), previous.get("sha256", ""), previous["reason"])
+            == (current["id"], current.get("version", ""), current.get("sha256", ""), current["reason"])
+        ):
+            raise SystemExit(f"build-revocations: revoked duplicate entry {current['id']}")
     return entries
 
 
@@ -160,7 +226,7 @@ signer = hashlib.sha256(public_der).hexdigest()
 # Build the exact unsigned canonical body emitted by ModuleRevocationV2.EmitDocumentBytes.
 # Field order is fixed by that emitter, not by JSON dictionary sorting.
 def q(value: str) -> str:
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(value, ensure_ascii=True, separators=(",", ":"))
 
 entries_json = ",".join(
     "{" + f"\"id\":{q(e['id'])},\"reason\":{q(e['reason'])},\"sha256\":{q(e['sha256']) if 'sha256' in e else 'null'},\"version\":{q(e['version']) if 'version' in e else 'null'}" + "}"
@@ -202,6 +268,10 @@ else:
     full = unsigned.replace(
         f",\"signatureAlgorithm\":{q(algorithm)},\"signer\":{q(signer)}".encode("utf-8"),
         f",\"signature\":null,\"signatureAlgorithm\":{q(algorithm)},\"signer\":{q(signer)}".encode("utf-8"),
+    )
+if len(full) > MAX_DOCUMENT_BYTES:
+    raise SystemExit(
+        f"build-revocations: canonical document exceeds the {MAX_DOCUMENT_BYTES}-byte bound"
     )
 Path(out).write_bytes(full)
 print(f"wrote {out} (domain {domain}, sequence {sequence}, {'signed' if key else 'unsigned'}, verifies with {signer})")

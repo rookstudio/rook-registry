@@ -17,6 +17,7 @@
   "default": false,
   "group": "accounts",
   "tags": [
+    "provides.minecraft-session",
     "accounts",
     "elyby"
   ],

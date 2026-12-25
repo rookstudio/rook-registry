@@ -28,6 +28,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_CANONICAL_IDENTIFIER = re.compile(r"^[a-z][a-z0-9]*(?:[./-][a-z0-9]+)*$")
+_REVOCATION_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$")
 _TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
 _TRIGGER = re.compile(r"^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)+$")
 _TRIGGERS = ("app-installed:discord", "app-installed:epic", "app-installed:steam")
@@ -470,14 +472,18 @@ def _check_revocations(path: Path, report: Report) -> None:
     if document["signatureAlgorithm"] != "ecdsa-p256-sha256":
         report.error("revocations.algorithm", path, "signatureAlgorithm must be ecdsa-p256-sha256")
     domain = document["domain"]
-    if not isinstance(domain, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,127}", domain):
+    if not isinstance(domain, str) or len(domain) > 128 or not _CANONICAL_IDENTIFIER.fullmatch(domain):
         report.error("revocations.domain", path, "domain must be a canonical domain identifier")
     elif domain != "rook":
         report.error(
             "revocations.domain", path,
             "tracked registry revocations must use the canonical 'rook' domain (matches OfficialEnrollment)")
     sequence = document["sequence"]
-    if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 1:
+    if (
+        isinstance(sequence, bool)
+        or not isinstance(sequence, int)
+        or not 1 <= sequence <= (1 << 63) - 1
+    ):
         report.error("revocations.sequence", path, "sequence must be an integer >= 1")
     signer = document["signer"]
     if not isinstance(signer, str) or not re.fullmatch(r"[0-9a-f]{64}", signer):
@@ -485,6 +491,8 @@ def _check_revocations(path: Path, report: Report) -> None:
     revoked = document["revoked"]
     if not isinstance(revoked, list):
         report.error("revocations.revoked", path, "revoked must be an array")
+    elif len(revoked) > 512:
+        report.error("revocations.revoked", path, "revoked must carry at most 512 entries")
     else:
         previous = None
         for entry in revoked:
@@ -497,13 +505,19 @@ def _check_revocations(path: Path, report: Report) -> None:
                              "revoked entries must carry exactly id, version, sha256 and reason")
                 break
             entry_id = entry.get("id")
-            if not isinstance(entry_id, str) or not _ID.fullmatch(entry_id):
+            if (
+                not isinstance(entry_id, str)
+                or len(entry_id) > 128
+                or not _CANONICAL_IDENTIFIER.fullmatch(entry_id)
+            ):
                 report.error("revocations.revoked", path,
                              "each revoked entry needs a safe module id")
                 break
             entry_version = entry.get("version")
             if entry_version is not None and (
-                not isinstance(entry_version, str) or not _VERSION.fullmatch(entry_version)
+                not isinstance(entry_version, str)
+                or len(entry_version) > 64
+                or not _REVOCATION_VERSION.fullmatch(entry_version)
             ):
                 report.error("revocations.revoked", path,
                              f"revoked entry '{entry_id}' version must be a semantic version")
@@ -525,7 +539,12 @@ def _check_revocations(path: Path, report: Report) -> None:
                 report.error("revocations.revoked", path,
                              f"revoked entry '{entry_id}' reason {problem}")
                 break
-            current = (entry["id"], entry_version or "", entry_digest or "", entry_reason)
+            current = (
+                entry["id"].encode("utf-16-be", "surrogatepass"),
+                (entry_version or "").encode("utf-16-be", "surrogatepass"),
+                (entry_digest or "").encode("utf-16-be", "surrogatepass"),
+                entry_reason.encode("utf-16-be", "surrogatepass"),
+            )
             if previous is not None and current <= previous:
                 report.error("revocations.revoked", path,
                              "revoked entries must be in canonical sorted unique order")

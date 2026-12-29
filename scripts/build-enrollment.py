@@ -16,6 +16,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from _registry_common import atomic_write_bytes, csharp_timestamp
+
 KIND = "re.module-domain-enrollment"
 ALGORITHM = "ecdsa-p256-sha256"
 _SAFE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$")
@@ -33,11 +35,6 @@ def key_fingerprint(path: str, *, is_private: bool) -> str:
     if result.returncode != 0:
         raise SystemExit(f"build-enrollment: cannot read key {path}: {result.stderr.decode('utf-8', 'replace').strip()}")
     return hashlib.sha256(result.stdout).hexdigest()
-
-
-def timestamp(value: datetime) -> str:
-    value = value.astimezone(timezone.utc)
-    return value.strftime("%Y-%m-%dT%H:%M:%S") + f".{value.microsecond:06d}0Z"
 
 
 def q(value: str) -> str:
@@ -112,7 +109,7 @@ def main() -> int:
     domains.sort(key=lambda item: item["domain"])
     if any(a["domain"] == b["domain"] for a, b in zip(domains, domains[1:])):
         raise SystemExit("build-enrollment: duplicate domain")
-    issued_text, expires_text = timestamp(issued), timestamp(expires)
+    issued_text, expires_text = csharp_timestamp(issued), csharp_timestamp(expires)
     if expires <= issued:
         raise SystemExit("build-enrollment: expiresAt must be after issuedAt")
 
@@ -147,7 +144,7 @@ def main() -> int:
     else:
         signature = None
         full = unsigned
-    Path(args.out).write_bytes(full)
+    atomic_write_bytes(Path(args.out), full)
     signer = key_fingerprint(args.key, is_private=True) if args.key else "unsigned"
     print(f"wrote {args.out} ({len(domains)} domain(s), signer {signer})")
     return 0

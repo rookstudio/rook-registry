@@ -39,6 +39,17 @@ command -v jq >/dev/null || {
   exit 1
 }
 
+workdir=$(mktemp -d "${TMPDIR:-/tmp}/rook-stage-packages.XXXXXX")
+tmp_package=""
+tmp_entry=""
+cleanup() {
+  [ -z "$tmp_package" ] || rm -f -- "$tmp_package"
+  [ -z "$tmp_entry" ] || rm -f -- "$tmp_entry"
+  rm -rf -- "$workdir"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
 registry_is_active() {
   local dir=$1 source id
   source="$dir/source.json"
@@ -98,14 +109,20 @@ module_is_excluded() {
 
 # Rewrite only version and package.url, preserving field order and the rest of the entry.
 update_entry() {
-  local entry=$1 version=$2 url=$3 tmp
-  tmp=$(mktemp "$(dirname "$entry")/.$(basename "$entry").XXXXXX")
+  local entry=$1 version=$2 url=$3
+  tmp_entry=$(mktemp "$(dirname "$entry")/.$(basename "$entry").XXXXXX") || return 1
   if ! jq --indent 2 --arg version "$version" --arg url "$url" \
-      '.version = $version | .package.url = $url' "$entry" >"$tmp"; then
-    rm -f "$tmp"
+      '.version = $version | .package.url = $url' "$entry" >"$tmp_entry"; then
+    rm -f -- "$tmp_entry"
+    tmp_entry=""
     return 1
   fi
-  mv "$tmp" "$entry"
+  if ! mv -- "$tmp_entry" "$entry"; then
+    rm -f -- "$tmp_entry"
+    tmp_entry=""
+    return 1
+  fi
+  tmp_entry=""
 }
 
 count=0
@@ -124,26 +141,20 @@ for archive in "$source"/*.tar.gz; do
     continue
   fi
 
-  mkdir -p "registries/$registry/packages"
-  cp "$archive" "registries/$registry/packages/"
-  count=$((count + 1))
-
   entry="registries/$registry/modules/$id.json"
   [ -f "$entry" ] || {
     printf 'stage-packages: %s has no central entry at %s\n' "$archive" "$entry" >&2
     exit 1
   }
 
-  archive_manifest=$(mktemp)
+  archive_manifest="$workdir/manifest.json"
   if ! tar -xOzf "$archive" "$id/module.json" >"$archive_manifest"; then
-    rm -f "$archive_manifest"
     printf 'stage-packages: %s has no %s/module.json\n' "$archive" "$id" >&2
     exit 1
   fi
   archive_id=$(jq -r '.id // empty' "$archive_manifest")
   archive_version=$(jq -r '.version // empty' "$archive_manifest")
   archive_url=$(jq -r '.package.url // empty' "$archive_manifest")
-  rm -f "$archive_manifest"
 
   [ "$archive_id" = "$id" ] || {
     printf 'stage-packages: %s declares id %s, expected %s\n' \
@@ -163,21 +174,37 @@ for archive in "$source"/*.tar.gz; do
     exit 1
   }
 
+  update_needed=0
+  new_url=""
   if [ "$archive_version" != "$entry_version" ]; then
     if [ "$update" -eq 1 ]; then
+      update_needed=1
       new_url=${archive_url:-packages/$(basename "$archive")}
-      update_entry "$entry" "$archive_version" "$new_url" || {
-        printf 'stage-packages: failed to update %s\n' "$entry" >&2
-        exit 1
-      }
-      printf 'stage-packages: updated %s from %s to %s\n' \
-        "$entry" "$entry_version" "$archive_version"
     else
       printf 'stage-packages: version mismatch for %s: archive %s, registry %s; rerun with --update\n' \
         "$id" "$archive_version" "$entry_version" >&2
       exit 1
     fi
   fi
+
+  dest_dir="registries/$registry/packages"
+  mkdir -p "$dest_dir"
+  tmp_package=$(mktemp "$dest_dir/.$(basename "$archive").XXXXXX")
+  if ! cp -- "$archive" "$tmp_package"; then
+    printf 'stage-packages: failed to copy %s\n' "$archive" >&2
+    exit 1
+  fi
+  if [ "$update_needed" -eq 1 ]; then
+    update_entry "$entry" "$archive_version" "$new_url" || {
+      printf 'stage-packages: failed to update %s\n' "$entry" >&2
+      exit 1
+    }
+    printf 'stage-packages: updated %s from %s to %s\n' \
+      "$entry" "$entry_version" "$archive_version"
+  fi
+  mv -- "$tmp_package" "$dest_dir/$(basename "$archive")"
+  tmp_package=""
+  count=$((count + 1))
 done
 
 if [ "$count" -eq 0 ]; then

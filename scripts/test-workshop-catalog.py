@@ -11,9 +11,8 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from runpy import run_path
 
-from _registry_common import csharp_timestamp, openssl
+from _registry_common import canonical_registry, csharp_timestamp, openssl
 from workshop_catalog import projects
 
 HERE = Path(__file__).resolve().parent
@@ -156,8 +155,9 @@ class WorkshopCatalog(unittest.TestCase):
             "expiresAt": csharp_timestamp(now + timedelta(days=1)),
             "signatureAlgorithm": "ecdsa-p256-sha256", "modules": [offer],
         }
-        canonical = run_path(str(HERE / "build-registry.py"))["canonical"]
-        signature = openssl(["openssl", "dgst", "-sha256", "-sign", str(private)], canonical(child))
+        signature = openssl(
+            ["openssl", "dgst", "-sha256", "-sign", str(private)], canonical_registry(child)
+        )
         child["signature"] = base64.b64encode(signature).decode("ascii")
         raw = json.dumps(child).encode()
         directory = self.source("indie", tier="community", external=True, sha256=hashlib.sha256(raw).hexdigest(),

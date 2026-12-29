@@ -9,28 +9,27 @@ cryptographic signatures of the root index and every child, including reviewed e
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 
 from _registry_common import (
+    LOWERCASE_SHA256,
+    REGISTRY_INDEX_KIND as _INDEX_KIND,
+    REGISTRY_INDEX_SCHEMA as _INDEX_SCHEMA,
+    REGISTRY_KIND as _REGISTRY_KIND,
+    REGISTRY_SCHEMA as _REGISTRY_SCHEMA,
+    SAFE_ID as _SAFE_ID,
+    SHA256,
+    atomic_copy_file,
+    atomic_write_text,
     canonical_index,
-    canonical_timestamp as csharp_timestamp,
+    canonical_registry,
     check_community_source,
-    decode_base64_strict,
-    raw_to_der,
-    verify_der_signature,
+    sha256_file,
+    verify_registry_signature,
 )
-
-_SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
-_INDEX_KIND = "re.module-registry-index"
-_INDEX_SCHEMA = 2
-_REGISTRY_KIND = "re.module-registry"
-_REGISTRY_SCHEMA = 3
-_ALGORITHM = "ecdsa-p256-sha256"
 
 
 def fail(message: str) -> None:
@@ -42,68 +41,11 @@ def canonical_path(value: str) -> Path:
     return Path(value).resolve()
 
 
-def canonical_registry(document: dict) -> bytes:
-    lines = [
-        document["kind"],
-        str(document["schemaVersion"]),
-        document["name"],
-        csharp_timestamp(document["issuedAt"]),
-        csharp_timestamp(document["expiresAt"]),
-    ]
-    for entry in sorted(document["modules"], key=lambda item: (item["id"], item["version"])):
-        package = entry["package"]
-        dependencies = ",".join(
-            f"{dependency['id']}={dependency['range']}"
-            for dependency in sorted(
-                entry.get("dependencies") or [],
-                key=lambda dependency: (dependency["id"], dependency["range"]),
-            )
-        )
-        values = [
-            entry["id"],
-            entry["version"],
-            entry["kind"],
-            entry["displayName"],
-            entry["summary"],
-            package["url"],
-            package["sha256"].lower(),
-            "true" if entry.get("optional", False) else "false",
-            "true" if entry.get("default", False) else "false",
-            entry.get("group") or "",
-            str(entry.get("minHostApi", 1)),
-            dependencies,
-            ",".join(sorted(entry.get("tags") or [])),
-            entry.get("homepage") or "",
-            entry.get("source") or "",
-            entry.get("license") or "",
-            ",".join(sorted(entry.get("platforms") or [])),
-            ",".join(sorted(entry.get("triggers") or [])),
-        ]
-        lines.append("\t".join(values))
-    return ("\n".join(lines) + "\n").encode("utf-8")
-
-
 def verify_signature(document: dict, canonical: bytes, public_key: Path, label: str) -> None:
-    if document.get("signatureAlgorithm") != _ALGORITHM:
-        fail(f"{label}: signatureAlgorithm must be {_ALGORITHM}")
-    signature_text = document.get("signature")
-    if not isinstance(signature_text, str) or not signature_text.strip():
-        fail(f"{label}: signature is missing")
     try:
-        signature = decode_base64_strict(signature_text.strip())
-        if len(signature) == 64:
-            signature = raw_to_der(
-                signature,
-                length_error="signature is neither DER nor a 64-byte P-1363 value",
-            )
-    except (ValueError, base64.binascii.Error) as error:
-        fail(f"{label}: signature is not valid base64: {error}")
-    result = verify_der_signature(public_key, canonical, signature)
-    if result.returncode != 0:
-        fail(
-            f"{label}: signature does not verify under {public_key}: "
-            + result.stderr.decode("utf-8", "replace").strip()
-        )
+        verify_registry_signature(document, canonical, public_key, label)
+    except SystemExit as error:
+        fail(str(error))
 
 
 def load_source(source_path: Path) -> tuple[dict, bool]:
@@ -215,7 +157,7 @@ def main() -> int:
         seen.add(registry_id)
         if not isinstance(url, str) or not url:
             fail(f"{index_path}: registry {registry_id} has no url")
-        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+        if not isinstance(digest, str) or not SHA256.fullmatch(digest):
             fail(f"{index_path}: registry {registry_id} has an invalid sha256")
         id_lines.append(f"{registry_id}\t{url}")
         source = active_sources.get(registry_id)
@@ -257,18 +199,17 @@ def main() -> int:
             if registry_id in active_external:
                 continue  # Hosted alongside the reviewed child, never mirrored here.
             for image in set(module.get("projectMedia", {}).values()):
-                if not re.fullmatch(r"[a-f0-9]{64}", image):
+                if not LOWERCASE_SHA256.fullmatch(image):
                     fail(f"{child_path}: invalid project image digest")
                 path = child_path.parent / "media" / image
                 if path.resolve() != path or not path.is_file() or not 0 < path.stat().st_size <= 8 * 1024 * 1024:
                     fail(f"{path}: missing or invalid project image")
-                data = path.read_bytes()
-                if hashlib.sha256(data).hexdigest() != image:
+                if sha256_file(path) != image:
                     fail(f"{path}: project image digest mismatch")
                 if args.stage_media:
                     target = args.stage_media / registry_id
                     target.mkdir(exist_ok=True)
-                    (target / image).write_bytes(data)
+                    atomic_copy_file(path, target / image)
         if public_key is not None and registry_id not in active_external:
             if args.allow_unsigned and not child.get("signature"):
                 pass
@@ -281,7 +222,7 @@ def main() -> int:
 
     if args.index_ids_output:
         output_path = canonical_path(args.index_ids_output)
-        output_path.write_text("\n".join(sorted(id_lines)) + "\n", encoding="utf-8")
+        atomic_write_text(output_path, "\n".join(sorted(id_lines)) + "\n")
     return 0
 
 

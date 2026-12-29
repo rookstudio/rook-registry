@@ -18,155 +18,45 @@ exit status.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from runpy import run_path
 from urllib.parse import urlsplit
 
-# The publisher builder travels as a single standalone script in each repository.
-_project_error = run_path(str(Path(__file__).with_name("build-registry.py")))["project_error"]
+from _registry_common import (
+    KINDS as _KINDS,
+    LOWERCASE_SHA256 as _LOWERCASE_SHA256,
+    MAX_TRIGGERS as _MAX_TRIGGERS,
+    MAX_TRIGGER_LENGTH as _MAX_TRIGGER_LENGTH,
+    PLATFORMS as _PLATFORMS,
+    SAFE_ID as _ID,
+    SHA256 as _SHA256,
+    SOURCE_KEYS as _SOURCE_KEYS,
+    SOURCE_TIERS as _TIERS,
+    TAG as _TAG,
+    TRIGGER as _TRIGGER,
+    TRIGGERS as _TRIGGERS,
+    VERSION as _VERSION,
+    Report,
+    check_source as _check_source,
+    check_tags as _check_tags,
+    http_url_error as _http_url,
+    load_json_object as _load,
+    parse_timestamp as _parse_timestamp,
+    project_error as _project_error,
+    safe_text_error as _safe_text,
+    sha256_file,
+    version_range_error as _range_error,
+)
 
-_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _CANONICAL_IDENTIFIER = re.compile(r"^[a-z][a-z0-9]*(?:[./-][a-z0-9]+)*$")
 _REVOCATION_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$")
-_TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
-_TRIGGER = re.compile(r"^[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)+$")
-_TRIGGERS = ("app-installed:discord", "app-installed:epic", "app-installed:steam")
-_MAX_TRIGGERS = 8
-_MAX_TRIGGER_LENGTH = 64
-_SHA256 = re.compile(r"^[0-9A-Fa-f]{64}$")
-_VERSION = re.compile(
-    r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z.-]+)?$"
-)
 _FEED_RELEASE = re.compile(r"^(?:modules|feed)-v[0-9A-Za-z][0-9A-Za-z._-]*$")
 _FEED_ASSET = re.compile(r"^recipe-packs-[0-9A-Za-z._-]+\.tar\.gz$")
-_TIERS = ("official", "community")
-_SOURCE_KEYS = frozenset({
-    "id", "displayName", "publisher", "tier", "enabled", "tags", "homepage",
-    "registryName", "external", "url", "sha256", "developerOnly", "channel",
-})
-_KINDS = ("game", "extension", "assets")
-_PLATFORMS = ("linux", "windows", "macos", "freebsd", "android", "ios")
 _ABSOLUTE_PACKAGE_SCHEMES = ("http", "https", "file")
-class Report:
-    def __init__(self) -> None:
-        self.errors: list[dict] = []
-        self.warnings: list[dict] = []
-        self.counts = {"registries": 0, "modules": 0, "feeds": 0, "revocations": 0}
-        self.facts: dict = {}
-
-    def error(self, code: str, path: Path | str, message: str) -> None:
-        self.errors.append({"code": code, "path": str(path), "message": message})
-
-    def warning(self, code: str, path: Path | str, message: str) -> None:
-        self.warnings.append({"code": code, "path": str(path), "message": message})
-
-    @property
-    def ok(self) -> bool:
-        return not self.errors
-
-
-def _safe_text(value, maximum: int, *, required: bool = False) -> str | None:
-    if value is None or value == "":
-        return "is required" if required else None
-    if not isinstance(value, str):
-        return "must be a string"
-    if len(value) > maximum:
-        return f"must be at most {maximum} characters"
-    if any(character in "\t\r\n" or ord(character) < 0x20 or ord(character) == 0x7F
-           for character in value):
-        return "must not contain control characters, tabs or newlines"
-    if required and not value.strip():
-        return "must not be empty"
-    return None
-
-
-def _http_url(value) -> str | None:
-    if not isinstance(value, str) or not value:
-        return "must be an absolute http or https URL"
-    if len(value) > 2048:
-        return "must be at most 2048 characters"
-    if any(character in "\t\r\n" or ord(character) < 0x20 for character in value):
-        return "must not contain control characters"
-    try:
-        parts = urlsplit(value)
-    except ValueError:
-        return "must be an absolute http or https URL"
-    if parts.scheme not in ("http", "https") or not parts.netloc:
-        return "must be an absolute http or https URL"
-    return None
-
-
-def _https_url(value) -> str | None:
-    if not isinstance(value, str) or not value:
-        return "must be an absolute https URL"
-    if len(value) > 2048:
-        return "must be at most 2048 characters"
-    if any(ord(character) <= 0x20 or ord(character) == 0x7F for character in value):
-        return "must not contain whitespace or control characters"
-    try:
-        parts = urlsplit(value)
-        parts.port  # Reject non-numeric and out-of-range ports.
-    except ValueError:
-        return "must be an absolute https URL"
-    if parts.scheme != "https" or not parts.hostname:
-        return "must be an absolute https URL with a host"
-    if parts.username is not None or parts.password is not None or "@" in parts.netloc:
-        return "must not carry credentials"
-    return None
-
-
-def _range_error(text) -> str | None:
-    if not isinstance(text, str):
-        return "must be a string"
-    stripped = text.strip()
-    if not stripped or stripped == "*":
-        return None
-    for token in stripped.replace(",", " ").split():
-        operator = ""
-        for prefix in (">=", "<=", "==", ">", "<", "=", "^", "~"):
-            if token.startswith(prefix):
-                operator = prefix
-                break
-        if not _VERSION.fullmatch(token[len(operator):]):
-            return f"contains an invalid version range token '{token}'"
-    return None
-
-
-def _load(path: Path, report: Report) -> dict | None:
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        report.error("json.invalid", path, f"cannot be read as JSON: {error}")
-        return None
-    if not isinstance(value, dict):
-        report.error("json.shape", path, "must be a JSON object")
-        return None
-    return value
-
-
-def _check_tags(value, path: Path, report: Report, code: str) -> None:
-    if value is None:
-        return
-    if not isinstance(value, list):
-        report.error(code, path, "tags must be an array")
-        return
-    if len(value) > 16:
-        report.error(code, path, "tags must carry at most 16 entries")
-        return
-    seen: set[str] = set()
-    for tag in value:
-        if not isinstance(tag, str) or not _TAG.fullmatch(tag):
-            report.error(code, path, f"tag {tag!r} must match {_TAG.pattern}")
-            continue
-        if tag in seen:
-            report.error(code, path, f"tag '{tag}' is repeated")
-        seen.add(tag)
 
 
 def _check_triggers(value, path: Path, report: Report) -> None:
@@ -202,106 +92,6 @@ def _check_triggers(value, path: Path, report: Report) -> None:
                          "triggers must be sorted in canonical ordinal order")
         previous = trigger
         seen.add(trigger)
-
-
-def _check_source(path: Path, report: Report) -> dict | None:
-    document = _load(path, report)
-    if document is None:
-        return None
-    registry_dir = path.parent.name
-    unknown = sorted(set(document) - _SOURCE_KEYS)
-    if unknown:
-        report.error("source.unknown-field", path,
-                     "unknown source field(s): " + ", ".join(unknown))
-
-    identifier = document.get("id")
-    if not isinstance(identifier, str) or not _ID.fullmatch(identifier):
-        report.error("source.id", path, "id must be a safe lowercase registry id")
-    elif identifier != registry_dir:
-        report.error("source.id-mismatch", path,
-                     f"id '{identifier}' does not match directory '{registry_dir}'")
-
-    for key, maximum in (("displayName", 120), ("publisher", 120)):
-        problem = _safe_text(document.get(key), maximum, required=True)
-        if problem:
-            report.error(f"source.{key}", path, f"{key} {problem}")
-
-    if document.get("tier") not in _TIERS:
-        report.error("source.tier", path, "tier must be explicit official or community")
-
-    external = document.get("external", False)
-    enabled = document.get("enabled", True)
-    if not isinstance(external, bool):
-        report.error("source.external", path, "external must be a boolean")
-    if not isinstance(enabled, bool):
-        report.error("source.enabled", path, "enabled must be a boolean")
-
-    developer_only = document.get("developerOnly")
-    if "developerOnly" in document and not isinstance(developer_only, bool):
-        report.error("source.developer-only", path, "developerOnly must be a boolean")
-    channel = document.get("channel")
-    if "channel" in document and channel != "developer":
-        report.error("source.channel", path, 'channel must be "developer" when present')
-    developer_flag = developer_only is True
-    developer_channel = channel == "developer"
-    if developer_flag != developer_channel:
-        report.error(
-            "source.developer-channel",
-            path,
-            'developerOnly: true and channel: "developer" must be paired',
-        )
-    if developer_channel and enabled is not False:
-        report.error(
-            "source.developer-enabled",
-            path,
-            'developer channel sources must set enabled: false',
-        )
-
-    url = document.get("url")
-    if isinstance(external, bool) and external:
-        if document.get("tier") != "community":
-            report.error("source.external-tier", path,
-                         "external registry must declare tier community")
-        problem = _https_url(url)
-        if problem:
-            report.error("source.external-url", path, f"external registry url {problem}")
-        digest = document.get("sha256")
-        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
-            report.error("source.external-sha256", path,
-                         "external registry sha256 must be 64 lowercase hexadecimal characters")
-        elif digest == "0" * 64:
-            report.error("source.external-unpinned", path,
-                         "external registry sha256 must not be the all-zero placeholder")
-        for local_kind, suffix in (("modules", "*.json"), ("packages", "*.tar.gz")):
-            local_dir = path.parent / local_kind
-            if local_dir.is_dir() and any(local_dir.glob(suffix)):
-                report.error("source.external-local", path,
-                             f"external registry directory must not carry local {local_kind}/")
-    else:
-        if document.get("tier") == "community":
-            report.error("source.community-local", path, "community listings must be external")
-        if "sha256" in document:
-            report.error("source.sha256", path,
-                         "sha256 is only valid for external registry sources")
-        if url not in (None, ""):
-            problem = _http_url(url)
-            if problem:
-                report.error("source.url", path, f"source url {problem}")
-
-    _check_tags(document.get("tags"), path, report, "source.tags")
-
-    homepage = document.get("homepage")
-    if homepage is not None:
-        problem = _http_url(homepage)
-        if problem:
-            report.error("source.homepage", path, f"homepage {problem}")
-
-    name = document.get("registryName")
-    if name is not None:
-        problem = _safe_text(name, 120)
-        if problem:
-            report.error("source.registry-name", path, f"registryName {problem}")
-    return document
 
 
 def _check_module(path: Path, registry_dir: str, seen: dict[str, Path], report: Report) -> None:
@@ -449,11 +239,7 @@ def _check_module(path: Path, registry_dir: str, seen: dict[str, Path], report: 
         elif declared_digest and isinstance(declared_digest, str) and _SHA256.fullmatch(declared_digest):
             archive = path.parent.parent / package_url
             if archive.is_file():
-                digest = hashlib.sha256()
-                with archive.open("rb") as handle:
-                    for chunk in iter(lambda: handle.read(1 << 20), b""):
-                        digest.update(chunk)
-                actual = digest.hexdigest()
+                actual = sha256_file(archive)
                 if actual != declared_digest.lower():
                     report.error("module.package-digest", path,
                                  f"package.sha256 {declared_digest.lower()} does not match "
@@ -485,21 +271,11 @@ def _check_feed(path: Path, report: Report) -> None:
         report.error("feed.release", path, "release must be a modules-v* or feed-v* tag")
     if not isinstance(document["asset"], str) or not _FEED_ASSET.fullmatch(document["asset"]):
         report.error("feed.asset", path, "asset must be a recipe-packs-*.tar.gz basename")
-    if not isinstance(document["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", document["sha256"]):
+    if not isinstance(document["sha256"], str) or not _LOWERCASE_SHA256.fullmatch(document["sha256"]):
         report.error("feed.sha256", path, "sha256 must be 64 lowercase hex characters")
     elif document["sha256"] == "0" * 64:
         report.warning("feed.unpinned", path,
                        "feed digest is the all-zero template; a tagged release refuses it")
-
-
-def _parse_timestamp(text) -> datetime | None:
-    if not isinstance(text, str):
-        return None
-    try:
-        value = datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return value if value.tzinfo else None
 
 
 def _check_revocations(path: Path, report: Report) -> None:
@@ -541,7 +317,7 @@ def _check_revocations(path: Path, report: Report) -> None:
     ):
         report.error("revocations.sequence", path, "sequence must be an integer >= 1")
     signer = document["signer"]
-    if not isinstance(signer, str) or not re.fullmatch(r"[0-9a-f]{64}", signer):
+    if not isinstance(signer, str) or not _LOWERCASE_SHA256.fullmatch(signer):
         report.error("revocations.signer", path, "signer must be a lowercase 64-hex SHA-256 fingerprint")
     revoked = document["revoked"]
     if not isinstance(revoked, list):
@@ -579,7 +355,7 @@ def _check_revocations(path: Path, report: Report) -> None:
                 break
             entry_digest = entry.get("sha256")
             if entry_digest is not None and (
-                not isinstance(entry_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", entry_digest)
+                not isinstance(entry_digest, str) or not _LOWERCASE_SHA256.fullmatch(entry_digest)
             ):
                 report.error("revocations.revoked", path,
                              f"revoked entry '{entry_id}' sha256 must be lowercase 64 hexadecimal characters")

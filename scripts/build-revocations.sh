@@ -8,7 +8,8 @@
 # Usage: scripts/build-revocations.sh [--key PEM] [--public-key PEM] [--out PATH]
 #        [--domain NAME] [--sequence N] [--issued-at ISO] [--expires-days N] [--revoked FILE]
 set -euo pipefail
-cd "$(dirname "$0")/.."
+script_dir=$(cd "$(dirname "$0")" && pwd)
+cd "$script_dir/.."
 
 key=""
 public_key="keys/official-revocation-public.pem"
@@ -56,6 +57,7 @@ if [ -n "$key" ]; then
   }
 fi
 
+PYTHONPATH="$script_dir${PYTHONPATH:+:$PYTHONPATH}" \
 python3 - "$key" "$public_key" "$out" "$domain" "$sequence" "$issued_at" "$expires_days" "$revoked_file" <<'PY'
 from __future__ import annotations
 
@@ -66,6 +68,8 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from _registry_common import atomic_write_bytes, csharp_timestamp
 
 key, public_key, out, domain, sequence_text, issued_at, expires_days, revoked_path = sys.argv[1:9]
 
@@ -140,11 +144,6 @@ else:
 expires = issued + timedelta(days=days)
 
 
-def timestamp(value: datetime) -> str:
-    value = value.astimezone(timezone.utc)
-    return value.strftime("%Y-%m-%dT%H:%M:%S") + f".{value.microsecond:06d}0Z"
-
-
 def load_revoked(path: str) -> list[dict]:
     if not path:
         return []
@@ -205,8 +204,8 @@ def load_revoked(path: str) -> list[dict]:
 
 
 revoked = load_revoked(revoked_path)
-issued_text = timestamp(issued)
-expires_text = timestamp(expires)
+issued_text = csharp_timestamp(issued)
+expires_text = csharp_timestamp(expires)
 kind = "re.module-revocations"
 algorithm = "ecdsa-p256-sha256"
 
@@ -273,7 +272,7 @@ if len(full) > MAX_DOCUMENT_BYTES:
     raise SystemExit(
         f"build-revocations: canonical document exceeds the {MAX_DOCUMENT_BYTES}-byte bound"
     )
-Path(out).write_bytes(full)
+atomic_write_bytes(out, full)
 print(f"wrote {out} (domain {domain}, sequence {sequence}, {'signed' if key else 'unsigned'}, verifies with {signer})")
 PY
 if [ -n "$key" ]; then

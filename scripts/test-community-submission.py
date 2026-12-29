@@ -14,13 +14,15 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from runpy import run_path
 
-from _registry_common import csharp_timestamp, openssl
+from _registry_common import (
+    canonical_registry as canonical,
+    csharp_timestamp,
+    openssl,
+    sign_registry_index,
+)
 
 HERE = Path(__file__).resolve().parent
-canonical = run_path(str(HERE / "build-registry.py"))["canonical"]
-sign_index = run_path(str(HERE / "build-registry-set.py"))["sign"]
 
 
 def _key_pair(directory: Path, name: str) -> tuple[Path, Path]:
@@ -153,6 +155,31 @@ class CommunitySubmission(unittest.TestCase):
         self._pin(json.dumps(self.child).encode())
         self._check("issuedAt")
 
+    def test_truncated_existing_project_media_is_repaired(self):
+        project = self.offer["project"]
+        project.update(logo="images/mark.png")
+        data = b"\x89PNG\r\n\x1a\nmedia payload"
+        digest = hashlib.sha256(data).hexdigest()
+        (self.root / "modules").mkdir()
+        (self.root / "packages").mkdir()
+        entry = self.root / "modules" / "indie.maps.json"
+        entry.write_text(json.dumps(self.offer))
+        archive = self.root / self.offer["package"]["url"]
+        with tarfile.open(archive, "w:gz") as tar:
+            member = tarfile.TarInfo("indie.maps/images/mark.png")
+            member.size = len(data)
+            tar.addfile(member, io.BytesIO(data))
+        media = self.root / "media"
+        media.mkdir()
+        target = media / digest
+        target.write_bytes(data[:5])
+        self._command("build-registry.py", "--dir", self.root)
+        self.assertEqual(target.read_bytes(), data)
+        self.assertEqual([path.name for path in media.iterdir()], [digest])
+        self._command("build-registry.py", "--dir", self.root)
+        candidate = json.loads((self.root / "registry.json").read_bytes())["modules"][0]
+        self.assertEqual(candidate["projectMedia"]["images/mark.png"], digest)
+
     def test_preview_publication_and_review(self):
         project = self.offer["project"]
         project.update(logo="images/mark.png", gallery=["first.webp", "second.jpg"])
@@ -276,7 +303,7 @@ class CommunitySubmission(unittest.TestCase):
         self._build(reject="")
         # Match both pins and sign the root correctly. Only the child key is wrong.
         index["registries"][0]["sha256"] = self.source["sha256"]
-        sign_index(index, str(self.authority))
+        sign_registry_index(index, str(self.authority))
         self.index.write_text(json.dumps(index), encoding="utf-8")
         self._validate(reject="")
 

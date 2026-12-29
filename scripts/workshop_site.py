@@ -6,12 +6,11 @@ import argparse
 import hashlib
 import json
 import re
-import shutil
 from html import escape as e
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from _registry_common import registry_text, source_https_url
+from _registry_common import atomic_copy_file, atomic_write_text, registry_text, source_https_url
 from workshop_catalog import projects
 
 ASSETS = Path(__file__).with_name('workshop')
@@ -141,7 +140,7 @@ def page(out, path, title, summary, body, active, origin):
         canonical = f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">'
     dest = out / path
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / 'index.html').write_text(f'''<!doctype html>
+    html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><title>{e(title)} · Rook Workshop</title>
@@ -155,7 +154,8 @@ def page(out, path, title, summary, body, active, origin):
 <main class="wrap" id="main">{body}</main>
 <footer class="wrap"><span>Rook Workshop · Pre-release</span>{external('Source catalog', REPO)}{external('Review & appeals', GUIDE + '#community-submissions')}</footer>
 <div id="notice" role="status"></div><div id="manual" hidden><label>Copy manually <input readonly></label><button>Close</button></div>
-</body></html>''', encoding='utf-8')
+</body></html>'''
+    atomic_write_text(dest / 'index.html', html)
 
 
 def card(base, p, role=''):
@@ -317,7 +317,7 @@ def build(out, catalog, entries, origin=''):
     assets = out / 'assets'
     (assets / 'art').mkdir(parents=True)
     for name in ['workshop.css', 'workshop.js', 'rook-on-dark.svg', 'rook.svg', *(f'art/{s}.svg' for s in SCENES)]:
-        shutil.copyfile(ASSETS / name, assets / name)
+        atomic_copy_file(ASSETS / name, assets / name)
     page(out, '', 'Projects', 'Find game integrations and tools for Rook.', home(catalog), '', origin)
     people(out, catalog, origin)
     page(out, 'contribute/', 'For creators', 'Build a module, join Workshop or propose a grant.', contribute(), 'contribute/', origin)

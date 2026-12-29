@@ -12,10 +12,13 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import re
+import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -48,6 +51,62 @@ _IMAGE_LIMIT = 8 * 1024 * 1024
 _UNSAFE_PROJECT_TEXT = re.compile(
     r"[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff]"
 )
+
+
+def _default_file_mode() -> int:
+    mask = os.umask(0)
+    os.umask(mask)
+    return 0o666 & ~mask
+
+
+def _fsync_directory(directory: Path) -> None:
+    try:
+        descriptor = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    except OSError:
+        return
+    try:
+        os.fsync(descriptor)
+    except OSError:
+        pass
+    finally:
+        os.close(descriptor)
+
+
+def _atomic_replace(temporary: Path, target: Path) -> None:
+    try:
+        info = target.lstat()
+        mode = stat.S_IMODE(info.st_mode) if stat.S_ISREG(info.st_mode) else _default_file_mode()
+    except OSError:
+        mode = _default_file_mode()
+    with temporary.open("rb") as handle:
+        os.fsync(handle.fileno())
+    os.chmod(temporary, mode)
+    os.replace(temporary, target)
+    _fsync_directory(target.parent)
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+        _atomic_replace(temporary, path)
+    except BaseException:
+        try:
+            temporary.unlink()
+        except FileNotFoundError:
+            pass
+        raise
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _project_text(value, limit: int) -> bool:
@@ -316,19 +375,49 @@ def _publish_images(entry: dict, archive: Path | None, root: Path, output: Path)
     files = {}
 
     def store(name, stream):
-        data = stream.read(_IMAGE_LIMIT + 1)
-        if not 0 < len(data) <= _IMAGE_LIMIT or name in files:
+        if name in files:
             raise SystemExit(f"{name}: duplicate, empty or oversized project image")
-        digest = hashlib.sha256(data).hexdigest()
-        target = output / digest
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=".image.", suffix=".tmp", dir=output
+        )
+        temporary = Path(temporary_name)
+        digest = hashlib.sha256()
+        size = 0
         try:
-            with target.open("xb") as dest:
-                dest.write(data)
-        except FileExistsError:
-            if (target.is_symlink() or not target.is_file() or target.stat().st_size != len(data)
-                    or target.read_bytes() != data):
-                raise SystemExit(f"{target}: invalid existing project image")
-        files[name] = digest
+            with os.fdopen(descriptor, "wb") as dest:
+                while chunk := stream.read(1 << 16):
+                    size += len(chunk)
+                    if size > _IMAGE_LIMIT:
+                        raise SystemExit(f"{name}: duplicate, empty or oversized project image")
+                    digest.update(chunk)
+                    dest.write(chunk)
+                dest.flush()
+            if size == 0:
+                raise SystemExit(f"{name}: duplicate, empty or oversized project image")
+            value = digest.hexdigest()
+            target = output / value
+            if target.exists() or target.is_symlink():
+                valid = (
+                    not target.is_symlink()
+                    and target.is_file()
+                    and target.stat().st_size == size
+                    and _sha256_file(target) == value
+                )
+                if valid:
+                    temporary.unlink()
+                elif target.is_dir() and not target.is_symlink():
+                    raise SystemExit(f"{target}: invalid existing project image")
+                else:
+                    _atomic_replace(temporary, target)
+            else:
+                _atomic_replace(temporary, target)
+            files[name] = value
+        except BaseException:
+            try:
+                temporary.unlink()
+            except FileNotFoundError:
+                pass
+            raise
 
     if archive is None:
         # Absolute package URLs are never fetched by the publisher.
@@ -408,7 +497,7 @@ def main() -> int:
                 raise SystemExit(f"{path}: package path escapes the registry directory: {url}")
             if not archive.is_file():
                 raise SystemExit(f"{path}: package archive is missing: {url}")
-            package["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+            package["sha256"] = _sha256_file(archive)
             if package_base:
                 package["url"] = package_base + archive.name
         if not package.get("sha256"):
@@ -445,7 +534,8 @@ def main() -> int:
         document["signature"] = None
 
     out = root / args.out
-    out.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+    payload = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+    _atomic_write_bytes(out, payload.encode("utf-8"))
     print(f"wrote {out} ({len(entries)} modules, {'signed' if args.key else 'unsigned'})")
     return 0
 

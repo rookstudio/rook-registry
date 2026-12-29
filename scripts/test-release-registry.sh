@@ -280,6 +280,19 @@ tar -C "$work/community-package" -czf "$work/submitted/indie-1.0.0.tar.gz" indie
 "$repo/scripts/stage-packages.sh" "$work/submitted"
 [ ! -d "$indie/packages" ] || die 'external package entered official staging'
 
+# A package whose archive manifest disagrees with its central entry is refused before any copy.
+mkdir -p "$work/bad-package/alpha"
+printf '{"id":"alpha","version":"9.9.9"}\n' >"$work/bad-package/alpha/module.json"
+tar -C "$work/bad-package" -czf "$work/submitted/alpha-9.9.9.tar.gz" alpha
+if "$repo/scripts/stage-packages.sh" "$work/submitted" >/dev/null 2>&1; then
+  die 'mismatched package manifest was staged'
+fi
+[ ! -e "$repo/registries/alpha/packages/alpha-9.9.9.tar.gz" ] ||
+  die 'invalid package was copied into the registry'
+[ -z "$(find "$repo/registries/alpha/packages" -maxdepth 1 -name '.alpha-9.9.9.tar.gz.*' -print -quit)" ] ||
+  die 'invalid package left a temporary file'
+rm -f "$work/submitted/alpha-9.9.9.tar.gz"
+
 # A developer-only source must stay out of normal release assets, child documents and the
 # public root index even if its packages are staged in the release checkout.
 make_registry dev extension developer

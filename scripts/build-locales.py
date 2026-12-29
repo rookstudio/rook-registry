@@ -10,6 +10,8 @@ import sys
 import tarfile
 from pathlib import Path
 
+from _registry_common import atomic_write_bytes
+
 BABEL = Path(__file__).resolve().parents[2] / 'rook-babel'
 if not (BABEL / 'babel_catalogs.py').is_file():
     raise SystemExit(f'build-locales: checkout rook-babel next to rook-registry ({BABEL})')
@@ -38,8 +40,8 @@ def stage(args, entries):
                  summary='Supplemental launcher and module translations for ' + args.locale, package={'url': url})
     (args.out / 'packages').mkdir(parents=True, exist_ok=True)
     (args.out / 'modules').mkdir(exist_ok=True)
-    (args.out / url).write_bytes(archive.getvalue())
-    (args.out / 'modules' / (name + '.json')).write_bytes(catalogs.encode(offer) + b'\n')
+    atomic_write_bytes(args.out / url, archive.getvalue())
+    atomic_write_bytes(args.out / 'modules' / (name + '.json'), catalogs.encode(offer) + b'\n')
 
 
 def main():

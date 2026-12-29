@@ -22,23 +22,21 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from runpy import run_path
 
-from _registry_common import registry_text, require_p256, source_https_url, source_sha256
+from _registry_common import (
+    Report,
+    canonical_registry,
+    check_source,
+    parse_timestamp,
+    registry_text,
+    require_p256,
+    source_https_url,
+    source_sha256,
+    validate_module_entry,
+    verify_registry_signature,
+)
 
 HERE = Path(__file__).resolve().parent
-
-_quality = run_path(str(HERE / "check-quality.py"))
-Report = _quality["Report"]
-check_source = _quality["_check_source"]
-parse_timestamp = _quality["_parse_timestamp"]
-
-_builder = run_path(str(HERE / "build-registry.py"))
-validate_entry = _builder["validate_entry"]
-
-_tree = run_path(str(HERE / "validate-release-tree.py"))
-canonical_registry = _tree["canonical_registry"]
-verify_signature = _tree["verify_signature"]
 
 _CHILD_KEYS = {
     "schemaVersion",
@@ -98,7 +96,7 @@ def _check_https(url: str, label: str) -> None:
 
 
 def _check_offer(entry: dict, label: Path, source: dict) -> None:
-    validate_entry(entry, label)
+    validate_module_entry(entry, label)
     project = entry.get("project")
     if not project or not project.get("credits"):
         raise SystemExit(f"{label}: a project with project.credits is required")
@@ -210,7 +208,9 @@ def main() -> int:
         raise SystemExit(f"community submission: registry public key {args.public_key} is missing")
     require_p256(str(args.public_key), private=False)
     try:
-        verify_signature(document, canonical_registry(document), args.public_key, str(args.registry))
+        verify_registry_signature(
+            document, canonical_registry(document), args.public_key, str(args.registry)
+        )
     except SystemExit as error:
         raise SystemExit(f"community submission: child registry signature check failed: {error}") from None
 

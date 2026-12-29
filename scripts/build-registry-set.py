@@ -12,33 +12,36 @@ Canonical index text must match `src/Re.Modules/ModuleRegistryIndex.cs`.
 from __future__ import annotations
 
 import argparse
-import base64
-import hashlib
 import json
-import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from _registry_common import (
+    LOWERCASE_SHA256,
+    REGISTRY_INDEX_KIND,
+    REGISTRY_INDEX_SCHEMA,
+    SAFE_ID,
     SOURCE_KEYS,
     SOURCE_TIERS,
-    canonical_index,
+    TAG,
+    atomic_write_json,
     check_community_source,
     csharp_timestamp,
-    openssl,
     registry_text,
+    sha256_file,
+    sign_registry_index,
     source_https_url,
     source_sha256,
 )
 
-INDEX_KIND = "re.module-registry-index"
-INDEX_SCHEMA = 2
+INDEX_KIND = REGISTRY_INDEX_KIND
+INDEX_SCHEMA = REGISTRY_INDEX_SCHEMA
 
-_SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
-_TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
-_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+def sign(document: dict, key: str | None) -> None:
+    sign_registry_index(document, key)
 
 
 def validate_entry(entry: dict) -> None:
@@ -46,35 +49,23 @@ def validate_entry(entry: dict) -> None:
         "id", "displayName", "url", "publisher", "tier", "sha256", "tags", "homepage"
     }:
         raise SystemExit("index entry must carry exactly the registry routing fields")
-    if not isinstance(entry["id"], str) or not _SAFE_ID.fullmatch(entry["id"]):
+    if not isinstance(entry["id"], str) or not SAFE_ID.fullmatch(entry["id"]):
         raise SystemExit(f"registry id {entry['id']!r} is not a safe id")
     registry_text(entry["displayName"], f"registry '{entry['id']}' displayName", 120, required=True)
     registry_text(entry["url"], f"registry '{entry['id']}' url", 2048, required=True)
     if not (entry["url"].startswith(("https://", "http://", "file://")) or "://" not in entry["url"]):
         raise SystemExit(f"registry '{entry['id']}' url must be http(s), file or relative")
     registry_text(entry["publisher"], f"registry '{entry['id']}' publisher", 120, required=True)
-    if entry["tier"] not in ("official", "community"):
+    if entry["tier"] not in SOURCE_TIERS:
         raise SystemExit(f"registry '{entry['id']}' tier must be official or community")
-    if not isinstance(entry["sha256"], str) or not _SHA256.fullmatch(entry["sha256"]):
+    if not isinstance(entry["sha256"], str) or not LOWERCASE_SHA256.fullmatch(entry["sha256"]):
         raise SystemExit(
             f"registry '{entry['id']}' sha256 must be 64 hexadecimal characters in index schema 2")
     if not isinstance(entry["tags"], list) or len(entry["tags"]) > 16 or any(
-        not isinstance(tag, str) or not _TAG.fullmatch(tag) for tag in entry["tags"]
+        not isinstance(tag, str) or not TAG.fullmatch(tag) for tag in entry["tags"]
     ):
         raise SystemExit(f"registry '{entry['id']}' tags must be at most 16 lower-case tags")
     registry_text(entry["homepage"], f"registry '{entry['id']}' homepage", 2048)
-
-
-def sign(document: dict, key: str | None) -> None:
-    if not key:
-        document["signature"] = None
-        return
-    signed = openssl(
-        ["openssl", "dgst", "-sha256", "-sign", key],
-        canonical_index(document, validate_safe_text=True),
-        error="openssl signing failed",
-    )
-    document["signature"] = base64.b64encode(signed).decode("ascii")
 
 
 def main() -> int:
@@ -124,7 +115,7 @@ def main() -> int:
             )
         registry_id = source.get("id")
         directory_name = source_path.parent.name
-        if not isinstance(registry_id, str) or not _SAFE_ID.fullmatch(registry_id):
+        if not isinstance(registry_id, str) or not SAFE_ID.fullmatch(registry_id):
             raise SystemExit(f"{source_path}: source id is missing or not a safe id")
         if registry_id != directory_name:
             raise SystemExit(
@@ -233,7 +224,7 @@ def main() -> int:
 
         if not registry_path.is_file():
             raise SystemExit(f"{source_path}: registry.json is missing")
-        digest = hashlib.sha256(registry_path.read_bytes()).hexdigest()
+        digest = sha256_file(registry_path)
         url = source.get("url") or registry_path.relative_to(root).as_posix()
         entry = {
             "id": registry_id,
@@ -261,9 +252,9 @@ def main() -> int:
         "registries": entries,
         "signatureAlgorithm": "ecdsa-p256-sha256",
     }
-    sign(document, key)
+    sign_registry_index(document, key)
     out = root / args.out
-    out.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+    atomic_write_json(out, document)
     print(f"wrote {out} ({len(entries)} registries, {'signed' if key else 'unsigned'})")
     return 0
 

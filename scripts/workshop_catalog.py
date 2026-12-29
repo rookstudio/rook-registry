@@ -6,13 +6,9 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from runpy import run_path
 
 import _registry_common as registry
 
-# validate_entry requires a built package digest. Reuse the publisher's profile and
-# field rules without building a child, manufacturing a digest or touching archives.
-_builder = run_path(str(Path(__file__).with_name("build-registry.py")))
 _DEVICE = re.compile(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", re.I)
 
 
@@ -41,7 +37,7 @@ def _read(path: Path, digest: str | None = None) -> dict:
 
 
 def _component(value, path: Path) -> None:
-    if (not isinstance(value, str) or not _builder["_SAFE_ID"].fullmatch(value)
+    if (not isinstance(value, str) or not registry.SAFE_ID.fullmatch(value)
             or value.endswith(".") or _DEVICE.fullmatch(value)):
         raise SystemExit(f"{path}: unsafe path component {value!r}")
 
@@ -51,16 +47,16 @@ def _metadata(data: dict, path: Path, fields: tuple[str, ...]) -> None:
         limit = 512 if key == "summary" else 120
         value = data.get(key)
         registry.registry_text(value, f"{path}: {key}", limit, required=True)
-        if _builder["_UNSAFE_PROJECT_TEXT"].search(value):
+        if registry.UNSAFE_PROJECT_TEXT.search(value):
             raise SystemExit(f"{path}: unsafe text in {key}")
     for key in ("homepage", "source"):
         if data.get(key) is not None:
             link = registry.source_https_url(data[key], f"{path}: {key}")
-            if "\\" in link or any(c.isspace() for c in link) or _builder["_UNSAFE_PROJECT_TEXT"].search(link):
+            if "\\" in link or any(c.isspace() for c in link) or registry.UNSAFE_PROJECT_TEXT.search(link):
                 raise SystemExit(f"{path}: invalid {key} link")
     tags = data.get("tags")
     if tags is not None and (not isinstance(tags, list) or len(tags) > 16 or any(
-            not isinstance(tag, str) or not _builder["_TAG"].fullmatch(tag) for tag in tags)):
+            not isinstance(tag, str) or not registry.TAG.fullmatch(tag) for tag in tags)):
         raise SystemExit(f"{path}: invalid tags")
 
 
@@ -153,7 +149,7 @@ def projects(root: Path) -> list[dict]:
         groups = {}
         for entry, module in _offers(source, path):
             module.pop("package", None)
-            if module.keys() - _builder["_ENTRY_KEYS"]:
+            if module.keys() - registry.ENTRY_KEYS:
                 raise SystemExit(f"{entry}: unknown module fields")
             _component(module.get("id"), entry)
             identifier = module["id"]
@@ -163,11 +159,11 @@ def projects(root: Path) -> list[dict]:
                 raise SystemExit(f"{entry}: duplicate module id {identifier!r}")
             module_ids.add(identifier.casefold())
             if module.get("kind") not in ("game", "extension", "assets") or not (
-                    isinstance(module.get("version"), str) and _builder["_VERSION"].fullmatch(module["version"])):
+                    isinstance(module.get("version"), str) and registry.VERSION.fullmatch(module["version"])):
                 raise SystemExit(f"{entry}: invalid module kind or version")
             _metadata(module, entry, ("displayName", "summary"))
             if "project" in module:
-                if problem := _builder["project_error"](module["project"]):
+                if problem := registry.project_error(module["project"]):
                     raise SystemExit(f"{entry}: {problem}")
                 identifier = module["project"]["id"]
                 _component(identifier, entry)

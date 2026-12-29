@@ -16,6 +16,8 @@ from datetime import timedelta
 from pathlib import Path
 
 from _registry_common import (
+    atomic_write_bytes,
+    atomic_write_json,
     csharp_timestamp,
     parse_issued_at,
     public_der,
@@ -147,12 +149,9 @@ def main() -> int:
     elif args.public_key:
         raise SystemExit("--public-key requires --key")
 
-    Path(args.out).write_text(
-        json.dumps(document, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    atomic_write_json(Path(args.out), document)
     if args.canonical_out:
-        Path(args.canonical_out).write_bytes(canonical)
+        atomic_write_bytes(Path(args.canonical_out), canonical)
     print(f"wrote {args.out} ({len(relays)} relays, {'signed' if args.key else 'unsigned'})")
     return 0
 

@@ -55,8 +55,8 @@ class LocaleStage(unittest.TestCase):
         self.assertIn('de: 2/2 missing', output)
 
     def test_partial_author_overlay_becomes_signed_gap_only_offer(self):
-        self.author({'demo.title': '\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435'})
-        answer = {'demo.launch': '\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c {game}'}
+        self.author({'demo.title': 'Название'})
+        answer = {'demo.launch': 'Запустить {game}'}
         self.generate(answer)
         key = self.root / 'test.pem'
         subprocess.run(['openssl', 'ecparam', '-name', 'prime256v1', '-genkey', '-noout', '-out', key], check=True)
@@ -73,7 +73,7 @@ class LocaleStage(unittest.TestCase):
             self.assertEqual(entry['catalog']['provenance']['sourceHash'], self.digest)
 
     def test_no_overlay_and_complete_overlay(self):
-        answer = {'demo.launch': '\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c {game}', 'demo.title': '\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435'}
+        answer = {'demo.launch': 'Запустить {game}', 'demo.title': 'Название'}
         self.generate(answer)
         self.assertTrue((self.out / 'modules/locale.ru.json').exists())
         self.out = self.root / 'complete'
@@ -82,12 +82,12 @@ class LocaleStage(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
     def test_refuse_removed_argument_author_overwrite_and_stale_catalog(self):
-        self.author({'demo.title': '\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435'})
-        self.generate({'demo.launch': '\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c'}, False)
-        self.generate({'demo.launch': '\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c {game}', 'demo.title': '\u0417\u0430\u043c\u0435\u043d\u0430'}, False)
+        self.author({'demo.title': 'Название'})
+        self.generate({'demo.launch': 'Запустить'}, False)
+        self.generate({'demo.launch': 'Запустить {game}', 'demo.title': 'Замена'}, False)
         self.digest = 'sha256:' + '0' * 64
-        self.author({'demo.title': '\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435'})
-        self.generate({'demo.launch': '\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c {game}'}, False)
+        self.author({'demo.title': 'Название'})
+        self.generate({'demo.launch': 'Запустить {game}'}, False)
 
 
 if __name__ == '__main__':

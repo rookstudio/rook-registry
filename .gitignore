@@ -10,3 +10,4 @@ registries/*/media/
 .env
 build/
 __pycache__/
+.wrangler/

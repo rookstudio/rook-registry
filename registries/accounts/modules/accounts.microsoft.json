@@ -3,7 +3,7 @@
   "version": "0.1.0-pre",
   "kind": "extension",
   "displayName": "Microsoft sign-in",
-  "summary": "Optional Microsoft/Xbox device-code sign-in and refresh for Minecraft Java sessions.",
+  "summary": "Use a Microsoft device code to sign in through Xbox and refresh Minecraft Java sessions.",
   "package": {
     "url": "packages/accounts.microsoft-0.1.0-pre.tar.gz"
   },
@@ -24,5 +24,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.Microsoft",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.Microsoft",
+  "project": {
+    "id": "accounts",
+    "name": "Game accounts",
+    "summary": "Choose a different account for each game. Start with an offline identity or add Microsoft and Ely.by sign-in for games that support them.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook",
+    "source": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+    "support": "https://github.com/rookstudio/rook/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

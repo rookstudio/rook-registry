@@ -1,0 +1,47 @@
+name: Community listing
+description: Submit a project or new release to Workshop, withdraw a listing or appeal a review.
+title: "[Community] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [Community submissions](https://github.com/rookstudio/rook-registry/blob/main/docs/registry.md#community-submissions). An unsigned candidate is enough to start a review. Share public keys only. Never post secrets or private security reports here.
+  - type: dropdown
+    id: request
+    attributes:
+      label: Request
+      options:
+        - List a project
+        - Update or renew a listing
+        - Request, change or remove a funding link
+        - Withdraw a listing
+        - Appeal a decision
+    validations:
+      required: true
+  - type: input
+    id: project
+    attributes:
+      label: Project, registry ID and affected module versions
+    validations:
+      required: true
+  - type: textarea
+    id: authors
+    attributes:
+      label: Authors, publisher and maintainer contact
+      description: Link the project and license. Explain your relationship to it.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Candidate, funding evidence or review decision
+      description: Link the candidate, intended HTTPS location, immutable source and packages, or the original decision. For funding, link the recipient page and public maintainer approval.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: What should reviewers check?
+      description: Include release notes, permissions, data use, build and test steps. For funding, state the goal. For withdrawal or appeal, explain the impact and provide supporting evidence.
+    validations:
+      required: true

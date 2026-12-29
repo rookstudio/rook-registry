@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hermetic end-to-end test for scripts/release-registry.sh.
 #
-# The harness builds a throwaway repository with two tiny staged registries, generates throwaway
+# The harness builds a throwaway repository with two staged registries and an external route, generates
 # ECDSA P-256 registry, revocation and module keys with openssl, builds a one-pack signed
 # recipe-pack feed fixture together with its pinned modules release archive, points `origin` at a
 # bare local remote and puts fake `gh` and `curl` first in PATH. It then runs the real release
@@ -220,6 +220,13 @@ JSON
   "kind": "$kind",
   "displayName": "$id module",
   "summary": "A staged $id module used by the release harness.",
+  "project": {
+    "id": "harness.tools",
+    "name": "Harness tools",
+    "credits": [{ "name": "Harness team", "role": "Maintainer" }],
+    "support": "https://example.invalid/help",
+    "maintenance": "experimental"
+  },
   "package": {
     "url": "packages/$id-1.0.0.tar.gz"
   },
@@ -231,6 +238,48 @@ JSON
 
 make_registry alpha game game
 make_registry beta extension extension
+printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' \
+  | base64 -d > "$work/fixture-beta/logo.png"
+logo_sha=$(sha256sum "$work/fixture-beta/logo.png" | cut -d' ' -f1)
+tar -C "$work/fixture-beta" -czf "$repo/registries/beta/packages/beta-1.0.0.tar.gz" module.json logo.png
+sed -i '/"name": "Harness tools"/a\    "logo": "logo.png",' "$repo/registries/beta/modules/beta.json"
+
+# The publisher hosts its own package and the authority-signed document. Only the
+# route and reviewed metadata travel through the central release.
+indie="$repo/registries/indie"
+mkdir -p "$indie" "$work/publisher/modules"
+review_indie() {
+  local digest=$1
+  cat > "$work/publisher/modules/indie.json" <<JSON
+{
+  "id": "indie", "version": "1.0.0", "kind": "extension", "minHostApi": 5,
+  "displayName": "Indie tools", "summary": "Organize local files.", "license": "MIT",
+  "source": "https://example.org/indie/source",
+  "project": {
+    "id": "indie", "name": "Indie tools", "publisher": "Indie Studio",
+    "credits": [{"name":"Sam","role":"Maintainer"}], "support": "https://example.org/indie/help"
+  },
+  "package": {"url": "https://example.org/indie/indie-1.0.0.tar.gz", "sha256": "$digest"}
+}
+JSON
+  python3 "$repo/scripts/build-registry.py" --dir "$work/publisher" \
+    --name "Indie Studio" --out "$indie/reviewed.json" --key "$work/private/registry.pem" >/dev/null
+  cat > "$indie/source.json" <<JSON
+{
+  "id": "indie", "displayName": "Indie tools", "publisher": "Indie Studio",
+  "tier": "community", "enabled": true, "external": true, "tags": ["tools"],
+  "url": "https://example.org/indie/registry.json",
+  "sha256": "$(sha256sum "$indie/reviewed.json" | cut -d' ' -f1)"
+}
+JSON
+}
+review_indie "$(printf original | sha256sum | cut -d' ' -f1)"
+mkdir -p "$work/community-package/indie" "$work/submitted"
+printf '{"id":"indie","version":"1.0.0"}\n' >"$work/community-package/indie/module.json"
+tar -C "$work/community-package" -czf "$work/submitted/indie-1.0.0.tar.gz" indie
+"$repo/scripts/stage-packages.sh" "$work/submitted"
+[ ! -d "$indie/packages" ] || die 'external package entered official staging'
+
 # A developer-only source must stay out of normal release assets, child documents and the
 # public root index even if its packages are staged in the release checkout.
 make_registry dev extension developer
@@ -664,7 +713,9 @@ expected_branch_documents() {
     recipe-packs/index.json \
     recipe-packs/index.sig \
     registries/alpha/registry.json \
+    "registries/beta/media/$logo_sha" \
     registries/beta/registry.json \
+    registries/indie/reviewed.json \
     relay-revocations.json \
     relays.json \
     revocations.json
@@ -922,6 +973,16 @@ if index is not None:
     check(index.get("signatureAlgorithm") == "ecdsa-p256-sha256",
           "index uses an unexpected signature algorithm")
     verify("index.json", index, canonical_index(index), registry_key, raw_p1363=False)
+    path = "registries/indie/reviewed.json"
+    review = load(path)
+    verify(path, review, canonical_registry(review), registry_key, raw_p1363=False)
+    route = next((item for item in index["registries"] if item["id"] == "indie"), None)
+    check(route and route["tier"] == "community" and route["publisher"] == "Indie Studio"
+          and route["url"] == "https://example.org/indie/registry.json"
+          and route["sha256"] == hashlib.sha256((published / path).read_bytes()).hexdigest(),
+          "the external route must keep the reviewed publisher, URL and child digest")
+    check((published / path).read_bytes() == (repo / path).read_bytes(),
+          "the release rewrote an external child")
 
 child_paths = sorted(published.glob("registries/*/registry.json"))
 check(len(child_paths) == 2, f"expected 2 child registries, found {len(child_paths)}")
@@ -948,6 +1009,14 @@ for child_path in child_paths:
             )
 
     for module in child.get("modules", []):
+        # Both offers share a project. The signature and whole-child pin above are
+        # verified independently of the builder, using the unchanged v3 columns.
+        check(module.get("project") == {
+            "id": "harness.tools", "name": "Harness tools",
+            "credits": [{"name": "Harness team", "role": "Maintainer"}],
+            "support": "https://example.invalid/help", "maintenance": "experimental",
+            **({"logo": "logo.png"} if registry_id == "beta" else {}),
+        }, f"{registry_id}: lost or changed project metadata")
         package = module.get("package") or {}
         url = package.get("url", "")
         prefix = f"https://github.com/test/repo/releases/download/{tag}/"
@@ -1521,6 +1590,11 @@ printf '{"id":"alpha","version":"1.0.0","mutable":true}\n' > "$work/alpha-mutabl
 tar -C "$work/alpha-mutable" -czf "$repo/registries/alpha/packages/alpha-1.0.0.tar.gz" module.json
 expect_version_failure "mutable same version" registry-vbad-mutable.1 "changes package digest"
 cp "$work/alpha-1.0.0-original.tar.gz" "$repo/registries/alpha/packages/alpha-1.0.0.tar.gz"
+
+cp -a "$indie" "$work/indie-original"
+review_indie "$(printf replacement | sha256sum | cut -d' ' -f1)"
+expect_version_failure "mutable community package" registry-vbad-community.1 "changes package digest"
+cp "$work/indie-original/"*.json "$indie/"
 
 # Official add-ons publication: the release script asks the official-addons builder to sign the
 # candidate inventory, verifies it independently, then publishes inventory.v1.json with its

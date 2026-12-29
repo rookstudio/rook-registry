@@ -6,3 +6,7 @@ registry.json
 packages/
 registries/*/registry.json
 registries/*/packages/
+registries/*/media/
+.env
+build/
+__pycache__/

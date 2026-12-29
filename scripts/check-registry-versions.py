@@ -9,7 +9,7 @@ changing bytes under the same version is not.
 Usage:
     scripts/check-registry-versions.py --previous DIR --current DIR
 
-Each DIR is a tree containing ``registries/*/registry.json``. The current tree is the one the
+Each DIR contains ``registries/*/registry.json`` or a reviewed external ``reviewed.json``. The current tree is the one the
 release just built; the previous tree is extracted from the live registry branch before the
 release. The script prints one line per accepted transition and exits non-zero on the first
 regression.
@@ -82,7 +82,14 @@ def load_entries(root: Path) -> dict[str, tuple[str, str, str]]:
     registries = root / "registries"
     if not registries.is_dir():
         return result
-    for path in sorted(registries.glob("*/registry.json")):
+    for path in sorted([*registries.glob("*/registry.json"), *registries.glob("*/reviewed.json")]):
+        source_path = path.with_name("source.json")
+        if source_path.is_file():
+            source = json.loads(source_path.read_text(encoding="utf-8"))
+            if source.get("enabled") is False or source.get("developerOnly") is True:
+                continue
+            if (source.get("external") is True) != (path.name == "reviewed.json"):
+                continue
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:

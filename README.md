@@ -1,3 +1,5 @@
+Status: current · Owner: rook-registry · Read next: [registry format](docs/registry.md)
+
 # Rook Registry
 
 Official discovery source for Rook: a signed **index of independently published registries**; each publisher owns its module entries and package URLs. The launcher ships without games/game-specific code.
@@ -6,9 +8,26 @@ Official discovery source for Rook: a signed **index of independently published 
 
 > **Publication status: released signed.** Default index: `https://raw.githubusercontent.com/rookstudio/rook-registry/registry/index.json`, with jsDelivr mirror. Both are static files, so discovery spends no GitHub API quota. Index, child registries and official packages use the registry key in [`keys/official-registry-public.pem`](keys/official-registry-public.pem); module manifests use the separate module anchor; optional recipe-pack feed uses that module key under `recipe-packs/` on the same branch. Private keys stay outside this repository. See [`RELEASING.md`](RELEASING.md).
 
-The index is deliberately small: a game can live in its own repo and publish a child registry; adding it here is one entry, not a launcher release. Official games share [`rook-games`](https://github.com/rookstudio/rook-games), one directory per game or shared descriptor-driven family. Community publishers use the same shape with `tier: community`, enabled explicitly by the user.
+The index is deliberately small: adding an independently hosted registry does not require a launcher release. Official games share [`rook-games`](https://github.com/rookstudio/rook-games), one directory per game or shared descriptor-driven family. Independent authors can [submit a community listing](docs/registry.md#community-submissions) under their own name, run a separate feed or distribute directly.
 
 Content repositories: [`rook-games`](https://github.com/rookstudio/rook-games) (compiled games `minecraft`, `sunrise`, `terraria`, `rimworld`, `hytale`, `ss14`, `drg`, and the unified HoYo family module `hoyo`; typical BepInEx/Thunderstore games are data packs in `rook-modules`' `recipes` module); [`rook-modules`](https://github.com/rookstudio/rook-modules) (account providers `accounts.microsoft`/`accounts.elyby`, `steam`, library recipes, `netplay`, `discord`, other non-game modules). Its `dev` extension is developer-only and never in this index (`registries/dev/source.json` is `enabled: false`, `channel: "developer"`, `developerOnly: true`, skipped by builder). Build an explicit dev feed outside `registries/` with `../rook-modules/scripts/build-dev-registry.sh --out /tmp/rook-dev-registry` and use `--registry .../index.json` or `RL_REGISTRY=...`.
+
+## Web Workshop
+
+Browse projects, creators and publishers without a launcher or account. Build the static site
+from this checkout with Python 3.10+ and OpenSSL; packages and private keys are not needed:
+
+```bash
+site=$(mktemp -d)
+python3 scripts/workshop_site.py --out "$site"
+python3 -m http.server 8080 --bind 127.0.0.1 --directory "$site"
+```
+
+Open `http://127.0.0.1:8080/`. Only serve the output directory. For a public build pass
+`--origin https://your-host.example/workshop/` to include canonical URLs. With GitHub Pages
+configured for Actions, dispatch **Web Workshop** on `main` for an independent website deployment.
+The site describes source listings, not release availability or permissions. Search the module ID
+in the launcher's Workshop and review its installation plan there. See [creator support](docs/registry.md#direct-support).
 
 ## Layout
 
@@ -22,6 +41,7 @@ keys/official-module-public.pem        module publisher anchor (manifests + pack
 keys/README.md                         fingerprints and rotation rules
 relays/source.json, relays/revoked.json tracked relay directory / revocation sources (empty by default)
 registries/<publisher>/source.json     publisher metadata and optional URL override
+registries/<publisher>/reviewed.json   exact signed external child bytes for community review
 registries/<publisher>/modules/*.json  module offers
 registries/<publisher>/packages/*.tar.gz  staged archives (gitignored)
 registries/<publisher>/registry.json   generated signed child registry (gitignored)
@@ -34,7 +54,7 @@ docs/registry.md                       canonical signing format
 docs/QUALITY.md                        quality-audit scope and release invocation
 ```
 
-`registries/<publisher>/modules/*.json` is the central staging copy used to build the official release index. The publisher owns its generated child `registry.json`; keep staged entries and child output sync when a package changes. Package URLs stay relative in the source tree; builder fills `package.sha256` from the staged archive; a release rewrites the URL to an immutable release asset. The root index records child document URL and whole-document SHA-256, so a signed index pins exactly which registry a user reads.
+Official releases build from `registries/<publisher>/modules/*.json`. Package URLs stay relative in the source tree; the builder fills `package.sha256` from the staged archive and release rewrites the URL to an immutable release asset. External community listings use `source.json` and `reviewed.json` instead of local modules or packages. The signed index pins the hosted child URL and whole-document SHA-256 in both cases.
 
 ## Build and publish
 
@@ -51,7 +71,7 @@ RL_BINARY=../rook/artifacts/rl-publish/rl \
 
 `--pack-feed` pins an immutable `rook-modules` release asset and SHA-256. Release fetches the public `https://github.com/rookstudio/rook-modules/releases/download/<tag>/<asset>` URL with `curl` (no cross-repo token), checks digest, extracts to scratch, runs `scripts/verify-pack-feed.py` against module public key, copies only `recipe-packs/` to the branch. `--pack-feed-dir <feed>` imports an extracted feed offline. Tagged release refuses all-zero digest; publish `feed-v*`/`modules-v*` release first, commit digest in `feeds/recipes.json`, then push `registry-v*` tag. See [`docs/registry.md`](docs/registry.md#recipe-pack-feed).
 
-Unsigned dev release omits `--key` (permissive trust only, not official). Official public half is embedded in `rl`, so clients need no env key. `index.json`, `relays.json`, `relay-revocations.json`, `registries/*/registry.json` are generated on `registry` branch by `release-registry.sh`, never committed to `main`. `revocations.json` is the one tracked signed snapshot (clients need a verified withdrawal even before first fetch; release replaces it deliberately). `main` carries sources + snapshot; CI runs `scripts/gate.sh` (validates sources/entries/relay sources, builds child registries/relay docs unsigned in temp when packages staged, native package gate when `RL_BINARY` set, feed pin schema, hermetic release harness). `scripts/check-release-readiness.sh` adds the metadata audit in [`docs/QUALITY.md`](docs/QUALITY.md). Release path is stricter: requires `RL_BINARY`, runs `verify-packages.sh --require-all` with `keys/official-module-public.pem`, refuses unsigned packages before tag/release/branch. Harness signs throwaway fixture with generated registry/revocation/module keys, builds one-pack feed + pinned archive, pushes to local bare remote; no network, production key, real release or tracked-file rewrite.
+Unsigned dev release omits `--key` (permissive trust only, not official). `index.json`, `relays.json`, `relay-revocations.json` and `registries/*/registry.json` are generated on the `registry` branch, never committed to `main`. Keep the signed `revocations.json` withdrawal snapshot and approved community `reviewed.json` files on `main`. CI runs `scripts/gate.sh` with a hermetic release harness; `scripts/check-release-readiness.sh` adds the [metadata audit](docs/QUALITY.md). Official package release requires `RL_BINARY` and `verify-packages.sh --require-all` with `keys/official-module-public.pem`. The [community check](scripts/check-community-submission.py) verifies a signed listing offline, not the package or its execution rights.
 
 ## Launcher usage and entry rules
 
@@ -66,12 +86,13 @@ rl module registry list --registry ./index.json
 
 - Child entries `kind` `game` or `extension` (Discover groups games first). `optional: true` never pulled implicitly (select with `--with` or own entry); `default: true` is presentation metadata only.
 - `dependencies` are required version ranges; launcher resolves highest published version in each range and validates whole set through normal loader.
-- `package.url` absolute (release asset) or relative (static package beside child). `package.sha256` always verified, then normal manifest signing/staging gate. Root child `sha256` verified before child signature, so signed child pinned by digest cannot be swapped by compromised static host; child without digest relies on signature alone (external child may omit during bring-up; release registries should pin).
+- `package.url` absolute (release asset) or relative (static package beside child). `package.sha256` always verified, then normal manifest signing/staging gate. The signed root index pins the entire child by `sha256`; external publishers must supply that digest too.
+- Optional [`project`](docs/registry.md#project-profiles) identifies the project behind one or more offers. Keep it aligned with the local package’s `project.json`. **Deploy updated clients before publishing profiles on a shared channel**: older schema 3 clients reject the whole child on unknown fields.
 - `triggers` optional advisory discovery metadata: unique ordinally sorted tokens from closed set (`app-installed:steam`, `app-installed:discord`, `app-installed:epic`), ≤8 per offer; host detector may suggest but never authorizes execution.
 
 ## Moving a registry, account providers, signing
 
-Moving a publisher to another repo: keep child shape and publish at stable URL; update `registries/<publisher>/source.json` with absolute URL (or remove local dir and add root source-list entry); rebuild/sign root index—no launcher change. Third-party modules need not be in this registry: install local dir or `.zip`/`.tar.gz` with `rl module install`; community index is another signed index/child URL. External module development is experimental; an entry is not a maintenance/compatibility/support promise.
+Moving an external registry or updating its offers requires [reviewing the new route and exact child bytes](docs/registry.md#community-submissions). No launcher change is needed. Third-party modules need not be listed: install a local directory or `.zip`/`.tar.gz` with `rl module install`, or choose another signed index. An entry is not a maintenance, compatibility or support promise.
 
 Microsoft and Ely.by are independent identity providers, not games; both ship as optional official `accounts.*` packages from `rook-modules`, neither bundled by base launcher. Community publishers may host others under their own `tier: community` registries.
 

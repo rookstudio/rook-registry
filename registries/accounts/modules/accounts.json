@@ -2,8 +2,8 @@
   "id": "accounts",
   "version": "0.1.0-pre",
   "kind": "extension",
-  "displayName": "Account broker",
-  "summary": "Optional provider-neutral account store, offline provider, typed account commands and game-session broker.",
+  "displayName": "Account manager",
+  "summary": "Create an offline identity, keep track of your accounts and choose which one a game uses.",
   "package": {
     "url": "packages/accounts-0.1.0-pre.tar.gz"
   },
@@ -19,5 +19,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
   "source": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+  "project": {
+    "id": "accounts",
+    "name": "Game accounts",
+    "summary": "Choose a different account for each game. Start with an offline identity or add Microsoft and Ely.by sign-in for games that support them.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook",
+    "source": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+    "support": "https://github.com/rookstudio/rook/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

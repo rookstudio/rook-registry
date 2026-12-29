@@ -1,0 +1,18 @@
+[
+  {"project":"accounts/accounts", "art":"coast"},
+  {"project":"discord/discord", "art":"orbit"},
+  {"project":"drg/drg", "art":"cavern"},
+  {"project":"drg-mint/drg-mint", "art":"grove"},
+  {"project":"hytale/hytale", "art":"ridge"},
+  {"project":"library/library", "art":"harbor"},
+  {"project":"loaders/loaders", "art":"cavern"},
+  {"project":"minecraft/minecraft", "art":"grove"},
+  {"project":"netplay/netplay", "art":"coast"},
+  {"project":"recipes/recipes", "art":"harbor"},
+  {"project":"rimworld/rimworld", "art":"orbit"},
+  {"project":"ss14/ss14", "art":"orbit"},
+  {"project":"steam/steam", "art":"harbor"},
+  {"project":"sunrise/sunrise", "art":"ridge"},
+  {"project":"terraria/terraria", "art":"cavern"},
+  {"project":"thunderstore/thunderstore", "art":"coast"}
+]

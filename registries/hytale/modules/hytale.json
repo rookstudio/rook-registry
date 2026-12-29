@@ -4,10 +4,25 @@
   "kind": "game",
   "displayName": "Hytale",
   "summary": "Standalone Hytale install, official and offline identities, catalog mods with dependency resolution, managed Java 25, portable instances, saves, diagnostics and a supervised launch.",
+  "project": {
+    "id": "hytale",
+    "name": "Hytale integration",
+    "summary": "Set up the Hytale client or import a HyPrism instance. Give each instance its own worlds and mods, and check which dependencies a mod needs before installing it.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Integration author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/hytale",
+    "source": "https://github.com/rookstudio/rook-games/tree/main/games/hytale/modules/Re.Module.Hytale",
+    "support": "https://github.com/rookstudio/rook-games/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "package": {
     "url": "packages/hytale-0.1.0-pre.tar.gz"
   },
-  "dependencies": [],
   "optional": false,
   "default": true,
   "group": "games",

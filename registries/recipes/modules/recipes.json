@@ -3,7 +3,7 @@
   "version": "0.9.0-pre",
   "kind": "extension",
   "displayName": "Game packs",
-  "summary": "Data-driven support for closed families of similar games, with bundled official packs.",
+  "summary": "Set up a supported game's mod loader, search for mods and check for updates. Switch profiles before you launch.",
   "package": {
     "url": "packages/recipes-0.9.0-pre.tar.gz"
   },
@@ -34,5 +34,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
+  "project": {
+    "id": "recipes",
+    "name": "Game packs",
+    "summary": "Keep a solo mod setup and a separate one for co-op without installing the game twice. Switch between profiles or share a set with friends.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-modules",
+    "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
+    "support": "https://github.com/rookstudio/rook-modules/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

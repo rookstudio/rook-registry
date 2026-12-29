@@ -2,8 +2,8 @@
   "id": "library.import",
   "version": "0.1.0-pre",
   "kind": "extension",
-  "displayName": "Import local recipes",
-  "summary": "Read another launcher's files and add local recipes without modifying the source.",
+  "displayName": "Import games from other launchers",
+  "summary": "Add games from Steam, GOG, Epic and other launchers without changing the original library.",
   "package": {
     "url": "packages/library.import-0.1.0-pre.tar.gz"
   },
@@ -29,5 +29,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Import",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Import",
+  "project": {
+    "id": "library",
+    "name": "Library",
+    "summary": "Browse, organize and launch games from one library. Keep favorites, tags, notes and custom artwork together.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-modules",
+    "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
+    "support": "https://github.com/rookstudio/rook-modules/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

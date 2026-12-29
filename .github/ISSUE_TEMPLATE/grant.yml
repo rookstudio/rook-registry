@@ -1,0 +1,38 @@
+name: Ecosystem grant proposal
+description: Propose a public project for sponsorship. No funding round or payment is guaranteed.
+title: "[Grant] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public proposal, not a funding agreement. No Rook grant budget is open.
+        Keep payment details, personal information and secrets out of the issue.
+        See [review criteria and decisions](https://github.com/rookstudio/rook-registry/blob/main/docs/registry.md#ecosystem-proposals).
+  - type: textarea
+    id: applicant
+    attributes:
+      label: Project and maintainers
+      description: Link the repository, license, existing work and public maintainer contact. State your role.
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: Who benefits?
+      description: Describe the problem and why the work matters, including for small communities.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Deliverables and verification
+      description: Describe milestones, timeline, acceptance checks, ownership and ongoing maintenance.
+    validations:
+      required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: Requested support and disclosures
+      description: State scope, amount and currency or in-kind help, existing sponsors and any conflicts of interest.
+    validations:
+      required: true

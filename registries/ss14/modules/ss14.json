@@ -4,10 +4,25 @@
   "kind": "game",
   "displayName": "Space Station 14",
   "summary": "Hub and direct server play with native SS14 auth, Robust engine and content resolution, redial and content bundles.",
+  "project": {
+    "id": "ss14",
+    "name": "Space Station 14 integration",
+    "summary": "Browse official and custom hubs, filter servers by language or roleplay level and save favorites. Rook prepares the engine and content each server needs.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Integration author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/ss14",
+    "source": "https://github.com/rookstudio/rook-games/tree/main/games/ss14/modules/Re.Module.SS14",
+    "support": "https://github.com/rookstudio/rook-games/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "package": {
     "url": "packages/ss14-0.1.0-pre.tar.gz"
   },
-  "dependencies": [],
   "optional": false,
   "default": true,
   "group": "games",

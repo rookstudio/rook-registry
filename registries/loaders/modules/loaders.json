@@ -2,8 +2,8 @@
   "id": "loaders",
   "version": "0.6.1-pre",
   "kind": "extension",
-  "displayName": "Loader families",
-  "summary": "First-party loader-family descriptors for BepInEx 5/6, recursive and classic MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
+  "displayName": "Mod loader support",
+  "summary": "Adds installation rules for BepInEx 5 and 6, MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
   "package": {
     "url": "packages/loaders-0.6.1-pre.tar.gz"
   },
@@ -20,5 +20,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
+  "project": {
+    "id": "loaders",
+    "name": "Mod loaders",
+    "summary": "Give game packs the rules they need to install a mod loader and put each mod in the right folder for your active profile.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-modules",
+    "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
+    "support": "https://github.com/rookstudio/rook-modules/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

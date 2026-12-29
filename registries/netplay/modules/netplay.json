@@ -3,7 +3,7 @@
   "version": "0.1.0-pre",
   "kind": "extension",
   "displayName": "Netplay",
-  "summary": "Host or join a co-op game through a daemon-owned iroh tunnel with TCP and framed UDP forwarding.",
+  "summary": "Connect players over TCP or UDP and check who is connected, latency and traffic during play.",
   "package": {
     "url": "packages/netplay-0.1.0-pre.tar.gz"
   },
@@ -20,5 +20,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
+  "project": {
+    "id": "netplay",
+    "name": "Netplay",
+    "summary": "Host a co-op session and send friends an invite code, or paste a code to join. As host, you can review requests and choose who gets in.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-modules",
+    "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
+    "support": "https://github.com/rookstudio/rook-modules/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

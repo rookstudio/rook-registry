@@ -17,8 +17,73 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
+SOURCE_KEYS = frozenset({
+    "id",
+    "displayName",
+    "publisher",
+    "tier",
+    "enabled",
+    "tags",
+    "homepage",
+    "registryName",
+    "external",
+    "url",
+    "sha256",
+    "developerOnly",
+    "channel",
+})
+SOURCE_TIERS = ("official", "community")
+
+
+def check_community_source(source: Path, public_key: Path | None) -> None:
+    """Check the exact remote document offline, before signing or accepting its route."""
+    snapshot = source.with_name("reviewed.json")
+    if snapshot.is_symlink() or not snapshot.is_file():
+        raise SystemExit(f"{snapshot}: expected a reviewed community registry file")
+    command = [
+        sys.executable, str(Path(__file__).with_name("check-community-submission.py")),
+        "--source", str(source), "--registry", str(snapshot),
+    ]
+    if public_key is not None:
+        command.extend(["--public-key", str(public_key)])
+    if subprocess.run(command, check=False).returncode:
+        raise SystemExit(f"{source}: community registry review failed")
+
+
 def has_control(value: str) -> bool:
     return any(ord(character) < 0x20 or ord(character) == 0x7F for character in value)
+
+
+def source_https_url(value, label: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise SystemExit(f"{label} must be an absolute https URL")
+    if len(value) > 2048:
+        raise SystemExit(f"{label} is longer than 2048 characters")
+    if any(ord(character) <= 0x20 or ord(character) == 0x7F for character in value):
+        raise SystemExit(f"{label} must not contain whitespace or control characters")
+    try:
+        parts = urlsplit(value)
+        host = parts.hostname
+        parts.port  # Raises ValueError for an out-of-range or non-numeric port.
+    except ValueError:
+        raise SystemExit(f"{label} is not a valid https URL") from None
+    if parts.scheme != "https" or not host:
+        raise SystemExit(f"{label} must be an absolute https URL with a host")
+    if parts.username is not None or parts.password is not None or "@" in parts.netloc:
+        raise SystemExit(f"{label} must not carry credentials")
+    return value
+
+
+def source_sha256(value, label: str) -> str:
+    if (
+        not isinstance(value, str)
+        or len(value) != 64
+        or any(character not in "0123456789abcdef" for character in value)
+    ):
+        raise SystemExit(f"{label} must be 64 lowercase hexadecimal characters")
+    if value == "0" * 64:
+        raise SystemExit(f"{label} must not be the all-zero placeholder")
+    return value
 
 
 def relay_text(value, label: str, maximum: int) -> str:

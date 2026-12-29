@@ -3,7 +3,7 @@
   "version": "0.1.0-pre",
   "kind": "extension",
   "displayName": "Steam games",
-  "summary": "Inspect, download Workshop content, install and launch Steam games through Steam's own client.",
+  "summary": "See installed games and artwork, check download progress and request Steam Workshop downloads through Steam.",
   "package": {
     "url": "packages/steam-0.1.0-pre.tar.gz"
   },
@@ -23,5 +23,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam",
+  "project": {
+    "id": "steam",
+    "name": "Steam games",
+    "summary": "Browse your installed Steam games alongside the rest of your library. Start a game or an installation from Rook and let Steam handle the launch or download.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-modules",
+    "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Steam",
+    "support": "https://github.com/rookstudio/rook-modules/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

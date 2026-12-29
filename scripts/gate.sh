@@ -67,8 +67,11 @@ for source_path in "${sources[@]}"; do
     fail "$source_path: id '$source_id' does not match directory '$registry_dir'"
 
   if [ "$(jq -r '.external // false' "$source_path")" = true ]; then
-    [ -n "$(jq -r '.url // empty' "$source_path")" ] ||
-      fail "$source_path: external registry needs a url"
+    if jq -e '.enabled != false' "$source_path" >/dev/null; then
+      python3 scripts/check-community-submission.py --source "$source_path" \
+        --registry "registries/$registry_dir/reviewed.json" ||
+        fail "$source_path: invalid community submission"
+    fi
     skip_build[$registry_dir]=external
   elif [ "$(jq -r '.enabled != false' "$source_path")" != true ]; then
     skip_build[$registry_dir]=disabled
@@ -359,6 +362,9 @@ for source_path in "${sources[@]}"; do
   if [ -d "registries/$registry_dir/packages" ]; then
     cp -a "registries/$registry_dir/packages" "$stage/packages"
   fi
+  if [ -d "registries/$registry_dir/art" ]; then
+    cp -a "registries/$registry_dir/art" "$stage/art"
+  fi
 
   registry_name=$(jq -r '.registryName // empty' "$source_path")
   if [ -z "$registry_name" ]; then
@@ -435,6 +441,15 @@ fi
 if ! ./scripts/test-release-registry.sh >"$work/release-e2e.log" 2>&1; then
   cat "$work/release-e2e.log" >&2
   fail "scripts/test-release-registry.sh failed"
+fi
+
+if ! python3 scripts/test-community-submission.py; then
+  fail "community submission and routing checks failed"
+fi
+
+if ! python3 scripts/test-workshop-catalog.py || ! python3 scripts/test-workshop-site.py ||
+   ! python3 scripts/workshop_site.py --out "$work/workshop"; then
+  fail "public Workshop checks failed"
 fi
 
 if ! python3 scripts/check-quality.py; then

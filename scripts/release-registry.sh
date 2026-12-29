@@ -220,6 +220,7 @@ official_previous_scratch=""
 update_public_scratch=""
 update_previous_public_scratch=""
 index_ids_file=""
+media_stage=""
 worktree=""
 cleanup() {
   [ -z "$worktree" ] || {
@@ -233,6 +234,7 @@ cleanup() {
   [ -z "$update_public_scratch" ] || rm -rf "$update_public_scratch"
   [ -z "$update_previous_public_scratch" ] || rm -rf "$update_previous_public_scratch"
   [ -z "$index_ids_file" ] || rm -f "$index_ids_file"
+  [ -z "$media_stage" ] || rm -rf "$media_stage"
 }
 trap cleanup EXIT
 
@@ -725,6 +727,7 @@ active = (
     and document.get("enabled", True) is not False
     and document.get("developerOnly") is not True
     and document.get("channel") != "developer"
+    and document.get("tier") == "official"
     and document.get("external") is not True
 )
 raise SystemExit(0 if active else 1)
@@ -760,14 +763,15 @@ fi
 package_base="https://github.com/$repo/releases/download/$tag"
 build=(--package-base-url "$package_base")
 if [ -n "$key" ]; then
-  build+=(--key "$key")
+  build+=(--key "$key" --community-public-key "$public_key")
 fi
 ./scripts/build-registry-set.py "${build[@]}"
 
 # Validate every route, child registry digest/signature and the signed root index before any
 # GitHub release can be created. The native launcher verifies the same tree with its own loader.
 index_ids_file=$(mktemp "${TMPDIR:-/tmp}/rook-index-ids.XXXXXX")
-validate_tree_args=(--root "$PWD" --index-ids-output "$index_ids_file")
+media_stage=$(mktemp -d "${TMPDIR:-/tmp}/rook-media.XXXXXX")
+validate_tree_args=(--root "$PWD" --index-ids-output "$index_ids_file" --stage-media "$media_stage")
 if [ -n "$key" ]; then
   validate_tree_args+=(--public-key "$public_key")
 else
@@ -923,7 +927,7 @@ gh release create "$tag" "${assets[@]}" --repo "$repo" \
   --title "Rook module registry $tag" \
   --notes "Module archives pinned by the official registry index."
 
-# Publish only the documents, not the staged packages, so the branch stays small. An existing
+# Publish only documents and verified previews, not the staged packages. An existing
 # branch gains one commit; the first release creates it without rewriting another history.
 worktree=$(mktemp -d)
 
@@ -955,7 +959,12 @@ cp -a "$feed_dir/." "$worktree/recipe-packs/"
 while IFS=$'\t' read -r registry_id registry_url; do
   [ -n "$registry_id" ] || continue
   case "$registry_url" in
-    http://*|https://*|file://*) continue ;;
+    https://*)
+      # Retain the reviewed bytes for the next release's version comparison.
+      # Discovery still points to the publisher, not this audit copy.
+      mkdir -p "$worktree/registries/$registry_id"
+      cp "registries/$registry_id/reviewed.json" "$worktree/registries/$registry_id/"
+      continue ;;
   esac
   if ! registry_is_release_source "registries/$registry_id"; then
     printf 'release-registry: index routes a disabled, developer-only or non-local registry %s\n' \
@@ -968,6 +977,9 @@ while IFS=$'\t' read -r registry_id registry_url; do
   }
   mkdir -p "$worktree/registries/$registry_id"
   cp "registries/$registry_id/registry.json" "$worktree/registries/$registry_id/registry.json"
+  if [ -d "$media_stage/$registry_id" ]; then
+    cp -a "$media_stage/$registry_id" "$worktree/registries/$registry_id/media"
+  fi
 done <"$index_ids_file"
 if [ -n "$official_previous_scratch" ]; then
   mkdir -p "$worktree/official-addons"

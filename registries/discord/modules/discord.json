@@ -3,7 +3,7 @@
   "version": "0.1.0-pre",
   "kind": "extension",
   "displayName": "Discord Rich Presence",
-  "summary": "Publish the current game and play session to Discord Rich Presence through the local IPC pipe.",
+  "summary": "Show game activity through the Discord desktop app. Turning it off clears your Rook activity.",
   "package": {
     "url": "packages/discord-0.1.0-pre.tar.gz"
   },
@@ -20,5 +20,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
+  "project": {
+    "id": "discord",
+    "name": "Discord Rich Presence",
+    "summary": "Let friends see what you're playing on Discord. With Netplay, you can also share an invite to your current session.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-modules",
+    "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
+    "support": "https://github.com/rookstudio/rook-modules/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

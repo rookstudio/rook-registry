@@ -15,8 +15,10 @@ import json
 import re
 import subprocess
 import sys
+import tarfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 KIND = "re.module-registry"
 SCHEMA = 3
@@ -36,9 +38,85 @@ _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-
 _ENTRY_KEYS = {
     "id", "version", "kind", "displayName", "summary", "package", "optional",
     "default", "group", "minHostApi", "dependencies", "tags", "homepage",
-    "source", "license", "platforms", "triggers",
+    "source", "license", "platforms", "triggers", "project", "projectMedia",
 }
 _PLATFORMS = ("linux", "windows", "macos", "freebsd", "android", "ios")
+_PROJECT_TEXT = {"name": 100, "summary": 400, "organization": 100, "publisher": 100}
+_PROJECT_LINKS = ("homepage", "source", "support", "community")
+_PROJECT_KEYS = {"id", "credits", "maintenance", "logo", "gallery", *_PROJECT_TEXT, *_PROJECT_LINKS}
+_IMAGE_LIMIT = 8 * 1024 * 1024
+_UNSAFE_PROJECT_TEXT = re.compile(
+    r"[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff]"
+)
+
+
+def _project_text(value, limit: int) -> bool:
+    if not isinstance(value, str) or not 1 <= len(value) <= limit:
+        return False
+    if value[0].isspace() or value[-1].isspace() or _UNSAFE_PROJECT_TEXT.search(value):
+        return False
+    # The host measures UTF-16 code units, not Unicode scalars.
+    return len(value) * 2 <= limit or len(value) + sum(ord(c) > 0xffff for c in value) <= limit
+
+
+def _project_link(value) -> bool:
+    if not _project_text(value, 512) or "\\" in value or any(c.isspace() for c in value):
+        return False
+    try:
+        parts = urlsplit(value)
+        parts.port  # Reject non-numeric and out-of-range ports.
+        return parts.scheme == "https" and bool(parts.hostname) and "@" not in parts.netloc
+    except ValueError:
+        return False
+
+
+def _image_path(value) -> bool:
+    return (isinstance(value, str) and len(value) <= 260
+            and all(part not in (".", "..") and re.fullmatch(r"[A-Za-z0-9._-]{1,100}", part)
+                    for part in value.split("/"))
+            and value.lower().endswith((".png", ".jpg", ".jpeg", ".webp")))
+
+
+def _images(project: dict) -> set[str]:
+    paths = set(project.get("gallery", []))
+    if "logo" in project:
+        paths.add(project["logo"])
+    return paths
+
+
+def project_error(project) -> str | None:
+    if not isinstance(project, dict) or project.keys() - _PROJECT_KEYS:
+        return "project must be an object with only known fields"
+    identifier = project.get("id")
+    if not isinstance(identifier, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", identifier):
+        return "project.id must be a lower-case project identifier of 1..64 characters"
+    for key, limit in _PROJECT_TEXT.items():
+        if (key == "name" or key in project) and not _project_text(project.get(key), limit):
+            return f"project.{key} must be trimmed, safe text of 1..{limit} characters"
+    if "credits" in project:
+        credits = project["credits"]
+        if not isinstance(credits, list) or not 1 <= len(credits) <= 16:
+            return "project.credits must be an array of 1..16 credits"
+        for i, credit in enumerate(credits):
+            if (not isinstance(credit, dict) or credit.keys() != {"name", "role"}
+                    or not _project_text(credit["name"], 100) or not _project_text(credit["role"], 60)):
+                return f"project.credits[{i}] requires only a name (1..100) and role (1..60)"
+    for key in _PROJECT_LINKS:
+        if key in project and not _project_link(project[key]):
+            return f"project.{key} must be an absolute HTTPS URL without credentials, at most 512 characters"
+    if "maintenance" in project and project["maintenance"] not in (
+        "active", "stable", "experimental", "seeking-maintainers", "archived"
+    ):
+        return "project.maintenance is not a recognized status"
+    if "logo" in project and not _image_path(project["logo"]):
+        return "project.logo must be a relative PNG, JPEG or WebP path"
+    if "gallery" in project:
+        gallery = project["gallery"]
+        if (not isinstance(gallery, list) or not 1 <= len(gallery) <= 8
+                or not all(_image_path(image) for image in gallery)
+                or len(set(image.lower() for image in gallery)) != len(gallery)):
+            return "project.gallery requires 1..8 distinct relative PNG, JPEG or WebP paths"
+    return None
 
 
 def _text(value, label: str, maximum: int, *, required: bool = False) -> None:
@@ -84,6 +162,15 @@ def validate_entry(entry: dict, path: Path) -> None:
         raise SystemExit(f"{path}: kind must be game, extension or assets")
     _text(entry.get("displayName"), f"{path}: displayName", 120, required=True)
     _text(entry.get("summary"), f"{path}: summary", 512, required=True)
+    # The signed index pins the full child document; project is not a v3 signature column.
+    if "project" in entry and (problem := project_error(entry["project"])):
+        raise SystemExit(f"{path}: {problem}")
+    images = _images(entry.get("project", {}))
+    if images or "projectMedia" in entry:
+        files = entry.get("projectMedia")
+        if (not images or not isinstance(files, dict) or files.keys() != images
+                or not all(isinstance(d, str) and re.fullmatch(r"[a-f0-9]{64}", d) for d in files.values())):
+            raise SystemExit(f"{path}: projectMedia must pin exactly the declared images by SHA-256")
     for key, maximum in (("group", 64), ("license", 64)):
         if key in entry:
             _text(entry[key], f"{path}: {key}", maximum)
@@ -216,6 +303,62 @@ def canonical(document: dict) -> bytes:
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
+def _publish_images(entry: dict, archive: Path | None, root: Path, output: Path) -> None:
+    project = entry["project"]
+    if problem := project_error(project):
+        raise SystemExit(problem)
+    paths = _images(project)
+    if not paths:
+        return
+    output.mkdir(exist_ok=True)
+    if output.is_symlink():
+        raise SystemExit(f"{output}: media directory cannot be a link")
+    files = {}
+
+    def store(name, stream):
+        data = stream.read(_IMAGE_LIMIT + 1)
+        if not 0 < len(data) <= _IMAGE_LIMIT or name in files:
+            raise SystemExit(f"{name}: duplicate, empty or oversized project image")
+        digest = hashlib.sha256(data).hexdigest()
+        target = output / digest
+        try:
+            with target.open("xb") as dest:
+                dest.write(data)
+        except FileExistsError:
+            if (target.is_symlink() or not target.is_file() or target.stat().st_size != len(data)
+                    or target.read_bytes() != data):
+                raise SystemExit(f"{target}: invalid existing project image")
+        files[name] = digest
+
+    if archive is None:
+        # Absolute package URLs are never fetched by the publisher.
+        for name in sorted(paths):
+            source = root / "art" / project["id"] / name
+            if source.resolve() != source or not source.is_file():
+                raise SystemExit(f"{source}: expected a regular project image")
+            with source.open("rb") as stream:
+                store(name, stream)
+    else:
+        # Read only exact declared regular members. Never extract author paths to disk.
+        try:
+            with tarfile.open(archive, "r|gz") as package:
+                for member in package:
+                    name = member.name.removeprefix("./")
+                    if name not in paths:
+                        name = name.removeprefix(entry["id"] + "/")
+                    if name not in paths:
+                        continue
+                    if not member.isfile() or not 0 < member.size <= _IMAGE_LIMIT:
+                        raise SystemExit(f"{name}: expected a regular project image up to 8 MiB")
+                    with package.extractfile(member) as stream:
+                        store(name, stream)
+        except (tarfile.TarError, OSError, EOFError) as error:
+            raise SystemExit(f"{archive}: cannot read project images: {error}") from error
+    if missing := paths - files.keys():
+        raise SystemExit(f"{archive}: missing project images: {sorted(missing)}")
+    entry["projectMedia"] = files
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dir", default=".",
@@ -249,6 +392,9 @@ def main() -> int:
     entries = []
     for path in sorted(modules_dir.glob("*.json")):
         entry = json.loads(path.read_text())
+        archive = None
+        if "projectMedia" in entry:
+            raise SystemExit(f"{path}: projectMedia is generated, not a source field")
         package = entry.setdefault("package", {})
         url = package.get("url", "")
         if not url:
@@ -267,6 +413,8 @@ def main() -> int:
                 package["url"] = package_base + archive.name
         if not package.get("sha256"):
             raise SystemExit(f"{path}: package.sha256 could not be determined")
+        if "project" in entry and isinstance(entry.get("id"), str):
+            _publish_images(entry, archive, root, (root / args.out).parent / "media")
         validate_entry(entry, path)
         entries.append(entry)
 

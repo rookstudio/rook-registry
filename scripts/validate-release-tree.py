@@ -3,7 +3,7 @@
 
 Checks the schema-3 child registries, the schema-2 root index, route/id matching against the
 active-source predicate, child digests and, when a registry public key is supplied, the
-cryptographic signatures of the root index and every local child registry.
+cryptographic signatures of the root index and every child, including reviewed external routes.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from pathlib import Path
 from _registry_common import (
     canonical_index,
     canonical_timestamp as csharp_timestamp,
+    check_community_source,
     decode_base64_strict,
     raw_to_der,
     verify_der_signature,
@@ -145,6 +146,7 @@ def main() -> int:
     parser.add_argument("--public-key", default=None)
     parser.add_argument("--allow-unsigned", action="store_true")
     parser.add_argument("--index-ids-output", default=None)
+    parser.add_argument("--stage-media", type=Path)
     args = parser.parse_args()
 
     root = canonical_path(args.root)
@@ -157,17 +159,20 @@ def main() -> int:
     if public_key is not None and not public_key.is_file():
         fail(f"registry public key '{public_key}' is missing")
 
-    active_local: set[str] = set()
+    active_external: set[str] = set()
     active_sources: dict[str, dict] = {}
     for source_path in sorted(registries_root.glob("*/source.json")):
         source, active = load_source(source_path)
         registry_id = source_path.parent.name
         if not active:
             continue
-        if source.get("external") is True:
-            continue
-        active_local.add(registry_id)
         active_sources[registry_id] = source
+        if source.get("external") is True:
+            active_external.add(registry_id)
+            check_community_source(source_path, public_key)
+            continue
+        if source.get("tier") != "official":
+            fail(f"{source_path}: local publication requires the official tier")
 
     index_path = root / "index.json"
     if not index_path.is_file():
@@ -195,7 +200,7 @@ def main() -> int:
     if not isinstance(entries, list) or not entries:
         fail(f"{index_path}: registries must be a non-empty array")
     seen: set[str] = set()
-    local_routes: set[str] = set()
+    published_ids: dict[str, str] = {}
     id_lines: list[str] = []
     for entry in entries:
         if not isinstance(entry, dict):
@@ -213,19 +218,20 @@ def main() -> int:
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
             fail(f"{index_path}: registry {registry_id} has an invalid sha256")
         id_lines.append(f"{registry_id}\t{url}")
-        if url.startswith(("http://", "https://", "file://")):
-            if registry_id in active_local:
-                fail(
-                    f"{index_path}: active local registry {registry_id} must route to its child registry"
-                )
-            continue
-        expected_url = f"registries/{registry_id}/registry.json"
-        if url != expected_url:
-            fail(f"{index_path}: registry {registry_id} route {url!r} must equal {expected_url!r}")
-        if registry_id not in active_local:
-            fail(
-                f"{index_path}: registry {registry_id} route is not an enabled non-developer source"
-            )
+        source = active_sources.get(registry_id)
+        if source is None:
+            fail(f"{index_path}: registry {registry_id} route is not an enabled non-developer source")
+        for field in ("publisher", "displayName", "tier"):
+            if entry.get(field) != source.get(field):
+                fail(f"{index_path}: registry {registry_id} changed {field}")
+        if registry_id in active_external:
+            if url != source["url"] or digest != source["sha256"]:
+                fail(f"{index_path}: registry {registry_id} differs from the reviewed route")
+            expected_url = f"registries/{registry_id}/reviewed.json"
+        else:
+            expected_url = f"registries/{registry_id}/registry.json"
+            if url != expected_url:
+                fail(f"{index_path}: registry {registry_id} route {url!r} must equal {expected_url!r}")
         child_path = root / expected_url
         if not child_path.is_file() or child_path.is_symlink():
             fail(f"{child_path}: routed child registry is missing or not a regular file")
@@ -243,14 +249,33 @@ def main() -> int:
             or child.get("schemaVersion") != _REGISTRY_SCHEMA
         ):
             fail(f"{child_path}: expected {_REGISTRY_KIND} schema {_REGISTRY_SCHEMA}")
-        if public_key is not None:
+        for module in child["modules"]:
+            module_id = module["id"]
+            owner = published_ids.setdefault(module_id, registry_id)
+            if owner != registry_id:
+                fail(f"{index_path}: conflicting module {module_id} in {owner} and {registry_id}")
+            if registry_id in active_external:
+                continue  # Hosted alongside the reviewed child, never mirrored here.
+            for image in set(module.get("projectMedia", {}).values()):
+                if not re.fullmatch(r"[a-f0-9]{64}", image):
+                    fail(f"{child_path}: invalid project image digest")
+                path = child_path.parent / "media" / image
+                if path.resolve() != path or not path.is_file() or not 0 < path.stat().st_size <= 8 * 1024 * 1024:
+                    fail(f"{path}: missing or invalid project image")
+                data = path.read_bytes()
+                if hashlib.sha256(data).hexdigest() != image:
+                    fail(f"{path}: project image digest mismatch")
+                if args.stage_media:
+                    target = args.stage_media / registry_id
+                    target.mkdir(exist_ok=True)
+                    (target / image).write_bytes(data)
+        if public_key is not None and registry_id not in active_external:
             if args.allow_unsigned and not child.get("signature"):
                 pass
             else:
                 verify_signature(child, canonical_registry(child), public_key, str(child_path))
-        local_routes.add(registry_id)
 
-    missing = active_local - local_routes
+    missing = active_sources.keys() - seen
     if missing:
         fail(f"{index_path}: active source(s) not represented in index: {', '.join(sorted(missing))}")
 

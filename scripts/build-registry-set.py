@@ -21,14 +21,24 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from _registry_common import canonical_index, csharp_timestamp, openssl, registry_text
+from _registry_common import (
+    SOURCE_KEYS,
+    SOURCE_TIERS,
+    canonical_index,
+    check_community_source,
+    csharp_timestamp,
+    openssl,
+    registry_text,
+    source_https_url,
+    source_sha256,
+)
 
 INDEX_KIND = "re.module-registry-index"
 INDEX_SCHEMA = 2
 
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _TAG = re.compile(r"^[a-z][a-z0-9.-]{0,31}$")
-_SHA256 = re.compile(r"^[0-9A-Fa-f]{64}$")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def validate_entry(entry: dict) -> None:
@@ -75,6 +85,8 @@ def main() -> int:
     parser.add_argument("--issued-at", default=None)
     parser.add_argument("--expires-days", type=int, default=90)
     parser.add_argument("--key", default=None, help="ECDSA P-256 private key PEM")
+    parser.add_argument("--community-public-key", type=Path,
+                        help="Registry authority public key for reviewed external children")
     parser.add_argument(
         "--package-base-url",
         default=None,
@@ -105,6 +117,11 @@ def main() -> int:
             raise SystemExit(f"{source_path}: invalid source.json: {error}")
         if not isinstance(source, dict):
             raise SystemExit(f"{source_path}: source.json must be an object")
+        unknown = sorted(set(source) - SOURCE_KEYS)
+        if unknown:
+            raise SystemExit(
+                f"{source_path}: unknown source field(s): {', '.join(unknown)}"
+            )
         registry_id = source.get("id")
         directory_name = source_path.parent.name
         if not isinstance(registry_id, str) or not _SAFE_ID.fullmatch(registry_id):
@@ -112,6 +129,34 @@ def main() -> int:
         if registry_id != directory_name:
             raise SystemExit(
                 f"{source_path}: source id {registry_id!r} does not match directory {directory_name!r}"
+            )
+        tier = source.get("tier")
+        if tier not in SOURCE_TIERS:
+            raise SystemExit(
+                f"{source_path}: tier must be explicitly official or community"
+            )
+        external = source.get("external", False)
+        if not isinstance(external, bool):
+            raise SystemExit(f"{source_path}: external must be a boolean")
+        if external:
+            if tier != "community":
+                raise SystemExit(
+                    f"{source_path}: external registry must declare tier community"
+                )
+            source_https_url(source.get("url"), f"{source_path}: external registry url")
+            source_sha256(source.get("sha256"), f"{source_path}: external registry sha256")
+            for local_kind in ("modules", "packages"):
+                local_dir = source_path.parent / local_kind
+                if local_dir.is_dir() and any(local_dir.iterdir()):
+                    raise SystemExit(
+                        f"{source_path}: external registry directory must not carry "
+                        f"local {local_kind}/"
+                    )
+        elif tier == "community":
+            raise SystemExit(f"{source_path}: community listings must be external")
+        elif "sha256" in source:
+            raise SystemExit(
+                f"{source_path}: sha256 is only valid for external registry sources"
             )
         developer_only = source.get("developerOnly", False)
         channel = source.get("channel")
@@ -154,19 +199,15 @@ def main() -> int:
             continue
         registry_dir = source_path.parent
         registry_path = registry_dir / "registry.json"
-        if source.get("external"):
-            url = source.get("url")
-            if not url:
-                raise SystemExit(f"{source_path}: external registry needs a url")
-            if not source.get("sha256"):
-                raise SystemExit(f"{source_path}: external registry needs a pinned sha256 in index schema 2")
+        if source.get("external") is True:
+            check_community_source(source_path, args.community_public_key)
             entry = {
                 "id": registry_id,
                 "displayName": source["displayName"],
-                "url": url,
+                "url": source["url"],
                 "publisher": source["publisher"],
-                "tier": source.get("tier", "official"),
-                "sha256": source.get("sha256"),
+                "tier": source["tier"],
+                "sha256": source["sha256"],
                 "tags": source.get("tags") or [],
                 "homepage": source.get("homepage"),
             }
@@ -199,7 +240,7 @@ def main() -> int:
             "displayName": source["displayName"],
             "url": url,
             "publisher": source["publisher"],
-            "tier": source.get("tier", "official"),
+            "tier": source["tier"],
             "sha256": digest,
             "tags": source.get("tags") or [],
             "homepage": source.get("homepage"),

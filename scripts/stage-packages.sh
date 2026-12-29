@@ -43,6 +43,7 @@ registry_is_active() {
   local dir=$1 source id
   source="$dir/source.json"
   [ -f "$source" ] || return 1
+  jq -e '.tier == "official" and (.external // false) == false' "$source" >/dev/null || return 1
   [ "$(jq -r '.enabled != false' "$source")" = true ] || return 1
   [ "$(jq -r '.developerOnly == true' "$source")" != true ] || return 1
   [ "$(jq -r '.channel // empty' "$source")" != developer ] || return 1
@@ -55,7 +56,7 @@ registry_for() {
   local module_id=$1 dir manifest
   if [ -f "registries/$module_id/source.json" ]; then
     if ! registry_is_active "registries/$module_id"; then
-      printf 'stage-packages: registry %s is disabled or developer-only; skipping %s\n' \
+      printf 'stage-packages: registry %s is not an active local official source; skipping %s\n' \
         "$module_id" "$module_id" >&2
       return 1
     fi
@@ -79,6 +80,9 @@ registry_for() {
 module_is_excluded() {
   local module_id=$1 dir manifest
   [ -n "$module_id" ] || return 1
+  if [ -f "registries/$module_id/source.json" ] && ! registry_is_active "registries/$module_id"; then
+    return 0
+  fi
   for dir in registries/*/; do
     [ -f "$dir/source.json" ] || continue
     registry_is_active "${dir%/}" && continue
@@ -178,7 +182,7 @@ done
 
 if [ "$count" -eq 0 ]; then
   if [ "$excluded" -gt 0 ] && [ "$skipped" -eq "$excluded" ]; then
-    printf 'stage-packages: staged 0 archive(s), skipped %s disabled/developer archive(s)\n' "$excluded"
+    printf 'stage-packages: staged 0 archive(s), skipped %s excluded archive(s)\n' "$excluded"
     exit 0
   fi
   printf 'stage-packages: no matching .tar.gz packages in %s\n' "$source" >&2

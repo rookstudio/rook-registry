@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 120">
+<title>Rook — Citadel</title>
+<defs>
+    <linearGradient id="g0" x1="0" y1="0" x2="0.16" y2="1"><stop stop-color="#FF852E" /><stop offset="1" stop-color="#FF5C14" /></linearGradient>
+    <linearGradient id="g1" x1="0" y1="0" x2="0.16" y2="1"><stop stop-color="#FF5618" /><stop offset="1" stop-color="#DC330E" /></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0.16" y2="1"><stop stop-color="#FFB758" /><stop offset="1" stop-color="#FF9236" /></linearGradient>
+    <clipPath id="tower"><path d="M57.846 6.808Q60 6 62.154 6.808L77.846 12.692Q80 13.5 80 15.8L80 23.2Q80 25.5 82.154 26.308L93.846 30.692Q96 31.5 96 29.2L96 21.8Q96 19.5 98.154 20.308L113.846 26.192Q116 27 116 29.3L116 56.7Q116 59 114.233 60.472L105.767 67.528Q104 69 104 71.3L104 92.7Q104 95 101.943 96.029L76.057 108.971Q74 110 74 107.7L74 77.3Q74 75 72.254 73.503L61.746 64.497Q60 63 58.254 64.497L47.746 73.503Q46 75 46 77.3L46 107.7Q46 110 43.943 108.971L18.057 96.029Q16 95 16 92.7L16 71.3Q16 69 14.233 67.528L5.767 60.472Q4 59 4 56.7L4 29.3Q4 27 6.154 26.192L21.846 20.308Q24 19.5 24 21.8L24 29.2Q24 31.5 26.154 30.692L37.846 26.308Q40 25.5 40 23.2L40 15.8Q40 13.5 42.154 12.692Z" /></clipPath>
+</defs>
+<g clip-path="url(#tower)">
+  <path fill="url(#g0)" d="M0 0H120V120H0Z" />
+  <path fill="url(#g1)" d="M60 0H120V120H60Z" />
+  <path fill="url(#g2)" d="M0 0H120V25.5L60 48L0 25.5Z" />
+</g>
+<g transform="translate(137 30)" fill="#F6F5F4"><g transform="translate(10 0) skewX(-9)" fill-rule="evenodd">
+    <path d="M0 0H44Q59 0 59 15V26Q59 37 48 40L62 60H39L24 33V28H35Q39 28 39 24V20Q39 16 35 16H20V60H0Z" />
+    <path transform="translate(65 0)" d="M18 0H44Q60 0 60 16V44Q60 60 44 60H16Q0 60 0 44V16Q0 0 18 0Z M24 16Q20 16 20 20V40Q20 44 24 44H36Q40 44 40 40V20Q40 16 36 16Z" />
+    <path transform="translate(131 0)" d="M18 0H44Q60 0 60 16V44Q60 60 44 60H16Q0 60 0 44V16Q0 0 18 0Z M24 16Q20 16 20 20V40Q20 44 24 44H36Q40 44 40 40V20Q40 16 36 16Z" />
+    <path transform="translate(197 0)" d="M0 0H20V23L40 0H64L37 29L63 60H37L20 38V60H0Z" />
+  </g>
+</g></svg>

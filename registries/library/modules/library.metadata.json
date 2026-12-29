@@ -3,7 +3,7 @@
   "version": "0.1.0-pre",
   "kind": "extension",
   "displayName": "Artwork and online metadata",
-  "summary": "Cache local artwork and fill missing metadata from opt-in online providers.",
+  "summary": "Keep artwork on this device and choose when to look up missing covers or details on Steam, IGDB or SteamGridDB.",
   "package": {
     "url": "packages/library.metadata-0.1.0-pre.tar.gz"
   },
@@ -25,5 +25,21 @@
   "license": "MPL-2.0",
   "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Metadata",
   "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library.Metadata",
+  "project": {
+    "id": "library",
+    "name": "Library",
+    "summary": "Browse, organize and launch games from one library. Keep favorites, tags, notes and custom artwork together.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-modules",
+    "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Library",
+    "support": "https://github.com/rookstudio/rook-modules/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
   "minHostApi": 5
 }

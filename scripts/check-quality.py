@@ -25,7 +25,11 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from runpy import run_path
 from urllib.parse import urlsplit
+
+# The publisher builder travels as a single standalone script in each repository.
+_project_error = run_path(str(Path(__file__).with_name("build-registry.py")))["project_error"]
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _CANONICAL_IDENTIFIER = re.compile(r"^[a-z][a-z0-9]*(?:[./-][a-z0-9]+)*$")
@@ -42,6 +46,10 @@ _VERSION = re.compile(
 _FEED_RELEASE = re.compile(r"^(?:modules|feed)-v[0-9A-Za-z][0-9A-Za-z._-]*$")
 _FEED_ASSET = re.compile(r"^recipe-packs-[0-9A-Za-z._-]+\.tar\.gz$")
 _TIERS = ("official", "community")
+_SOURCE_KEYS = frozenset({
+    "id", "displayName", "publisher", "tier", "enabled", "tags", "homepage",
+    "registryName", "external", "url", "sha256", "developerOnly", "channel",
+})
 _KINDS = ("game", "extension", "assets")
 _PLATFORMS = ("linux", "windows", "macos", "freebsd", "android", "ios")
 _ABSOLUTE_PACKAGE_SCHEMES = ("http", "https", "file")
@@ -91,6 +99,25 @@ def _http_url(value) -> str | None:
         return "must be an absolute http or https URL"
     if parts.scheme not in ("http", "https") or not parts.netloc:
         return "must be an absolute http or https URL"
+    return None
+
+
+def _https_url(value) -> str | None:
+    if not isinstance(value, str) or not value:
+        return "must be an absolute https URL"
+    if len(value) > 2048:
+        return "must be at most 2048 characters"
+    if any(ord(character) <= 0x20 or ord(character) == 0x7F for character in value):
+        return "must not contain whitespace or control characters"
+    try:
+        parts = urlsplit(value)
+        parts.port  # Reject non-numeric and out-of-range ports.
+    except ValueError:
+        return "must be an absolute https URL"
+    if parts.scheme != "https" or not parts.hostname:
+        return "must be an absolute https URL with a host"
+    if parts.username is not None or parts.password is not None or "@" in parts.netloc:
+        return "must not carry credentials"
     return None
 
 
@@ -182,6 +209,10 @@ def _check_source(path: Path, report: Report) -> dict | None:
     if document is None:
         return None
     registry_dir = path.parent.name
+    unknown = sorted(set(document) - _SOURCE_KEYS)
+    if unknown:
+        report.error("source.unknown-field", path,
+                     "unknown source field(s): " + ", ".join(unknown))
 
     identifier = document.get("id")
     if not isinstance(identifier, str) or not _ID.fullmatch(identifier):
@@ -196,7 +227,7 @@ def _check_source(path: Path, report: Report) -> dict | None:
             report.error(f"source.{key}", path, f"{key} {problem}")
 
     if document.get("tier") not in _TIERS:
-        report.error("source.tier", path, "tier must be official or community")
+        report.error("source.tier", path, "tier must be explicit official or community")
 
     external = document.get("external", False)
     enabled = document.get("enabled", True)
@@ -228,13 +259,34 @@ def _check_source(path: Path, report: Report) -> dict | None:
 
     url = document.get("url")
     if isinstance(external, bool) and external:
-        problem = _http_url(url)
+        if document.get("tier") != "community":
+            report.error("source.external-tier", path,
+                         "external registry must declare tier community")
+        problem = _https_url(url)
         if problem:
             report.error("source.external-url", path, f"external registry url {problem}")
-    elif url not in (None, ""):
-        problem = _http_url(url)
-        if problem:
-            report.error("source.url", path, f"source url {problem}")
+        digest = document.get("sha256")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            report.error("source.external-sha256", path,
+                         "external registry sha256 must be 64 lowercase hexadecimal characters")
+        elif digest == "0" * 64:
+            report.error("source.external-unpinned", path,
+                         "external registry sha256 must not be the all-zero placeholder")
+        for local_kind, suffix in (("modules", "*.json"), ("packages", "*.tar.gz")):
+            local_dir = path.parent / local_kind
+            if local_dir.is_dir() and any(local_dir.glob(suffix)):
+                report.error("source.external-local", path,
+                             f"external registry directory must not carry local {local_kind}/")
+    else:
+        if document.get("tier") == "community":
+            report.error("source.community-local", path, "community listings must be external")
+        if "sha256" in document:
+            report.error("source.sha256", path,
+                         "sha256 is only valid for external registry sources")
+        if url not in (None, ""):
+            problem = _http_url(url)
+            if problem:
+                report.error("source.url", path, f"source url {problem}")
 
     _check_tags(document.get("tags"), path, report, "source.tags")
 
@@ -310,6 +362,9 @@ def _check_module(path: Path, registry_dir: str, seen: dict[str, Path], report: 
             problem = _http_url(value)
             if problem:
                 report.error(f"module.{key}", path, f"{key} {problem}")
+
+    if "project" in document and (problem := _project_error(document["project"])):
+        report.error("module.project", path, problem)
 
     _check_tags(document.get("tags"), path, report, "module.tags")
     _check_triggers(document.get("triggers"), path, report)
@@ -625,17 +680,67 @@ def _print_report(report: Report) -> None:
 def _self_test() -> int:
     """Prove broken copies are refused, using a temporary tree."""
     failures: list[str] = []
+    project = {"id": "demo.tools", "name": "Demo Tools"}
+    credit = {"name": "Demo team", "role": "Maintainer"}
+    for case, fields in (
+        ("uppercase id", {"id": "Demo"}),
+        ("surrounding space", {"name": " Demo"}),
+        ("UTF-16 limit", {"name": "a" * 99 + "\U00010400"}),
+        ("line separator", {"summary": "one\u2028two"}),
+        ("bidi override", {"publisher": "Studio\u202eName"}),
+        ("control", {"organization": "Studio\x80Name"}),
+        ("empty credits", {"credits": []}),
+        ("too many credits", {"credits": [credit] * 17}),
+        ("missing role", {"credits": [{"name": "Demo team"}]}),
+        ("extra credit field", {"credits": [{**credit, "link": "https://example.org"}]}),
+        ("invalid status", {"maintenance": "official"}),
+        ("unknown field", {"tier": "official"}),
+        ("relative URL", {"homepage": "/project"}),
+        ("missing host", {"homepage": "https:///project"}),
+        ("wrong scheme", {"source": "http://example.org"}),
+        ("credentials", {"support": "https://user@example.org"}),
+        ("invalid port", {"community": "https://example.org:99999"}),
+        ("backslash", {"support": "https://example.org\\path"}),
+        ("whitespace", {"source": "https://example.org/bad path"}),
+    ):
+        if not _project_error({**project, **fields}):
+            failures.append(f"accepted project with {case}")
     with tempfile.TemporaryDirectory(prefix="rook-registry-quality.") as work:
         base = Path(work)
-        for name, source_tier, digest, triggers, expected_code, source_extra in (
-            ("digest", "official", "0" * 64, None, "module.package-digest", {}),
-            ("entry", "nonsense", None, None, "source.tier", {}),
+        for name, source_tier, digest, module_extra, expected_code, source_extra in (
+            ("digest", "official", "0" * 64, {}, "module.package-digest", {}),
+            ("entry", "nonsense", None, {}, "source.tier", {}),
             ("triggers", "official", None,
-             ["app-installed:steam", "app-installed:discord"], "module.triggers", {}),
-            ("dev-enabled", "official", None, None, "source.developer-enabled",
+             {"triggers": ["app-installed:steam", "app-installed:discord"]}, "module.triggers", {}),
+            ("project", "official", None, {"project": {"id": "demo"}}, "module.project", {}),
+            ("dev-enabled", "official", None, {}, "source.developer-enabled",
              {"enabled": True, "channel": "developer", "developerOnly": True}),
-            ("dev-pairing", "official", None, None, "source.developer-channel",
+            ("dev-pairing", "official", None, {}, "source.developer-channel",
              {"enabled": False, "channel": "developer"}),
+            ("community-local", "community", None, {}, "source.community-local", {}),
+            ("external-no-tier", None, None, {}, "source.tier",
+             {"external": True, "url": "https://example.org/registry.json",
+              "sha256": "b" * 64}),
+            ("external-official", "official", None, {}, "source.external-tier",
+             {"external": True, "url": "https://example.org/registry.json",
+              "sha256": "b" * 64}),
+            ("external-http", "community", None, {}, "source.external-url",
+             {"external": True, "url": "http://example.org/registry.json",
+              "sha256": "b" * 64}),
+            ("external-unpinned", "community", None, {}, "source.external-sha256",
+             {"external": True, "url": "https://example.org/registry.json"}),
+            ("external-uppercase", "community", None, {}, "source.external-sha256",
+             {"external": True, "url": "https://example.org/registry.json",
+              "sha256": "B" * 64}),
+            ("external-zero", "community", None, {}, "source.external-unpinned",
+             {"external": True, "url": "https://example.org/registry.json",
+              "sha256": "0" * 64}),
+            ("external-claim", "community", None, {}, "source.unknown-field",
+             {"external": True, "url": "https://example.org/registry.json",
+              "sha256": "b" * 64, "verified": True}),
+            ("external-local", "community", None, {}, "source.external-local",
+             {"external": True, "url": "https://example.org/registry.json",
+              "sha256": "b" * 64}),
         ):
             root = base / name
             registry = root / "registries" / "demo"
@@ -648,39 +753,71 @@ def _self_test() -> int:
                 **source_extra,
             }
             (registry / "source.json").write_text(json.dumps(source) + "\n", encoding="utf-8")
-            modules = registry / "modules"
-            modules.mkdir()
-            package = {"url": "packages/demo-0.1.0.tar.gz"}
-            if digest is not None:
-                package["sha256"] = digest
-            module = {
-                "id": "demo",
-                "version": "0.1.0",
-                "kind": "extension",
-                "displayName": "Demo",
-                "summary": "Demo module",
-                "package": package,
-                "minHostApi": 3,
-                "license": "MPL-2.0",
-            }
-            if triggers is not None:
-                module["triggers"] = triggers
-            (modules / "demo.json").write_text(json.dumps(module) + "\n", encoding="utf-8")
-            if digest is not None:
-                packages = registry / "packages"
-                packages.mkdir()
-                (packages / "demo-0.1.0.tar.gz").write_bytes(b"not the declared bytes")
+            external_case = source_extra.get("external") is True
+            if not external_case or name == "external-local":
+                modules = registry / "modules"
+                modules.mkdir()
+                package = {"url": "packages/demo-0.1.0.tar.gz"}
+                if digest is not None:
+                    package["sha256"] = digest
+                module = {
+                    "id": "demo",
+                    "version": "0.1.0",
+                    "kind": "extension",
+                    "displayName": "Demo",
+                    "summary": "Demo module",
+                    "package": package,
+                    "minHostApi": 3,
+                    "license": "MPL-2.0",
+                    **module_extra,
+                }
+                (modules / "demo.json").write_text(json.dumps(module) + "\n", encoding="utf-8")
+                if digest is not None:
+                    packages = registry / "packages"
+                    packages.mkdir()
+                    (packages / "demo-0.1.0.tar.gz").write_bytes(b"not the declared bytes")
             result = check_quality(root)
             codes = {finding["code"] for finding in result.errors}
             if expected_code not in codes:
                 failures.append(f"{name}: expected {expected_code}, saw {sorted(codes)}")
+
+        ok_root = base / "external-ok"
+        ok_registry = ok_root / "registries" / "community-demo"
+        ok_registry.mkdir(parents=True)
+        (ok_registry / "source.json").write_text(json.dumps({
+            "id": "community-demo",
+            "displayName": "Community demo",
+            "publisher": "Demo author",
+            "tier": "community",
+            "external": True,
+            "enabled": True,
+            "url": "https://example.org/community-demo/registry.json",
+            "sha256": "b" * 64,
+            "tags": ["demo"],
+            "homepage": "https://example.org/community-demo",
+        }) + "\n", encoding="utf-8")
+        (ok_root / "feeds").mkdir()
+        (ok_root / "feeds" / "recipes.json").write_text(json.dumps({
+            "schemaVersion": 1,
+            "id": "recipes",
+            "release": "feed-v2026-01-01.1",
+            "asset": "recipe-packs-feed-v2026-01-01.1.tar.gz",
+            "sha256": "0" * 64,
+        }) + "\n", encoding="utf-8")
+        result = check_quality(ok_root)
+        if not result.ok:
+            failures.append(
+                "external-ok: valid external community source was rejected: "
+                + ", ".join(finding["code"] for finding in result.errors)
+            )
     if failures:
         for failure in failures:
             print(f"quality: self-test FAIL: {failure}", file=sys.stderr)
         return 1
     print(
-        "quality: self-test PASS (broken digest, broken entry, unsorted triggers and "
-        "developer-channel mismatches are refused)"
+        "quality: self-test PASS (broken digest, broken entry, invalid projects, unsorted triggers, "
+        "developer-channel mismatches, external tier/url/digest/claim/local-file defects are refused; "
+        "a valid external community source is accepted)"
     )
     return 0
 

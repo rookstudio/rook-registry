@@ -1,3 +1,5 @@
+Status: current · Owner: rook-registry · Read next: [Community submissions](docs/registry.md#community-submissions)
+
 # Releasing the official registry
 
 Packages are immutable GitHub release assets; root index, revocations, relay directory, relay revocation feed, recipe-pack feed and update-key-signed `official-addons/<channel>/<rid>/inventory.v1.json` (with `.sig` and optional `.sig.next`) live on generated `registry` branch. Launcher reads raw.githubusercontent.com with jsDelivr mirror; discovery uses no GitHub API. Official documents use registry key (`keys/official-registry-public.pem`); module packages and recipe-pack feed use separate module key; revocations use revocation key. Official-addons inventory is signed by update-role key compiled into `rook/src/Re.LauncherHost/OfficialTrust.cs` (`UPDATE_SIGNING_KEY`, plus `UPDATE_PREVIOUS_SIGNING_KEY` during rotation). Private keys stay outside this repository. Disabled/developer-only sources (`registries/dev`) are never packaged, published, routed by root index or copied to the branch by a production release.
@@ -23,6 +25,8 @@ cd rook-registry
 ```
 
 Stager reads archive `module.json` and compares id/version with central `registries/<publisher>/modules/<id>.json`. Version bump fails by default; `--update` rewrites entry `version` and `package.url` from archive while keeping other fields.
+
+For an external community source, stage **no archives**. Commit `source.json` and the exact authority-signed `reviewed.json`. Confirm the externally hosted document matches the pin. The release keeps that URL in the index and a review copy on the branch for `check-registry-versions.py`. Renew before expiry or disable the source. Community packages never enter the official add-on inventory.
 
 ## Publish the recipe-pack feed
 
@@ -50,7 +54,7 @@ RL_BINARY=../rook/artifacts/rl-publish/rl ./scripts/gate.sh
 
 Release path repeats package gate with official module key and `--require-all`: unsigned, host-owned, ABI-mismatched, provenance-mismatched, missing or unreferenced packages fail before `gh release create`/branch touch. `--allow-unsigned` is local draft only, never tagged release.
 
-`./scripts/test-release-registry.sh` exercises `release-registry.sh` without network/real remote: throwaway repo with two staged registries and one-pack signed feed, throwaway ECDSA P-256 registry/revocation/module keys via `openssl`, bare local remote, fake `gh` first in `PATH`. Checks every staged archive reaches release payload; `registry` branch carries exactly `index.json`, `registries/*/registry.json`, `revocations.json`, `relays.json`, `relay-revocations.json`, `recipe-packs/` (no package bytes/feed archive); every published document signature verifies with matching test key (extracted `.sig` + `openssl dgst -verify`) and feed `index.sig` verifies over exact bytes; URLs/digests match staged archives/feed pin; verifier refuses tampered digest/unlisted file/symlink/uppercase digest/missing signature/invalid base64; no private key material in output/branch; repeated tag refused immutable with branch/index unchanged, later distinct tag appends one commit keeping earlier assets; offline `--pack-feed-dir` imports same verified feed without download. Registry signatures live in each document's `signature` field (no detached `.sig` assets).
+`./scripts/test-release-registry.sh` exercises the release offline with two local registries, an external community listing, a recipe-pack feed, temporary keys and a local bare remote. It verifies signatures and digests, immutable tags and package versions, the external URL and review copy, exact assets and branch contents, key isolation, and refusal of malformed input before publication.
 
 ## Publish
 
@@ -60,7 +64,7 @@ Automated release from tag `registry-v<date>.<n>` (e.g. `registry-v2026-12-07.1`
 
 Same key signs relay directory and relay revocation feed by default. Release builds `relays.json` from `relays/source.json` and `relay-revocations.json` from `relays/revoked.json`, verifies signatures with `keys/official-registry-public.pem`, publishes both; absent source skips that document with warning. `--relay-key`/`--relay-public-key` select separate relay key. Empty revocation set still publishes signed `relay-revocations.json`.
 
-`REGISTRY_SIGNING_KEY` holds ECDSA P-256 registry private key whose public half is `keys/official-registry-public.pem`; store as repository-level Actions secret, never in workflow. Run publishes GitHub release with every staged `registries/*/packages/*.tar.gz` as immutable asset and one commit to `registry` branch containing `index.json`, `revocations.json`, `relays.json`, `relay-revocations.json`, `registries/*/registry.json` and verified `recipe-packs/` feed. Actions checks out tracked files only and staged archives are gitignored, so tagged tree must already contain staged archives (stage locally and commit into release commit, e.g. `git add -f`) or preflight fails before publishing; manual fallback runs from staged working tree.
+`REGISTRY_SIGNING_KEY` holds the ECDSA P-256 registry private key matching `keys/official-registry-public.pem`; store it as an Actions secret, never in the workflow. The release uploads only active official archives. Actions checks out tracked files only; include staged archives in the tagged release commit or use a staged working tree for manual publication.
 
 Job has `contents: write` (workflow default `contents: read`); `concurrency: registry-release` with `cancel-in-progress: false` serializes publications so tags cannot race. `./scripts/check-release-workflow.sh` statically checks workflow, this document and gate wiring without `gh`/network; CI runs it directly and through gate.
 
@@ -78,7 +82,9 @@ Manual fallback accepts any new unique tag (including legacy `registry-*`), publ
   --key /secure/registry-private.pem --pack-feed-dir /path/to/extracted/recipe-packs
 ```
 
-Script steps: build/verify `revocations.json` and sign `relays.json`/`relay-revocations.json` with registry key (or relay overrides); import recipe-pack feed before any release effect (fetch pinned public asset with `curl`, check SHA-256 against `feeds/recipes.json`, reject unsafe members, extract, verify index signature/every digest); run `verify-packages.sh --trust-key keys/official-module-public.pem --require-all` over staged archives using `RL_BINARY` (unsigned/ABI-mismatched/host-owned/unreferenced package stops release; disabled/developer sources incl. `registries/dev` excluded); build active child registries/root index with package URLs rooted at `https://github.com/rookstudio/rook-registry/releases/download/<tag>/`; with `--official-addons`, check update key against `--update-public-key` (and compiled anchor from checked-out `rook` source when `--repo rookstudio/rook-registry`), validate host release inventory RID/generation against previous `official-addons/<channel>/<rid>/inventory.v1.json`, invoke `official-addons-inventory.sh` to extract exact allowlist from staged active registries (verifying child registry and package v6 signatures), build/sign with `--update-key` (rotation adds previous key/anchor), verify role-bound `inventory.v1.json`, `.sig`, `.sig.next` before release creation; validate routes/child digests and run native `module registry verify` before `gh release create`; create release and upload active staged archives; commit `index.json`, `revocations.json`, `relays.json`, `relay-revocations.json`, `recipe-packs/`, `registries/*/registry.json` and `official-addons/<channel>/<rid>/inventory.v1.json` with `.sig` (and `.sig.next` during rotation) to `registry` branch, preserving other channels/RIDs. Private key never enters repo; launcher embeds matching public key so official clients verify without env config.
+Before `gh release create`, the script checks revocations, relay documents and the pinned recipe-pack feed, then runs `verify-packages.sh --trust-key keys/official-module-public.pem --require-all` with `RL_BINARY`. It builds the index, rewrites local package URLs to immutable release assets and verifies routes, child digests and signatures, including native `module registry verify`. External routes keep their publisher URLs.
+
+With `--official-addons`, check the update key against `--update-public-key` and the compiled official anchor. `official-addons-inventory.sh` builds and verifies the exact official allowlist against the host inventory, RID and generation. The branch update preserves other channels and RIDs.
 
 ## Verify before announcing
 

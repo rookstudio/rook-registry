@@ -2,6 +2,7 @@
 """Exercise the installed localization CLI and the actual registry signer without a network."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,6 +11,7 @@ import tempfile
 import unittest
 
 SCRIPTS = Path(__file__).resolve().parent
+TOOL = ['--tool', os.environ['BABEL_TOOL']] if os.environ.get('BABEL_TOOL') else []
 
 
 class LocaleStage(unittest.TestCase):
@@ -37,8 +39,8 @@ class LocaleStage(unittest.TestCase):
     def generate(self, messages, success=True):
         (self.responses / 'ru.json').write_text(json.dumps(messages))
         run = subprocess.run([sys.executable, SCRIPTS / 'build-locales.py', '--locale', 'ru', '--responses',
-                              self.responses.parent, '--version', '2.0.0', '--out', self.out, self.source],
-                             capture_output=True, text=True)
+                              self.responses.parent, '--version', '2.0.0', '--out', self.out, *TOOL,
+                              self.source], capture_output=True, text=True)
         self.assertEqual(run.returncode == 0, success, run.stderr)
         if not success:
             self.assertFalse(self.out.exists())
@@ -48,7 +50,7 @@ class LocaleStage(unittest.TestCase):
         policy.write_text('{"requiredLocales":["ru","de"]}')
         self.author({'demo.title': 'Titel'})
         output = subprocess.check_output([sys.executable, SCRIPTS / 'build-locales.py', '--plan',
-                                          '--policy', policy, self.source], text=True)
+                                          '--policy', policy, *TOOL, self.source], text=True)
         self.assertIn('ru: 1/2 missing', output)
         self.assertIn('de: 2/2 missing', output)
 

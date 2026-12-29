@@ -41,18 +41,21 @@ Entries ordered by `id` then `version`; dependencies by id then range; tags/plat
 ## Locale overlays
 
 Prepare a separate child registry staging directory from **trusted source catalogs**, never a
-running user profile. With the launcher checked out next to this repository:
+running user profile. With the launcher and `rook-babel` checked out next to this repository:
 
 ```sh
-dotnet build ../rook/tools/Re.Localization.Tool -c Release
+dotnet build ../rook/Respect.Babel/tools/Respect.Babel.Tool -c Release
 catalog=../rook/apps/desktop/Rook.Desktop.Library/Localization
 python3 scripts/build-locales.py --plan --locale ru "$catalog"
 python3 scripts/build-locales.py --deepseek --locale ru --version 1.0.0 --out build/ru --cache build/translations "$catalog"
 ```
 
-Omit `--locale` to process `requiredLocales` in `scripts/locale-policy.json`. Pass several
+`scripts/build-locales.py` is the registry packaging adapter; catalog checks, translation
+generation, validation and cache live in `../rook-babel/babel_catalogs.py`. It defaults to the
+workspace Release tool above and accepts `--tool` or `BABEL_TOOL` to override it. Omit
+`--locale` to process `requiredLocales` in `scripts/locale-policy.json`. Pass several
 `Localization` directories to build one pack per target. The offline plan validates
-`owner.json`, `en.json` and the optional partial target against the launcher CLI. With no gaps,
+`owner.json`, `en.json` and the optional partial target against the tool CLI. With no gaps,
 no offer is created. Only `--deepseek` uses `DEEPSEEK_API_KEY` from the environment, sending
 missing English messages and keys to DeepSeek in batches. `--model` selects the model. Cache
 identity covers provider prompt, model, owner and target. Unchanged key/text pairs survive new
@@ -65,42 +68,51 @@ Review the resulting `locale.json` in `build/ru/packages/`. Generated overlays r
 must start empty. If an offer was produced, sign the child with
 `python3 scripts/build-registry.py --dir build/ru --key "$SIGNING_KEY"` and include it in the
 normal signed index and revocation process. Generation neither publishes nor signs anything.
-Run `python3 scripts/test-build-locales.py` with the Release tool built for the offline signing test.
+Run `BABEL_TOOL=/abs/Respect.Babel.Tool.dll python3 scripts/test-build-locales.py` with the
+Release tool built for the offline signing test.
 
 ## Rook Babel
 
-For on-demand overlays deploy the separate `rook-babel` Worker and run `scripts/babel.py`
-on a trusted registry runner. The Worker has no provider or signing key. Keep the queue separate
-from the static registry: Babel signatures authorize **only** a provisional translation for one
-module version, source hash and locale. Never use release keys for Babel.
+For on-demand overlays deploy the separate `rook-babel` Worker and run its publisher from the
+`rook-babel` checkout (`../rook-babel/babel.py` or `../rook-babel/drain.sh`). The Worker has no
+provider or signing key. Keep the queue separate from the static registry: Babel signatures
+authorize **only** a provisional translation for one module version, source hash and locale.
+Never use release keys for Babel.
 
 1. Build the Release tool as above. Follow `rook-babel/README.md` in the workspace for the
    independent D1 database, Worker deployment and `BABEL_TOKEN` secret.
 2. Generate a dedicated P-256 key offline. Only its public PEM belongs on desktops. Set `BABEL_URL`
    to the Worker HTTPS origin and export `BABEL_TOKEN` on the publisher. Register **all** trusted
    catalog directories in one invocation: registration replaces the allowlist and removes retired
-   jobs. Re-register after catalog releases or language policy changes.
+   jobs. Re-register after catalog releases or language policy changes. Export `BABEL_TOOL` to the
+   Release DLL or pass `--tool`; the standalone runner does not depend on this checkout. Pass
+   `--policy scripts/locale-policy.json` to apply this registry's language policy.
 3. Run the bounded drain periodically from the registry checkout with a persistent private cache,
    `DEEPSEEK_API_KEY` and the private PEM path in `BABEL_KEY`. A new release reuses unchanged
    validated strings. For offline operation use `--responses answers` instead of `--deepseek`.
 
 ```sh
-python3 scripts/babel.py register "$catalog" --url "$BABEL_URL"
-python3 scripts/babel.py drain "$catalog" --url "$BABEL_URL" --key "$BABEL_KEY" --limit 16 --deepseek --cache build/babel-cache
+export BABEL_TOOL="$PWD/../rook/Respect.Babel/tools/Respect.Babel.Tool/bin/Release/net10.0/Respect.Babel.Tool.dll"
+python3 ../rook-babel/babel.py register "$catalog" --url "$BABEL_URL" --policy scripts/locale-policy.json
+python3 ../rook-babel/babel.py drain "$catalog" --url "$BABEL_URL" --key "$BABEL_KEY" --limit 16 --deepseek --cache build/babel-cache --policy scripts/locale-policy.json
 ```
 
-For multiple models, use `rook-babel/drain.sh` instead of the single-provider drain command.
-The [Babel runner](https://github.com/rookstudio/rook-babel#private-translation-runner) owns
-route priorities, credentials, rate limits and failover. The registry still validates the
-entire overlay against its source and signs it locally, never on a model server.
+For multiple models, use `../rook-babel/drain.sh` instead of the single-provider drain command;
+set `BABEL_POLICY="$PWD/scripts/locale-policy.json"` when this registry's policy is required.
+`drain.sh` defaults to the local publisher and `../rook-babel/locale-policy.json`. The
+[Babel runner](https://github.com/rookstudio/rook-babel#private-translation-runner) owns route
+priorities, credentials, rate limits and failover. The runner validates the entire overlay
+against its source and signs it locally, never on a model server.
 
 The tool's `locales` command enumerates platform cultures, including regional targets like `es-CO`.
-Synthetic tags are not public targets by default. `experimentalLocales` in `scripts/locale-policy.json`
-allows a publisher to explicitly admit extra canonical variants without changing the public request
-format. A custom client must opt into offering them. Never accept arbitrary prompts or catalog URLs.
+Synthetic tags are not public targets by default. `experimentalLocales` in
+`scripts/locale-policy.json` (and the runner's own policy) allows a publisher to explicitly admit
+extra canonical variants without changing the public request format. A custom client must opt into
+offering them. Never accept arbitrary prompts or catalog URLs.
 
-The Worker README owns the HTTP contract, signature envelope and quotas. To exercise both
-projects offline, run `BABEL_TEST_PUBLISHER="$PWD/scripts/babel.py" ../rook-babel/gate.sh`
+The Worker README owns the HTTP contract, signature envelope and quotas. To exercise the runner
+offline without a registry checkout, run
+`BABEL_TOOL="$PWD/../rook/Respect.Babel/tools/Respect.Babel.Tool/bin/Release/net10.0/Respect.Babel.Tool.dll" ../rook-babel/gate.sh`
 from this checkout with Wrangler on PATH. This uses isolated D1 state, file responses and
 a temporary key, not production credentials.
 

@@ -13,7 +13,7 @@ jobs:
     name: gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install python3 and jq
         run: |
           sudo apt-get update
@@ -28,30 +28,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: rook-registry
           fetch-depth: 0
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: rookstudio/rook
           path: rook
           ref: main
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: rookstudio/rook-core
           path: rook-core
           ref: main
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: rookstudio/rook-games
           path: rook-games
           ref: main
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: rookstudio/rook-modules
           path: rook-modules

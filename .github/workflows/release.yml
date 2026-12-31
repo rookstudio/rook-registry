@@ -27,7 +27,7 @@ jobs:
       contents: write
     steps:
       - name: Check out the tagged sources with full history and tags
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -36,34 +36,34 @@ jobs:
       # not a second Python mirror. Build the current managed launcher so the tagged registry is
       # validated by the same implementation clients run.
       - name: Check out the launcher validation source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: rookstudio/rook
           path: rook
           ref: main
 
       - name: Check out the bundled base module source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: rookstudio/rook-modules
           path: rook-modules
           ref: main
 
       - name: Check out rook-core
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: rookstudio/rook-core
           path: rook-core
           ref: main
 
       - name: Check out ReLib
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: rookstudio/ReLib
           path: libs/ReLib
-          ref: 61cfabe1d23ddd63e6eec92cfaea82904d31f801
+          ref: 99ebb624a708ead95b27b7cff25c376317a0b296
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: rook/global.json
 
@@ -97,7 +97,7 @@ jobs:
           dotnet build rook/tools/Re.ReleaseInventory/Re.ReleaseInventory.csproj \
             --configuration Release \
             --nologo
-          inventory_tool="$GITHUB_WORKSPACE/rook/tools/Re.ReleaseInventory/bin/Release/net10.0/Re.ReleaseInventory.dll"
+          inventory_tool="$GITHUB_WORKSPACE/rook/tools/Re.ReleaseInventory/bin/Release/net11.0/Re.ReleaseInventory.dll"
           [ -f "$inventory_tool" ] || {
             printf 'inventory: Re.ReleaseInventory.dll was not built\n' >&2
             exit 1
@@ -258,7 +258,7 @@ jobs:
             exit 1
           }
 
-          inventory_tool="$GITHUB_WORKSPACE/rook/tools/Re.ReleaseInventory/bin/Release/net10.0/Re.ReleaseInventory.dll"
+          inventory_tool="$GITHUB_WORKSPACE/rook/tools/Re.ReleaseInventory/bin/Release/net11.0/Re.ReleaseInventory.dll"
           update_anchor="$RUNNER_TEMP/update-public.pem"
           "$GITHUB_WORKSPACE/rook/scripts/update-anchor-public-key.sh" > "$update_anchor"
           expected_update_anchor=$("$GITHUB_WORKSPACE/rook/scripts/update-anchor-fingerprint.sh")

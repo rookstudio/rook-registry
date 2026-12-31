@@ -18,7 +18,7 @@ if not (BABEL / 'babel_catalogs.py').is_file():
 sys.path.insert(0, str(BABEL))
 import babel_catalogs as catalogs
 
-TOOL = (Path(__file__).resolve().parents[2] / 'rook/Respect.Babel/tools/Respect.Babel.Tool/bin/Release/net10.0/Respect.Babel.Tool.dll')
+TOOL = (Path(__file__).resolve().parents[2] / 'rook/Respect.Babel/tools/Respect.Babel.Tool/bin/Release/net11.0/Respect.Babel.Tool.dll')
 
 
 def stage(args, entries):

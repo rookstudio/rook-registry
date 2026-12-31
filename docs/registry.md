@@ -92,7 +92,7 @@ Never use release keys for Babel.
    validated strings. For offline operation use `--responses answers` instead of `--deepseek`.
 
 ```sh
-export BABEL_TOOL="$PWD/../rook/Respect.Babel/tools/Respect.Babel.Tool/bin/Release/net10.0/Respect.Babel.Tool.dll"
+export BABEL_TOOL="$PWD/../rook/Respect.Babel/tools/Respect.Babel.Tool/bin/Release/net11.0/Respect.Babel.Tool.dll"
 python3 ../rook-babel/babel.py register "$catalog" --url "$BABEL_URL" --policy scripts/locale-policy.json
 python3 ../rook-babel/babel.py drain "$catalog" --url "$BABEL_URL" --key "$BABEL_KEY" --limit 16 --deepseek --cache build/babel-cache --policy scripts/locale-policy.json
 ```
@@ -112,7 +112,7 @@ offering them. Never accept arbitrary prompts or catalog URLs.
 
 The Worker README owns the HTTP contract, signature envelope and quotas. To exercise the runner
 offline without a registry checkout, run
-`BABEL_TOOL="$PWD/../rook/Respect.Babel/tools/Respect.Babel.Tool/bin/Release/net10.0/Respect.Babel.Tool.dll" ../rook-babel/gate.sh`
+`BABEL_TOOL="$PWD/../rook/Respect.Babel/tools/Respect.Babel.Tool/bin/Release/net11.0/Respect.Babel.Tool.dll" ../rook-babel/gate.sh`
 from this checkout with Wrangler on PATH. This uses isolated D1 state, file responses and
 a temporary key, not production credentials.
 

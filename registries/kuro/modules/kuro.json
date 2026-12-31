@@ -1,0 +1,40 @@
+{
+  "id": "kuro",
+  "version": "0.1.0-pre",
+  "kind": "game",
+  "displayName": "Kuro Games Family",
+  "summary": "Install, update, repair installed files and play Wuthering Waves and Punishing: Gray Raven from official Kuro downloads. Steam manages its own editions.",
+  "project": {
+    "id": "kuro",
+    "name": "Kuro Games integration",
+    "summary": "Install, update, repair installed files and play Wuthering Waves and Punishing: Gray Raven clients from official Kuro downloads. Steam manages its own editions.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      {
+        "name": "Hoxiee",
+        "role": "Integration author"
+      }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/kuro",
+    "source": "https://github.com/rookstudio/rook-games/tree/main/games/kuro/modules/Re.Module.Kuro",
+    "support": "https://github.com/rookstudio/rook-games/issues",
+    "maintenance": "active"
+  },
+  "package": {
+    "url": "packages/kuro-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": false,
+  "default": true,
+  "group": "games",
+  "tags": [
+    "kuro",
+    "steam",
+    "update",
+    "steam-app.3513350",
+    "steam-app.4125930"
+  ],
+  "license": "MPL-2.0",
+  "minHostApi": 5
+}

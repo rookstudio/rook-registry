@@ -1,0 +1,12 @@
+{
+  "id": "yostar",
+  "displayName": "Yostar Family",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": [
+    "game",
+    "yostar",
+    "launcher"
+  ],
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/yostar"
+}

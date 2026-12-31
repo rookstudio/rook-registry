@@ -400,8 +400,8 @@ PY
   }
   if [ -z "$inventory_tool" ]; then
     for candidate in \
-      "$rook_root/tools/Re.ReleaseInventory/bin/Release/net10.0/Re.ReleaseInventory.dll" \
-      "$rook_root/tools/Re.ReleaseInventory/bin/Debug/net10.0/Re.ReleaseInventory.dll"; do
+      "$rook_root/tools/Re.ReleaseInventory/bin/Release/net11.0/Re.ReleaseInventory.dll" \
+      "$rook_root/tools/Re.ReleaseInventory/bin/Debug/net11.0/Re.ReleaseInventory.dll"; do
       if [ -f "$candidate" ]; then
         inventory_tool=$candidate
         break

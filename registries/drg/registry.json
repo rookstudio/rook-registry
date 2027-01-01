@@ -1,19 +1,40 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Deep Rock Galactic module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
       "id": "drg",
-      "version": "0.1.0-pre",
+      "version": "0.1.1-pre",
       "kind": "game",
       "displayName": "Deep Rock Galactic",
       "summary": "Steam-backed DRG with named mod profiles, a content-addressed library, audits, backups and a Steam handoff.",
+      "project": {
+        "id": "drg",
+        "name": "Deep Rock Galactic integration",
+        "summary": "Build mod profiles from local files and mod.io. Check approval tags, spot load order conflicts and apply your chosen set before launching through Steam.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Integration author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/drg",
+        "source": "https://github.com/rookstudio/rook-games/tree/main/games/drg/modules/Re.Module.Drg",
+        "support": "https://github.com/rookstudio/rook-games/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "experimental"
+      },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/drg-0.1.0-pre.tar.gz",
-        "sha256": "6cae21bc89fd325d8e06e22ec2e0b8002522647fdea4842456cf88e87537ba40"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/drg-0.1.1-pre.tar.gz",
+        "sha256": "04c6fac660a6324afc183ffefbc2440610b0610d580e12fa3f675705517f0ef0"
       },
       "dependencies": [],
       "optional": false,
@@ -21,13 +42,18 @@
       "group": "games",
       "tags": [
         "steam",
+        "steam-app.548430",
         "pak",
         "mods"
       ],
       "license": "MPL-2.0",
-      "minHostApi": 3
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "ba9c36b5a1d5cfdcb4d9e4bafb785f4008d81bb5999e8433936d8a80bfce2dd3",
+        "Workshop/logo.webp": "d89247b9d58aec188e446ee77bea3c2d89011c7506dc5ef7077490b53bfa5ef9"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQCLW9aC3NE+i59RBo1dUC8xFsLJhBArRkHVX/WA5UPZNAIgMFqETpvzlnhIObWNbGsZ410kFN+fhDl8/DKE5lMES/M="
+  "signature": "MEYCIQCM21RoEOgz+rWXkwSjqXiQ88Yzh7yh7wfAye/4vRhA3gIhAMsPu83DerlX2yeFThQKHzc5wFbcocu+S5ljmO5e61Ep"
 }

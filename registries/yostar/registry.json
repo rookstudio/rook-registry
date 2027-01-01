@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 3,
+  "kind": "re.module-registry",
+  "name": "Yostar Family module registry",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "modules": [
+    {
+      "id": "yostar",
+      "version": "0.1.0-pre",
+      "kind": "game",
+      "displayName": "Yostar Family",
+      "summary": "Set up, install and play Arknights, Stella Sora, Heaven Burns Red and Azur Promilia (JP) clients in Rook using official Yostar installers.",
+      "project": {
+        "id": "yostar",
+        "name": "Yostar integration",
+        "summary": "Set up, install and play Arknights, Stella Sora, Heaven Burns Red and Azur Promilia (JP) clients in Rook using official Yostar installers.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Integration author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/yostar",
+        "source": "https://github.com/rookstudio/rook-games/tree/main/games/yostar/modules/Re.Module.Yostar",
+        "support": "https://github.com/rookstudio/rook-games/issues",
+        "maintenance": "active"
+      },
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/yostar-0.1.0-pre.tar.gz",
+        "sha256": "f91dbc1d1d61e940808b625b471ae1a886177af3d54614859a07867a2a1edbfd"
+      },
+      "dependencies": [],
+      "optional": false,
+      "default": true,
+      "group": "games",
+      "tags": [
+        "yostar",
+        "launcher"
+      ],
+      "license": "MPL-2.0",
+      "minHostApi": 5
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": "MEQCIAqbTj1yVuTU2cBQr4Js6+0euqkKQvg8+rHXHRXB0bv6AiBdzXnjp7tTs02dKIwf0eTTEgPwOnjDh4vbHOQ7dCHGxg=="
+}

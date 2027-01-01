@@ -1,19 +1,19 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Loader families module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
       "id": "loaders",
-      "version": "0.6.1-pre",
+      "version": "0.6.2-pre",
       "kind": "extension",
-      "displayName": "Loader families",
-      "summary": "First-party loader-family descriptors for BepInEx 5/6, recursive and classic MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
+      "displayName": "Mod loader support",
+      "summary": "Adds installation rules for BepInEx 5 and 6, MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/loaders-0.6.1-pre.tar.gz",
-        "sha256": "2cb228d28d1e40d67df0e5abcceaf2a60e5d12cb223a3f8149139b1e72eb280d"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/loaders-0.6.2-pre.tar.gz",
+        "sha256": "474d82de5bf6d864e7a9a53aed2b70eb554beebb141be0a2cdab13b948b646bc"
       },
       "dependencies": [],
       "optional": true,
@@ -28,9 +28,34 @@
       "license": "MPL-2.0",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
-      "minHostApi": 3
+      "project": {
+        "id": "loaders",
+        "name": "Mod loaders",
+        "summary": "Give game packs the rules they need to install a mod loader and put each mod in the right folder for your active profile.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-modules",
+        "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Loaders",
+        "support": "https://github.com/rookstudio/rook-modules/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "f68ba7d77967db65aa7358b7850cef8fd9101af2562e5b8254999379238c2992",
+        "Workshop/logo.webp": "87423ec0b37a377dd181928689c815b1ac33d6a79901ac578127b6e14597fc66"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQDVdNArBw/+hQ54KEFA+Wb7v8EdAnWjkftgQ5r9ETGwUgIhAOBNMCoX/8yTuLtNNg2nHa64PJGoD5FvzUhRrT993uar"
+  "signature": "MEQCIEvhreBp4GP2MpWqf4ijWnpeBIp48+XHpfVrQs5l28J7AiBVZBZK5dc6pTC+H2sqSuJutlyMo65Koobu+SB50evFLQ=="
 }

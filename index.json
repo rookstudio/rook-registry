@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "kind": "re.module-registry-index",
   "name": "Rook official registries",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "registries": [
     {
       "id": "accounts",
@@ -11,7 +11,7 @@
       "url": "registries/accounts/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "fb5f72b707c291646d6bbad4ddaa13413944716660b02a2854764fd4a0580f0b",
+      "sha256": "5db4cd5f066cbcf8ee374afd47f27006a953e2819ec631d98a397184f717d508",
       "tags": [
         "accounts",
         "microsoft",
@@ -20,26 +20,12 @@
       "homepage": "https://github.com/rookstudio/rook-modules"
     },
     {
-      "id": "dev",
-      "displayName": "Developer tools",
-      "url": "registries/dev/registry.json",
-      "publisher": "Rook Studio",
-      "tier": "official",
-      "sha256": "549364b461038231f3250ea6037bb44449f55483c96c345da23b8e6b60fce227",
-      "tags": [
-        "dev",
-        "developer",
-        "tooling"
-      ],
-      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Dev"
-    },
-    {
       "id": "discord",
       "displayName": "Discord Rich Presence",
       "url": "registries/discord/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "559cf9912362a96624cf7553161c84598a8e9286ac420e3f4064511a7d346c53",
+      "sha256": "915adbc38a47113e560ed7268e94e0d66bd32d03ddacbe7de9f46151a21a96b2",
       "tags": [
         "discord",
         "presence",
@@ -54,7 +40,7 @@
       "url": "registries/drg/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "89a9f4a65a053e15653ab105e1c8d50efacb2ce1d7884cf5950640b75961c88e",
+      "sha256": "10fd81fc82338a55e931934e478064646956f54e22c25ec9f4740077cc5d1458",
       "tags": [
         "game",
         "steam",
@@ -64,12 +50,43 @@
       "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/drg"
     },
     {
+      "id": "drg-mint",
+      "displayName": "DRG Mint integration",
+      "url": "registries/drg-mint/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "f8df36be5a787ffe065efba636f686849c1b843e1ee10aa4610de5c1c32bd902",
+      "tags": [
+        "drg",
+        "game",
+        "mint",
+        "integration",
+        "mods"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/drg/modules/Re.Module.DrgMint"
+    },
+    {
+      "id": "hoyo",
+      "displayName": "HoYo Family",
+      "url": "registries/hoyo/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "e9949266e8968c5899ffc72b52ce6f0dd6eec90ae0cab6e91bbeecd7c6aec73f",
+      "tags": [
+        "game",
+        "hoyoverse",
+        "steam",
+        "update"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/hoyo"
+    },
+    {
       "id": "hytale",
       "displayName": "Hytale",
       "url": "registries/hytale/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "c096848c05125d5314788a223dc61d36cf9cfbbd295adda8de40b9ecde998ac6",
+      "sha256": "723f99551250177aa922ab6ef3b9c90bdca0e2002278a53e9c261428cd3819d6",
       "tags": [
         "game",
         "hytale",
@@ -78,12 +95,28 @@
       "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/hytale"
     },
     {
+      "id": "kuro",
+      "displayName": "Kuro Games Family",
+      "url": "registries/kuro/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "71150160e7d0e0e0a5ac02d2c6bf3c80ae39eb2d2c05895010e54e615d4a1b14",
+      "tags": [
+        "kuro",
+        "steam",
+        "update",
+        "steam-app.3513350",
+        "steam-app.4125930"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/kuro"
+    },
+    {
       "id": "library",
       "displayName": "Local game library",
       "url": "registries/library/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "d4297ae77618edcc900c8e39ccb4be849ba6e79522df5005df033bb735182aa1",
+      "sha256": "7909854baea71afdf6fae4766b5c468857f44a34d2d7a122094bf63e208103f3",
       "tags": [
         "local",
         "wine",
@@ -101,7 +134,7 @@
       "url": "registries/loaders/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "297f3c012ff2d79d372c8cb8df8ea37a9315d1d1e3afefffa59dc361f345f257",
+      "sha256": "dce3811233ee7ce28973f8ee60f1d0c56490f65ddf4a1be4ceaaf9d2a1c361f2",
       "tags": [
         "loaders",
         "bepinex",
@@ -116,11 +149,41 @@
       "url": "registries/minecraft/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "3051a237abb55bd513e733d0f8cf163d4785ead52b0183eeb8a0cf3136a84608",
+      "sha256": "1119f47cc46ed8ff4a22be92434ed6225db4dd7cff1c07a664af39b93ebd70c0",
       "tags": [
         "game",
         "java",
         "mods"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft"
+    },
+    {
+      "id": "minecraft-radar",
+      "displayName": "Server Radar",
+      "url": "registries/minecraft-radar/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "404cb90329bd41c96463e5d244997335de7b30868e5b13ee01cd709d7548f9d3",
+      "tags": [
+        "minecraft",
+        "servers",
+        "monitoring",
+        "cubetraq",
+        "minecraftrating"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft"
+    },
+    {
+      "id": "minecraft-skins",
+      "displayName": "Skin Studio",
+      "url": "registries/minecraft-skins/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "dbb7c3518ecc40e5f399588c7ab08424464621a49ecd34f522b82a1e6ba04f44",
+      "tags": [
+        "minecraft",
+        "skins",
+        "appearance"
       ],
       "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft"
     },
@@ -130,7 +193,7 @@
       "url": "registries/netplay/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "b23a65b40bc862128b49a989830d1a9cc8fda65825b922c3149d757c1936e1e9",
+      "sha256": "c64cd2ed2f479b88e8a97756c884cbdc48e3b9182ae2d0387a302dbd0d4166a9",
       "tags": [
         "netplay",
         "co-op",
@@ -140,31 +203,12 @@
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay"
     },
     {
-      "id": "proton",
-      "displayName": "Proton/Wine compatibility tools",
-      "url": "registries/proton/registry.json",
-      "publisher": "Rook Studio",
-      "tier": "official",
-      "sha256": "427b2ad0d66919126c86ebf12e1060a067311e93eab02af2755a7563c3dfc3ef",
-      "tags": [
-        "proton",
-        "steam",
-        "compatibility",
-        "linux",
-        "wine",
-        "dxvk",
-        "vkd3d",
-        "prefix"
-      ],
-      "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Proton"
-    },
-    {
       "id": "recipes",
       "displayName": "Game packs and providers",
       "url": "registries/recipes/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "487ed3f5a6b4430281d57705b4ce280cb5ee9c1e1b827593f48fb338ebd22d6d",
+      "sha256": "2773f8d20f664a7cf8deb166836eb9b23f1a5a17a4410b698aba8347cdb82618",
       "tags": [
         "game-packs",
         "bepinex",
@@ -181,7 +225,7 @@
       "url": "registries/rimworld/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "14fc49f7b8de192f4f56848dc561bfcfb424e8ebf86dd70997e7d271c5baf99f",
+      "sha256": "ea517da4d05c719dca0459b08294fbbe9036e0d71a9c31ee6f98378f9d7dd82c",
       "tags": [
         "game",
         "mods",
@@ -195,7 +239,7 @@
       "url": "registries/ss14/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "f41136a25659bb876692b5e11d42b21635d9f77384b55fa3da3681012d3f7b1c",
+      "sha256": "612739dbdc08887d1f8a9f009e6eb9df2a4cee80df6b19fd7ca1dd028b6ef135",
       "tags": [
         "game",
         "ss14",
@@ -210,7 +254,7 @@
       "url": "registries/steam/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "392b5a35d11cc222f14460183a88ade2fb94ac45fbad4d4bef949290106b10b9",
+      "sha256": "9f64770553ce5d00d68f9a4837a9e3ead0b2ecebc6688fd600f244a36a37e6ed",
       "tags": [
         "steam",
         "launch",
@@ -225,7 +269,7 @@
       "url": "registries/sunrise/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "27eec49428f90a80ea53e7f61c40bb07b3dc0534ed56c4a6b07a93728063f1f2",
+      "sha256": "fcf6601ca2f39115aad28e5e2e681a2f69b3979c5be11b2cd8b7f66285a6d4eb",
       "tags": [
         "game",
         "instances"
@@ -238,7 +282,7 @@
       "url": "registries/terraria/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "2b506d84817004cb0920c83a4b586eeeaf49e8764c5bec2cabb20106c4266c73",
+      "sha256": "7306407949b87e571d2af306f79cdbba2c9cbb6f51df03a8ae1a91897d7fc718",
       "tags": [
         "game",
         "steam",
@@ -252,15 +296,29 @@
       "url": "registries/thunderstore/registry.json",
       "publisher": "Rook Studio",
       "tier": "official",
-      "sha256": "cc79cb2d73f129ecad772063d55eb45ca9696f4a70722d350a973840499a7921",
+      "sha256": "d85bf6309595bc485bcec2c4e9024efc8c9cb393fb8a2f74f5df1bc32962ee0e",
       "tags": [
         "thunderstore",
         "package-source",
         "mods"
       ],
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore"
+    },
+    {
+      "id": "yostar",
+      "displayName": "Yostar Family",
+      "url": "registries/yostar/registry.json",
+      "publisher": "Rook Studio",
+      "tier": "official",
+      "sha256": "70f69eed9b2fafd59e6fcc53ee0a7b249d3c3794c83cfc3464f5d367d2374a99",
+      "tags": [
+        "game",
+        "yostar",
+        "launcher"
+      ],
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/yostar"
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQC2Y+zbfsR07+vmytSXkY59J1iEpiiqPuiEfe9KjHf4XAIgfXYQERvnJbb1krewH14YPeXuYVCO8crLSEjqQt86gxA="
+  "signature": "MEUCIDmYYaKybdPskuS4MtVRspU7IlBgb208E912NeI//FNiAiEAvQDoITykQ+jJOJVQeQKc/4sqNy7vjGTqEXOz4t6ihsw="
 }

@@ -1,34 +1,37 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Game packs and providers module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
       "id": "recipes",
-      "version": "0.9.0-pre",
+      "version": "0.9.1-pre",
       "kind": "extension",
       "displayName": "Game packs",
-      "summary": "Data-driven support for closed families of similar games, with bundled official packs.",
+      "summary": "Set up a supported game's mod loader, search for mods and check for updates. Switch profiles before you launch.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/recipes-0.9.0-pre.tar.gz",
-        "sha256": "533a5ee30504e8cce957acba51a8d8edcb89f7577bfd8c31d241c02213af0769"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/recipes-0.9.1-pre.tar.gz",
+        "sha256": "4838e6d2337e678fc74f89b341263955c7b5a390ff02bf30ef7368c4a7572c09"
       },
       "dependencies": [
         {
           "id": "loaders",
-          "range": ">=0.6.1-pre"
+          "range": ">=0.6.2-pre"
         },
         {
           "id": "thunderstore",
-          "range": ">=0.2.0-pre"
+          "range": ">=0.2.1-pre"
         }
       ],
       "optional": true,
       "default": false,
       "group": "providers",
       "tags": [
+        "steam-app.3241660",
+        "steam-app.892970",
+        "steam-app.1966720",
         "game-packs",
         "bepinex",
         "thunderstore",
@@ -39,9 +42,34 @@
       "license": "MPL-2.0",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
-      "minHostApi": 3
+      "project": {
+        "id": "recipes",
+        "name": "Game packs",
+        "summary": "Keep a solo mod setup and a separate one for co-op without installing the game twice. Switch between profiles or share a set with friends.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-modules",
+        "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Recipes",
+        "support": "https://github.com/rookstudio/rook-modules/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "ede8edd4db039d29a7f1718dca1cea3623dce1415d4b21d129e4533db78f89fb",
+        "Workshop/logo.webp": "9d109bc2308b7eab74241e55d0df98591b44846a8c45cd0f59166a2ec7e08b5f"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIHs3fCl4wJz9j2XUiLFXAfxnzX3U3SX4VE+xPJxMR/tGAiEAxQ8gTea/C5OYcR3U5EjumiVptqBIoBZWwnBnx9ZnQzE="
+  "signature": "MEYCIQCJaJEkrXWj1h2SdHHwkkXBiHccqGm/xEm242WVoMzb1gIhAOy4KL8wkImhYMhexBPC2sG3A1tM+GvaYEz9OIZ/yUds"
 }

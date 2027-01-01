@@ -1,26 +1,41 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Space Station 14 module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
       "id": "ss14",
-      "version": "0.1.0-pre",
+      "version": "0.1.1-pre",
       "kind": "game",
       "displayName": "Space Station 14",
       "summary": "Hub and direct server play with native SS14 auth, Robust engine and content resolution, redial and content bundles.",
-      "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/ss14-0.1.0-pre.tar.gz",
-        "sha256": "be2d0cda24c3dc32d3685f632a2badea701f56413bea56f83d9565ff5118063e"
+      "project": {
+        "id": "ss14",
+        "name": "Space Station 14 integration",
+        "summary": "Browse official and custom hubs, filter servers by language or roleplay level and save favorites. Rook prepares the engine and content each server needs.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Integration author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/ss14",
+        "source": "https://github.com/rookstudio/rook-games/tree/main/games/ss14/modules/Re.Module.SS14",
+        "support": "https://github.com/rookstudio/rook-games/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
       },
-      "dependencies": [
-        {
-          "id": "accounts",
-          "range": ">=1.0.0"
-        }
-      ],
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/ss14-0.1.1-pre.tar.gz",
+        "sha256": "7337c0105af2438500c9fd38eaf785602af85670d0299a9cdf897f3121e7c8bd"
+      },
       "optional": false,
       "default": true,
       "group": "games",
@@ -31,9 +46,13 @@
         "accounts"
       ],
       "license": "MPL-2.0",
-      "minHostApi": 3
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "6dc90d50448f5e630a16873c927d88ba1ba561f402f40e2367294e101a4a6fb9",
+        "Workshop/logo.webp": "9a2d59a53498f6cad0712956d0abf21ee2df2e9eb4342035d652280e827c09d7"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIA0xVy2jef1jveibLonAXbuAFivI1GaAC6Ptitax+nPiAiEAng0vEX4NZx8r4OtkStRUXvRRckUxUYhB/CbaLT4dsGg="
+  "signature": "MEYCIQCYt0D1QPSKriHHP08jK253VMl0bB0XUfypkVV12BBi5gIhAO/UpZ7c6DHriA43pGPMLBVMHHbuE5Uo+n1ddCJ7os5E"
 }

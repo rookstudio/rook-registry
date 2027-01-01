@@ -1,19 +1,19 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Netplay module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
       "id": "netplay",
-      "version": "0.1.0-pre",
+      "version": "0.1.1-pre",
       "kind": "extension",
       "displayName": "Netplay",
-      "summary": "Host or join a co-op game through a daemon-owned iroh tunnel with TCP and framed UDP forwarding.",
+      "summary": "Connect players over TCP or UDP and check who is connected, latency and traffic during play.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/netplay-0.1.0-pre.tar.gz",
-        "sha256": "4ebcdb0beb08f6790ffe561a5ddb06f72960b7e313b311b692fb87a2de2c4789"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/netplay-0.1.1-pre.tar.gz",
+        "sha256": "e6a6be1abd4e09a470c4a282d289e734e4f3d90b44ba276f1bfe06a5e2a7d310"
       },
       "dependencies": [],
       "optional": true,
@@ -28,9 +28,34 @@
       "license": "MPL-2.0",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
-      "minHostApi": 3
+      "project": {
+        "id": "netplay",
+        "name": "Netplay",
+        "summary": "Host a co-op session and send friends an invite code, or paste a code to join. As host, you can review requests and choose who gets in.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-modules",
+        "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Netplay",
+        "support": "https://github.com/rookstudio/rook-modules/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "cfb453e031bc24a06214d2d3e362c2e2107d7f5d5a4d7a22204ac5cb2a877d20",
+        "Workshop/logo.webp": "0d968722051bd01f57b604f1b315435f0d6f88b5b7831702d5e1cb391f583b7f"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQCZe06SlJXgSRw35p5sXQFL7QCk06BNjiglmJmy4WFcwQIgD/1A+y6D9dVerf1OY+GH67r9p0eEnkXao+3YcyO9qbg="
+  "signature": "MEUCIQDh0WgoEX16HNyksErLJq5Xt33S8e86Xy7Wc5Otj8XMFgIgB6yU8r/eacggBpL/DbTTATe2SDzWrX7CGF0pk+pP/ZU="
 }

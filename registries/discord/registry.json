@@ -1,19 +1,19 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Discord Rich Presence module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
       "id": "discord",
-      "version": "0.1.0-pre",
+      "version": "0.1.1-pre",
       "kind": "extension",
       "displayName": "Discord Rich Presence",
-      "summary": "Publish the current game and play session to Discord Rich Presence through the local IPC pipe.",
+      "summary": "Show game activity through the Discord desktop app. Turning it off clears your Rook activity.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/discord-0.1.0-pre.tar.gz",
-        "sha256": "a623af8bf669074ac3a87b2591ba0ed7dc90995da0e695bba5b81215d9dd8d68"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/discord-0.1.1-pre.tar.gz",
+        "sha256": "07214b53105d5c486174a2dac03e7e66068c297694966201d33c4f94b707f659"
       },
       "dependencies": [],
       "optional": true,
@@ -28,9 +28,34 @@
       "license": "MPL-2.0",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
-      "minHostApi": 3
+      "project": {
+        "id": "discord",
+        "name": "Discord Rich Presence",
+        "summary": "Let friends see what you're playing on Discord. With Netplay, you can also share an invite to your current session.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-modules",
+        "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Discord",
+        "support": "https://github.com/rookstudio/rook-modules/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "303f278aefbc2d1c72d0da9d60ae22604eb2abf29cfe3887bd2c22ac1c425cdd",
+        "Workshop/logo.webp": "c4e7bbe93f3c8ddc4bddcd97945e6a4f3e2cf7361e26c28bac5cfc6aafefe86b"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIHmddpyHHYjLiHw2ANucJ6YJJd2yzDSUETWTBgkA+dlNAiEAi4d5h4QhaikZfDXlooMkNQaZ+un61lgey/RsFlvD750="
+  "signature": "MEUCIEp0e2I9+DtSkpq5knca/CrbgaTbosbkobdoG/GFFlOMAiEAxde3L/UMmiswjS3Aq7Jg1Kho1SXpAss+G2ZjDiILWx0="
 }

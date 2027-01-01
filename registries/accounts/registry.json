@@ -1,67 +1,168 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Account providers module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
-      "id": "accounts.elyby",
+      "id": "accounts",
       "version": "0.1.0-pre",
       "kind": "extension",
-      "displayName": "Ely.by sign-in",
-      "summary": "Optional Ely.by device-code sign-in and refresh for the launcher's account broker.",
+      "displayName": "Account manager",
+      "summary": "Create an offline identity, keep track of your accounts and choose which one a game uses.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/accounts.elyby-0.1.0-pre.tar.gz",
-        "sha256": "8c91848d1bb2c38ed0e0fec9f91d7353d68d9926637efce4581c13432bf3f445"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/accounts-0.1.0-pre.tar.gz",
+        "sha256": "e2bf394fb8f5faebb82c85c1c938625076881aac4e03ad0739c3d20a319c39bb"
+      },
+      "dependencies": [],
+      "optional": true,
+      "default": false,
+      "group": "accounts",
+      "tags": [
+        "accounts",
+        "offline",
+        "broker"
+      ],
+      "license": "MPL-2.0",
+      "homepage": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+      "source": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+      "project": {
+        "id": "accounts",
+        "name": "Game accounts",
+        "summary": "Choose a different account for each game. Start with an offline identity or add Microsoft and Ely.by sign-in for games that support them.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook",
+        "source": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+        "support": "https://github.com/rookstudio/rook/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "e57090eccc174eb4411686fd8f01eb615b7ae7cb9e74ec6e9b42716c690a041b",
+        "Workshop/logo.webp": "468756e6e6444fb45adfdc84eb795af97edc722fe3f5b3d78f701c1f5dd1c744"
+      }
+    },
+    {
+      "id": "accounts.elyby",
+      "version": "0.1.1-pre",
+      "kind": "extension",
+      "displayName": "Ely.by sign-in",
+      "summary": "Sign in to Ely.by with a device code and refresh your session for compatible games.",
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/accounts.elyby-0.1.1-pre.tar.gz",
+        "sha256": "bee9bd3f8f917417106450e87d12e3d64eeed042f8bea12d2399ec824823869c"
       },
       "dependencies": [
         {
           "id": "accounts",
-          "range": ">=1.0.0"
+          "range": "*"
         }
       ],
       "optional": true,
       "default": false,
       "group": "accounts",
       "tags": [
+        "provides.minecraft-session",
         "accounts",
         "elyby"
       ],
       "license": "MPL-2.0",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.ElyBy",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.ElyBy",
-      "minHostApi": 3
+      "project": {
+        "id": "accounts",
+        "name": "Game accounts",
+        "summary": "Choose a different account for each game. Start with an offline identity or add Microsoft and Ely.by sign-in for games that support them.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook",
+        "source": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+        "support": "https://github.com/rookstudio/rook/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "e57090eccc174eb4411686fd8f01eb615b7ae7cb9e74ec6e9b42716c690a041b",
+        "Workshop/logo.webp": "468756e6e6444fb45adfdc84eb795af97edc722fe3f5b3d78f701c1f5dd1c744"
+      }
     },
     {
       "id": "accounts.microsoft",
-      "version": "0.1.0-pre",
+      "version": "0.1.1-pre",
       "kind": "extension",
       "displayName": "Microsoft sign-in",
-      "summary": "Optional Microsoft/Xbox device-code sign-in and refresh for Minecraft Java sessions.",
+      "summary": "Use a Microsoft device code to sign in through Xbox and refresh Minecraft Java sessions.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/accounts.microsoft-0.1.0-pre.tar.gz",
-        "sha256": "5dde52fd82c87a35c1bee83aa566ce1fd99f3f876325d7afadeeef8db0de3219"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/accounts.microsoft-0.1.1-pre.tar.gz",
+        "sha256": "faeb01711ed850a302543b3f8fd050ae909a3920a1dda361c2296fcdb0b4b742"
       },
       "dependencies": [
         {
           "id": "accounts",
-          "range": ">=1.0.0"
+          "range": "*"
         }
       ],
       "optional": true,
       "default": false,
       "group": "accounts",
       "tags": [
+        "provides.minecraft-session",
         "accounts",
         "microsoft"
       ],
       "license": "MPL-2.0",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Accounts.Microsoft",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/src/Re.Accounts.Microsoft",
-      "minHostApi": 3
+      "project": {
+        "id": "accounts",
+        "name": "Game accounts",
+        "summary": "Choose a different account for each game. Start with an offline identity or add Microsoft and Ely.by sign-in for games that support them.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook",
+        "source": "https://github.com/rookstudio/rook/tree/main/modules/Re.Module.Accounts",
+        "support": "https://github.com/rookstudio/rook/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "e57090eccc174eb4411686fd8f01eb615b7ae7cb9e74ec6e9b42716c690a041b",
+        "Workshop/logo.webp": "468756e6e6444fb45adfdc84eb795af97edc722fe3f5b3d78f701c1f5dd1c744"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIHV8Mpy3t/Kt7QB50JddVXnENN57ENplIKLeaTDKJ1HNAiEA+5R2vxrRpieC7rYhpHcL87IwZNbThNEaIxVf0Obcqgs="
+  "signature": "MEUCIQDHVY12dWmerTMxFt2vkj4LljQoDtQKMXqEVrCJm9hmgwIgKsDkREv0cPQ7yzc9u3LzoJrUkRqye2Tt3+hIaPr6360="
 }

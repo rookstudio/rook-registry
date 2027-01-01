@@ -1,19 +1,19 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Thunderstore package source module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
       "id": "thunderstore",
-      "version": "0.2.0-pre",
+      "version": "0.2.1-pre",
       "kind": "extension",
       "displayName": "Thunderstore package source",
-      "summary": "The Thunderstore package-source provider: catalog, search, exact resolution and verified archives.",
+      "summary": "Search the Thunderstore catalog, fetch specific package versions and verify downloaded archives.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/thunderstore-0.2.0-pre.tar.gz",
-        "sha256": "4aada269f1016fa150bb3279494eab6c42bd38c0e368c53a7c5cecac117238e5"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/thunderstore-0.2.1-pre.tar.gz",
+        "sha256": "5ceebea1e384e02cecb59f8ed851a0b027cb379b272d1a82c7b1794cb2dbceee"
       },
       "dependencies": [],
       "optional": true,
@@ -27,9 +27,34 @@
       "license": "MPL-2.0",
       "homepage": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore",
       "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore",
-      "minHostApi": 3
+      "project": {
+        "id": "thunderstore",
+        "name": "Thunderstore mods",
+        "summary": "Find mods on Thunderstore through compatible game packs. Get the exact versions a shared profile calls for instead of tracking down each download yourself.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-modules",
+        "source": "https://github.com/rookstudio/rook-modules/tree/main/modules/Re.Module.Thunderstore",
+        "support": "https://github.com/rookstudio/rook-modules/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "2fdadd9f82c974c9bbc983aef3bafd61767b7882aa2534b13889c06ea4889afe",
+        "Workshop/logo.webp": "35831b396265bc2d6d12cab67e2b27c5b6d4b9ee754c6c0ca088fff90ba8a894"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQDclQTvFZEQOWIgvoOP02V2UApcDg6y/jKReOHDZ2DR0AIhAIJVcqeXUAvOdh+bHTEd/f66YLZzlaC8cLFrGoqE0Ew6"
+  "signature": "MEYCIQDW8C8L3miJMn7qXzXcZXxrEkUzynbrz4NVqLfp7iQpuQIhAJl+A/3bC91XfEYwYMZUcRln3ikJchaiwtyIZ3Uy8B+3"
 }

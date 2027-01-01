@@ -1,34 +1,60 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "RimWorld module registry",
-  "issuedAt": "2026-12-14T16:33:10.0000000+00:00",
-  "expiresAt": "2027-03-14T16:33:10.0000000+00:00",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
   "modules": [
     {
       "id": "rimworld",
-      "version": "0.1.0-pre",
+      "version": "0.1.1-pre",
       "kind": "game",
       "displayName": "RimWorld",
       "summary": "RimWorld 1.6/1.7 discovery, dependency-aware load order, community rules, profiles, Workshop updates and direct launch.",
+      "project": {
+        "id": "rimworld",
+        "name": "RimWorld integration",
+        "summary": "Save a mod profile for each colony. Check for missing dependencies and sort the load order before launching your Steam, GOG or manually installed copy.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "credits": [
+          {
+            "name": "Hoxiee",
+            "role": "Integration author"
+          }
+        ],
+        "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/rimworld",
+        "source": "https://github.com/rookstudio/rook-games/tree/main/games/rimworld/modules/Re.Module.RimWorld",
+        "support": "https://github.com/rookstudio/rook-games/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2026-12-14.13/rimworld-0.1.0-pre.tar.gz",
-        "sha256": "bc77fd55268c92d4ba385509f06a4667927cdc51f634f9811696c37a72501342"
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/rimworld-0.1.1-pre.tar.gz",
+        "sha256": "3dbb4f7d731a23cdc94de94dc214f5377358c8929371e9b1c3926a6d9f0cf84f"
       },
       "dependencies": [],
       "optional": false,
       "default": true,
       "group": "games",
       "tags": [
+        "steam-app.294100",
         "mods",
         "load-order",
         "workshop",
         "rules"
       ],
       "license": "MPL-2.0",
-      "minHostApi": 3
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "6ff1a15203ea33569992674f59d6c43e1871600e39078f9298a8209ada51f852",
+        "Workshop/logo.webp": "827f12de5f4aa95d081b4ec5868c7e3de42e1561abd5ba8a2fcca24a67faf219"
+      }
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIH2o4c3WRu39X6W66GV2dmT0abXyJeHjdGlG2H9pTU7xAiBspfxyTR2Freyo2qu7jnP5P4OFr3KameM4ZqjhGOCfNQ=="
+  "signature": "MEUCIFM36dtvpJCQMXgMOGkHVF8PYpQv/WmbH0sPYR788UG1AiEAovWlSoHxRwwI4DbV5gtvi433ibnem7KVP2I5Jc58T8w="
 }

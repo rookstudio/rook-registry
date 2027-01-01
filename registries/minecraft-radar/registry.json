@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 3,
+  "kind": "re.module-registry",
+  "name": "Server Radar module registry",
+  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
+  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "modules": [
+    {
+      "id": "minecraft-radar",
+      "version": "0.1.0-pre",
+      "kind": "extension",
+      "displayName": "Server Radar",
+      "summary": "Explore Cubetraq, import Java addresses from MinecraftRating and check player counts and latency for each Minecraft instance.",
+      "project": {
+        "id": "minecraft-radar",
+        "name": "Server Radar",
+        "summary": "Explore Cubetraq, import Java addresses from MinecraftRating and check player counts and latency for each Minecraft instance.",
+        "organization": "Rook Studio",
+        "publisher": "Rook Studio",
+        "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft",
+        "source": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft/modules/Re.Module.MinecraftRadar",
+        "support": "https://github.com/rookstudio/rook-games/issues",
+        "logo": "Workshop/logo.webp",
+        "gallery": [
+          "Workshop/cover.webp"
+        ],
+        "maintenance": "active"
+      },
+      "package": {
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/minecraft-radar-0.1.0-pre.tar.gz",
+        "sha256": "6dfa168ec8c97f2ae6318f281ed506d06963634cb05ffdd94496d521315ba866"
+      },
+      "dependencies": [
+        {
+          "id": "minecraft",
+          "range": "*"
+        }
+      ],
+      "optional": true,
+      "default": false,
+      "group": "providers",
+      "tags": [
+        "minecraft",
+        "servers",
+        "monitoring",
+        "cubetraq",
+        "minecraftrating"
+      ],
+      "license": "MPL-2.0",
+      "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft",
+      "source": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft/modules/Re.Module.MinecraftRadar",
+      "minHostApi": 5,
+      "projectMedia": {
+        "Workshop/cover.webp": "a11dbf46bd0c2b9bf3c76acae21d95080856d5cc21090fa86ca3545f8cc8af6d",
+        "Workshop/logo.webp": "1fc3af9e58d928ece3d9f58819ccac22a1b57386652a3f95734f5605520df038"
+      }
+    }
+  ],
+  "signatureAlgorithm": "ecdsa-p256-sha256",
+  "signature": "MEQCIBtWtIL7e7xlQlOI/YjIkCqSIR7AI4Bkf/9oUH1zvVUHAiBzJ3pWtHFa+uKHEiVQcTKGd0ueGbhJhsqAbS1pNjdMIw=="
+}

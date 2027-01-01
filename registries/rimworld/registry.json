@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "RimWorld module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "rimworld",
@@ -33,7 +33,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/rimworld-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/rimworld-0.1.1-pre.tar.gz",
         "sha256": "3dbb4f7d731a23cdc94de94dc214f5377358c8929371e9b1c3926a6d9f0cf84f"
       },
       "dependencies": [],
@@ -56,5 +56,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIE4Ic0dZKFUvA/qb9+aP7HA5j800axl6A0Uc0dxKahPqAiEAie4SmXjE0APuCX/I/K+8x3l+D/YAdOTNaR5oqJGgvRQ="
+  "signature": "MEUCIB2PkcSrghNDhkvXcrKAMeCgYGkR3rHyh5Y7bpkQazFDAiEAkjQX2eY/p/U22j1pwagtVf5K5JbzKU+7dEyHfJ9F6Mk="
 }

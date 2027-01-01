@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Server Radar module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "minecraft-radar",
@@ -27,7 +27,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/minecraft-radar-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/minecraft-radar-0.1.0-pre.tar.gz",
         "sha256": "6dfa168ec8c97f2ae6318f281ed506d06963634cb05ffdd94496d521315ba866"
       },
       "dependencies": [
@@ -57,5 +57,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIE+3qt0VGDXo9l/D0CLh2cB9lDNTCK3FOoEUZlLrcpreAiEAhcHMRWfzhkwnPK4s6awbJJZ7VWH5FT9V0zL0GoJPhn0="
+  "signature": "MEUCICneZP5859TxgJw88bIn9W3epRzbuAK4tcjO6p7LfeSBAiEAr3tWjj5BIbHMqqTqVJshU9wU+T3zUI5RcRgRcuLh+4w="
 }

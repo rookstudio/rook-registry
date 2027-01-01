@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Space Station 14 module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "ss14",
@@ -33,7 +33,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/ss14-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/ss14-0.1.1-pre.tar.gz",
         "sha256": "7337c0105af2438500c9fd38eaf785602af85670d0299a9cdf897f3121e7c8bd"
       },
       "optional": false,
@@ -54,5 +54,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQDpC75d+Dbm/dmDjkqOjkuUpO6cqhgX8vbVTvazr9gHcgIhAOrJh9H8hl/6ziyoYcJeiZyKU7faSqjza4Jw1vR7i3bG"
+  "signature": "MEUCIAvFvKOZr5M755sS/hqcEzdMoD2EPQ2ZRC6g70G0XqUxAiEAwpcgXKZollQG6EeglogpQfSA7CkTuWDwc/tTLUct37I="
 }

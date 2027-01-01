@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Deep Rock Galactic module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "drg",
@@ -33,7 +33,7 @@
         "maintenance": "experimental"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/drg-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/drg-0.1.1-pre.tar.gz",
         "sha256": "04c6fac660a6324afc183ffefbc2440610b0610d580e12fa3f675705517f0ef0"
       },
       "dependencies": [],
@@ -55,5 +55,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCICDyeiwR1Ue1bad5dBLEfDiE/w58+W/gXSXo8tBI7ruiAiAssCoMjKCSIrBAQuSVx06TYEsbC+bhT4swgTnu7II72g=="
+  "signature": "MEQCIC/IYLdBI1HsCjp3jo3cM/WKkkKFeezviEq6v9wP/Y7RAiAOIyHJmwC/OCDmlZ4O6I6f0y2FyKnSzcflLU71lO3xSQ=="
 }

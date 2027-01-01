@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Kuro Games Family module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "kuro",
@@ -29,7 +29,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/kuro-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/kuro-0.1.0-pre.tar.gz",
         "sha256": "9f72c94106b391ec213a522715975dc88e0a22aa4d23caa040478ca3d7c39221"
       },
       "dependencies": [],
@@ -48,5 +48,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIAkR/2PvKzqY0cURKWtlMsRswX/rbCMco21c0jiB+c7JAiBlxoiepZw6GLkbQRxvdXOz8TNiAeV9G8yqhQ/rhL64Xw=="
+  "signature": "MEUCIHY6Ab8cD34frVKh8+8ySrrT9bXLdZlisrkel7vl1n1vAiEA7Ab8W8QICUdlTiP/VsSucnUvZlF72LWxNqF4vgs1uu0="
 }

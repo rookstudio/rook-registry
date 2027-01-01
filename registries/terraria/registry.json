@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Terraria module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "terraria",
@@ -33,7 +33,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/terraria-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/terraria-0.1.1-pre.tar.gz",
         "sha256": "241a5d6cfafe599079b7d83a3c9b68a31d2fbcd39bd6dd1bc4fc6bf0e72b5716"
       },
       "dependencies": [],
@@ -56,5 +56,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQDEkEHDonW6Jbybsx3aRfKrJZJZ9WnuIHjFrAHkzkaSWQIgUINsNJL7axdFDXFYZtG01LWOdVWX1laV/LpTsMPeFy8="
+  "signature": "MEUCIFo0LPB+L6xwTI2MOSrhXmOn7KNWkU66CwlTKeRKi67AAiEAw1IHdNK+sQ+K8piV2g1YddsM1cgPNhovJ5u2IKhmkTo="
 }

@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Game packs and providers module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "recipes",
@@ -12,7 +12,7 @@
       "displayName": "Game packs",
       "summary": "Set up a supported game's mod loader, search for mods and check for updates. Switch profiles before you launch.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/recipes-0.9.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/recipes-0.9.1-pre.tar.gz",
         "sha256": "4838e6d2337e678fc74f89b341263955c7b5a390ff02bf30ef7368c4a7572c09"
       },
       "dependencies": [
@@ -71,5 +71,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIAsSjgxUdEbB1556M+vrHNJfqUcS+RiOxsul7eWvcAFOAiB0LV5/SLhb2N9c7MT5/TnRt9Bw2qLOn6gNFiQrCBktAg=="
+  "signature": "MEYCIQCRMTvBIHb7fQ3qhVeZLltFPXZQbJ2ulFzIPxGkjGRPlwIhAPCImQhPP/dNgtjeKy7nT6RetT07yJIVifXS4E2QXJZq"
 }

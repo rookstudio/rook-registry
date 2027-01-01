@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Local game library module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "library.import",
@@ -12,7 +12,7 @@
       "displayName": "Import games from other launchers",
       "summary": "Add games from Steam, GOG, Epic and other launchers without changing the original library.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/library.import-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/library.import-0.1.1-pre.tar.gz",
         "sha256": "ec266a4ceb9977b432b8f539a07accc0c5c142ae5136c21b1d7417574b052e01"
       },
       "dependencies": [
@@ -71,7 +71,7 @@
       "displayName": "Local game installer",
       "summary": "Preview an install recipe, verify downloads and repair or remove the files it installed.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/library.install-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/library.install-0.1.1-pre.tar.gz",
         "sha256": "8921a4985f2597abe8b4f5734bf9ceafdef862b209b6996ed9a089b4adb4b523"
       },
       "dependencies": [
@@ -125,7 +125,7 @@
       "displayName": "Artwork and online metadata",
       "summary": "Keep artwork on this device and choose when to look up missing covers or details on Steam, IGDB or SteamGridDB.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/library.metadata-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/library.metadata-0.1.1-pre.tar.gz",
         "sha256": "4d56e4e606cc5f3ee7efe49a0680f1b50032381f636c18b6a9b9cbc1c91d7a13"
       },
       "dependencies": [
@@ -175,5 +175,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQDROuSzxU6V1SiFqNtc9LaQ3q9S7FCbmeyd0ToSNW3fxgIgMRoS2gtRgkjjjuMG9MpnhdXJaRc26ktKdHmr2L5wvMQ="
+  "signature": "MEYCIQDzWg580b98G1V4JhAiNxQGvCKSt/f1inG08gZgQS1F3AIhAP/QX7DPaprWeIr2d1rx7lIKqubzAd+4CpEsTcLJBt5F"
 }

@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Loader families module registry",
-  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
-  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
+  "issuedAt": "2027-01-01T22:12:15.0000000+00:00",
+  "expiresAt": "2027-04-01T22:12:15.0000000+00:00",
   "modules": [
     {
       "id": "loaders",
@@ -12,7 +12,7 @@
       "displayName": "Mod loader support",
       "summary": "Adds installation rules for BepInEx 5 and 6, MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/loaders-0.6.2-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.3/loaders-0.6.2-pre.tar.gz",
         "sha256": "474d82de5bf6d864e7a9a53aed2b70eb554beebb141be0a2cdab13b948b646bc"
       },
       "dependencies": [],
@@ -57,5 +57,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQDERJaHWrvtBPaqGhpRMP0jbsHZJC1Cr8wndtEzEHg++wIhAOuYGQUIA1c34iLCXkMHtxh+AbJBWYLOKizlBpkuWjne"
+  "signature": "MEUCIQDaapbNFAWvStOaQlcSdG1wvQuZqH6f/8B4PMA5gNvMfQIgPBztb4k5ApP6WDZekIB5Zxyr2zEgONpq1QuyR4DLfN4="
 }

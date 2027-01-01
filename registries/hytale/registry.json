@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Hytale module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "hytale",
@@ -33,7 +33,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/hytale-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/hytale-0.1.1-pre.tar.gz",
         "sha256": "d3246c31d0791b82d1de8b3d2269a28f67b8f5e59992c34d59a4c7b4ec212052"
       },
       "optional": false,
@@ -56,5 +56,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQDGeC2JM3o0mPIMfAV8cQA6h1Fe3JqSjj32jX4nYstFJwIgTPfSYawPDYIp6FBcWixKSKZnfvuTUj4FDErLFsRgezU="
+  "signature": "MEUCICqh4fcT5AXjp4oNkAfhjFKaYvlK1aq6gY9yrFmZQdYBAiEA/xjIc8JXY7EJhE7DdYluILCMrUgy3CWQq5p7ThhlVSg="
 }

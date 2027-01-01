@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Discord Rich Presence module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "discord",
@@ -12,7 +12,7 @@
       "displayName": "Discord Rich Presence",
       "summary": "Show game activity through the Discord desktop app. Turning it off clears your Rook activity.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/discord-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/discord-0.1.1-pre.tar.gz",
         "sha256": "07214b53105d5c486174a2dac03e7e66068c297694966201d33c4f94b707f659"
       },
       "dependencies": [],
@@ -57,5 +57,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIEp0e2I9+DtSkpq5knca/CrbgaTbosbkobdoG/GFFlOMAiEAxde3L/UMmiswjS3Aq7Jg1Kho1SXpAss+G2ZjDiILWx0="
+  "signature": "MEUCICeY4X7NUgT6nFZhiOAgzT3ak/fEQ8pklJgyMssK+x3uAiEAyGf/TcFkvD2T5gn2eYjhM+EG2JSYDTy7sq19gSy/Ogs="
 }

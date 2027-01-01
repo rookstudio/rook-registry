@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Minecraft module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "minecraft",
@@ -33,7 +33,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/minecraft-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/minecraft-0.1.1-pre.tar.gz",
         "sha256": "d8871b59f5379cb14876d2105ac624d75a997b8876e073a0aa38cb4e0b731c35"
       },
       "dependencies": [
@@ -60,5 +60,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIBB6e1Smf403SXpkmP4tCtk6/+aSwybqDqQxGHUqE+MJAiBowgT7F+0kfHWoEd1g2DyG3lbbRsxLXdS6PCm4FGJ1rQ=="
+  "signature": "MEYCIQCzgNQU3PKHuJX2M73f4fohvqAPhE5s+OpDhCwzbgYghgIhAJO11nUA0MVSLa99QMhHxi63quFMPiAhGv7Ty5hsxzkK"
 }

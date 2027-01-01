@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Skin Studio module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "minecraft-skins",
@@ -27,7 +27,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/minecraft-skins-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/minecraft-skins-0.1.0-pre.tar.gz",
         "sha256": "dc24b2ffcce633e612f3a274c74e830f1e254da95595c826a6b2c0ca4bfeebbf"
       },
       "dependencies": [
@@ -55,5 +55,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIGnv3Y1NnM8T3muRiZ48AL1nlCFuagR56BnQWf4Dr3xvAiAXaWVy4ki6Z7PdsVofZ2niMexJ00boZVZNfIc600pgJw=="
+  "signature": "MEUCIA1cno6W3Uv0wDlWFK0qQ8V1gTeoN3gR7XNM9zMo+qLLAiEA9orIe327qnnpD9xpZ3Bck3vBX4MrcUGFilD2sj2d+tY="
 }

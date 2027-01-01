@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Yostar Family module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "yostar",
@@ -29,7 +29,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/yostar-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/yostar-0.1.0-pre.tar.gz",
         "sha256": "f91dbc1d1d61e940808b625b471ae1a886177af3d54614859a07867a2a1edbfd"
       },
       "dependencies": [],
@@ -45,5 +45,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEQCIAqbTj1yVuTU2cBQr4Js6+0euqkKQvg8+rHXHRXB0bv6AiBdzXnjp7tTs02dKIwf0eTTEgPwOnjDh4vbHOQ7dCHGxg=="
+  "signature": "MEYCIQDFyFdC6A0VwS2sGDxWbM+KV9+WMM93mqivnrG5ZVAnSAIhANOR7YrKBSPV7Do9MwGF0vd47TVLYrtBJtdSjkN0K5q1"
 }

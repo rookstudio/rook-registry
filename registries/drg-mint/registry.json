@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "DRG Mint integration module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "drg-mint",
@@ -37,7 +37,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/drg-mint-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/drg-mint-0.1.0-pre.tar.gz",
         "sha256": "70a39f305fc385fc5ea84875dba2675fa009c3568d7e29bad26972be8a474b69"
       },
       "dependencies": [
@@ -66,5 +66,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQDdr5jzPVB9HMs7E6b8E9sby0tVGjGStsIcTKxVO998DAIhAPwMqgE+idB2o9kqqgkh9PM1CBbVTn56nZ6eTnaJM9AJ"
+  "signature": "MEUCIQCCmuKu3z9nUWYOd6nRvGPpNXHwBIQ0kfcbGsbmfa7LswIgJ2RiznU1TUs6OomsOClRRR7ZSPuQ15EPZOX/Y95oOYU="
 }

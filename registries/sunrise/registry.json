@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Sunrise module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "sunrise",
@@ -33,7 +33,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/sunrise-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/sunrise-0.1.1-pre.tar.gz",
         "sha256": "e07924e01ad0a646f24fd185476aa8127fa64a3740708df108060721aa16f4bc"
       },
       "dependencies": [
@@ -58,5 +58,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQC+xTUR0yP/fXmg6x76K7N7bvl26v+U1IODj1tujS3tlwIhAM4A6KGn6OuRerNy0C4ZjMeos0NlBsQlCqLuhI/g69xr"
+  "signature": "MEQCIG3P7JkzC+parbzpU1AFN8CACi6zHg4K0yebnvnPDh7QAiAaxIhOTjUl84QOqu+uX4pI9os7o6PGnjs7Md4Wt9tV1Q=="
 }

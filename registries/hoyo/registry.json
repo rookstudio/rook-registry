@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "HoYo Family module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "hoyo",
@@ -33,7 +33,7 @@
         "maintenance": "active"
       },
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/hoyo-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/hoyo-0.1.0-pre.tar.gz",
         "sha256": "7dc1e012326b837792958398423af1630362cef0177d8d7a6c44cbcf25778b57"
       },
       "dependencies": [],
@@ -54,5 +54,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQCcdcFknXctJMl7E+63SOt0JnYMRdj4S4jcBknCe+WEsAIgYkXsCQ2GoatUuD5zeIM5282VcxclPutp56wLoatgnJ0="
+  "signature": "MEYCIQC1zRPTRr1sz8okeUETNphrPTDOfczE1GLUbqU/obW/oAIhAPMV/c69m0G1BN3CsTgQyQFjlEDSzMrISDRv6aNW5IUy"
 }

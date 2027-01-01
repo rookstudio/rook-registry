@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Thunderstore package source module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "thunderstore",
@@ -12,7 +12,7 @@
       "displayName": "Thunderstore package source",
       "summary": "Search the Thunderstore catalog, fetch specific package versions and verify downloaded archives.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/thunderstore-0.2.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/thunderstore-0.2.1-pre.tar.gz",
         "sha256": "5ceebea1e384e02cecb59f8ed851a0b027cb379b272d1a82c7b1794cb2dbceee"
       },
       "dependencies": [],
@@ -56,5 +56,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEYCIQDW8C8L3miJMn7qXzXcZXxrEkUzynbrz4NVqLfp7iQpuQIhAJl+A/3bC91XfEYwYMZUcRln3ikJchaiwtyIZ3Uy8B+3"
+  "signature": "MEQCIDEBQWoYwPLK+qh/kFlrfQKqLOtVUzAIV/IWamCNxoiRAiBafG0bdIeLJyKQCUI7aTDHtEFJJm9EWrl7MtytkLx7kQ=="
 }

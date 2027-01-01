@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "kind": "re.module-registry",
   "name": "Account providers module registry",
-  "issuedAt": "2027-01-01T21:47:12.0000000+00:00",
-  "expiresAt": "2027-04-01T21:47:12.0000000+00:00",
+  "issuedAt": "2027-01-01T22:02:24.0000000+00:00",
+  "expiresAt": "2027-04-01T22:02:24.0000000+00:00",
   "modules": [
     {
       "id": "accounts",
@@ -12,7 +12,7 @@
       "displayName": "Account manager",
       "summary": "Create an offline identity, keep track of your accounts and choose which one a game uses.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/accounts-0.1.0-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/accounts-0.1.0-pre.tar.gz",
         "sha256": "e2bf394fb8f5faebb82c85c1c938625076881aac4e03ad0739c3d20a319c39bb"
       },
       "dependencies": [],
@@ -61,7 +61,7 @@
       "displayName": "Ely.by sign-in",
       "summary": "Sign in to Ely.by with a device code and refresh your session for compatible games.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/accounts.elyby-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/accounts.elyby-0.1.1-pre.tar.gz",
         "sha256": "bee9bd3f8f917417106450e87d12e3d64eeed042f8bea12d2399ec824823869c"
       },
       "dependencies": [
@@ -115,7 +115,7 @@
       "displayName": "Microsoft sign-in",
       "summary": "Use a Microsoft device code to sign in through Xbox and refresh Minecraft Java sessions.",
       "package": {
-        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.1/accounts.microsoft-0.1.1-pre.tar.gz",
+        "url": "https://github.com/rookstudio/rook-registry/releases/download/registry-v2027-01-01.2/accounts.microsoft-0.1.1-pre.tar.gz",
         "sha256": "faeb01711ed850a302543b3f8fd050ae909a3920a1dda361c2296fcdb0b4b742"
       },
       "dependencies": [
@@ -164,5 +164,5 @@
     }
   ],
   "signatureAlgorithm": "ecdsa-p256-sha256",
-  "signature": "MEUCIQDHVY12dWmerTMxFt2vkj4LljQoDtQKMXqEVrCJm9hmgwIgKsDkREv0cPQ7yzc9u3LzoJrUkRqye2Tt3+hIaPr6360="
+  "signature": "MEQCIFRb0fMMN2zsEWrFMt96vV+t3ZP2zZnPJl1ojRhZB7QRAiBEKNVAHbbPrVwJZ1V3+m9D+JIiLRx3NfvJXG2Yr3A75g=="
 }

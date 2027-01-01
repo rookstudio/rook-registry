@@ -57,6 +57,12 @@ jobs:
           path: rook-modules
           ref: main
 
+      - uses: actions/checkout@v7
+        with:
+          repository: rookstudio/rook-devkit
+          path: rook-devkit
+          ref: main
+
       - name: Verify developer-only registry channel
         run: ./rook-modules/scripts/test-dev-registry.sh
 

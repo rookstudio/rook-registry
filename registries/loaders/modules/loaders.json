@@ -1,11 +1,11 @@
 {
   "id": "loaders",
-  "version": "0.6.1-pre",
+  "version": "0.6.2-pre",
   "kind": "extension",
   "displayName": "Mod loader support",
   "summary": "Adds installation rules for BepInEx 5 and 6, MelonLoader, UnityModManager, Northstar, GDWeave and Shimloader.",
   "package": {
-    "url": "packages/loaders-0.6.1-pre.tar.gz"
+    "url": "packages/loaders-0.6.2-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,

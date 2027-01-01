@@ -1,11 +1,11 @@
 {
   "id": "discord",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Discord Rich Presence",
   "summary": "Show game activity through the Discord desktop app. Turning it off clears your Rook activity.",
   "package": {
-    "url": "packages/discord-0.1.0-pre.tar.gz"
+    "url": "packages/discord-0.1.1-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,

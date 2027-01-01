@@ -1,11 +1,11 @@
 {
   "id": "library.metadata",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Artwork and online metadata",
   "summary": "Keep artwork on this device and choose when to look up missing covers or details on Steam, IGDB or SteamGridDB.",
   "package": {
-    "url": "packages/library.metadata-0.1.0-pre.tar.gz"
+    "url": "packages/library.metadata-0.1.1-pre.tar.gz"
   },
   "dependencies": [
     {

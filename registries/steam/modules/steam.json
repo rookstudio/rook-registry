@@ -1,11 +1,11 @@
 {
   "id": "steam",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Steam games",
   "summary": "See installed games and artwork, check download progress and request Steam Workshop downloads through Steam.",
   "package": {
-    "url": "packages/steam-0.1.0-pre.tar.gz"
+    "url": "packages/steam-0.1.1-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,

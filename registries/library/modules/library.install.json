@@ -1,11 +1,11 @@
 {
   "id": "library.install",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Local game installer",
   "summary": "Preview an install recipe, verify downloads and repair or remove the files it installed.",
   "package": {
-    "url": "packages/library.install-0.1.0-pre.tar.gz"
+    "url": "packages/library.install-0.1.1-pre.tar.gz"
   },
   "dependencies": [
     {

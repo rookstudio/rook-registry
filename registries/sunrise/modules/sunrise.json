@@ -1,6 +1,6 @@
 {
   "id": "sunrise",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "game",
   "displayName": "Sunrise",
   "summary": "Install, prepare, manage and launch Sunrise instances through the shared process boundary.",
@@ -21,7 +21,7 @@
     "maintenance": "active"
   },
   "package": {
-    "url": "packages/sunrise-0.1.0-pre.tar.gz"
+    "url": "packages/sunrise-0.1.1-pre.tar.gz"
   },
   "dependencies": [
     {

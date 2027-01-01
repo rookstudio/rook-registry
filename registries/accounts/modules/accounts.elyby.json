@@ -1,11 +1,11 @@
 {
   "id": "accounts.elyby",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Ely.by sign-in",
   "summary": "Sign in to Ely.by with a device code and refresh your session for compatible games.",
   "package": {
-    "url": "packages/accounts.elyby-0.1.0-pre.tar.gz"
+    "url": "packages/accounts.elyby-0.1.1-pre.tar.gz"
   },
   "dependencies": [
     {

@@ -1,11 +1,11 @@
 {
   "id": "accounts.microsoft",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Microsoft sign-in",
   "summary": "Use a Microsoft device code to sign in through Xbox and refresh Minecraft Java sessions.",
   "package": {
-    "url": "packages/accounts.microsoft-0.1.0-pre.tar.gz"
+    "url": "packages/accounts.microsoft-0.1.1-pre.tar.gz"
   },
   "dependencies": [
     {

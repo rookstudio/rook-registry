@@ -1,11 +1,11 @@
 {
   "id": "library.import",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Import games from other launchers",
   "summary": "Add games from Steam, GOG, Epic and other launchers without changing the original library.",
   "package": {
-    "url": "packages/library.import-0.1.0-pre.tar.gz"
+    "url": "packages/library.import-0.1.1-pre.tar.gz"
   },
   "dependencies": [
     {

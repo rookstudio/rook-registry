@@ -1,6 +1,6 @@
 {
   "id": "terraria",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "game",
   "displayName": "Terraria",
   "summary": "Steam-backed Terraria and tModLoader setup, Workshop mods and launch.",
@@ -21,7 +21,7 @@
     "maintenance": "active"
   },
   "package": {
-    "url": "packages/terraria-0.1.0-pre.tar.gz"
+    "url": "packages/terraria-0.1.1-pre.tar.gz"
   },
   "dependencies": [],
   "optional": false,

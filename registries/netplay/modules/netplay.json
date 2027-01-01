@@ -1,11 +1,11 @@
 {
   "id": "netplay",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "extension",
   "displayName": "Netplay",
   "summary": "Connect players over TCP or UDP and check who is connected, latency and traffic during play.",
   "package": {
-    "url": "packages/netplay-0.1.0-pre.tar.gz"
+    "url": "packages/netplay-0.1.1-pre.tar.gz"
   },
   "dependencies": [],
   "optional": true,

@@ -1,6 +1,6 @@
 {
   "id": "drg",
-  "version": "0.1.0-pre",
+  "version": "0.1.1-pre",
   "kind": "game",
   "displayName": "Deep Rock Galactic",
   "summary": "Steam-backed DRG with named mod profiles, a content-addressed library, audits, backups and a Steam handoff.",
@@ -21,7 +21,7 @@
     "maintenance": "experimental"
   },
   "package": {
-    "url": "packages/drg-0.1.0-pre.tar.gz"
+    "url": "packages/drg-0.1.1-pre.tar.gz"
   },
   "dependencies": [],
   "optional": false,

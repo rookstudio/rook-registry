@@ -1,0 +1,37 @@
+{
+  "id": "hoyo",
+  "version": "0.1.0-pre",
+  "kind": "game",
+  "displayName": "HoYo Family",
+  "summary": "Manage Genshin Impact, Honkai Impact 3rd, Honkai: Star Rail, Zenless Zone Zero and Petit Planet. Find Honkai Nexus Anima preregistration.",
+  "project": {
+    "id": "hoyo",
+    "name": "HoYoPlay integration",
+    "summary": "Install and update Windows clients, manage voice packs and switch Honkai Impact 3rd editions. Linux launch is experimental. Steam manages its own edition.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "credits": [
+      { "name": "Hoxiee", "role": "Integration author" }
+    ],
+    "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/hoyo",
+    "source": "https://github.com/rookstudio/rook-games/tree/main/games/hoyo/modules/Re.Module.HoYo",
+    "support": "https://github.com/rookstudio/rook-games/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
+  "package": {
+    "url": "packages/hoyo-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [],
+  "optional": false,
+  "default": true,
+  "group": "games",
+  "tags": [
+    "hoyoverse",
+    "steam",
+    "update"
+  ],
+  "license": "MPL-2.0",
+  "minHostApi": 5
+}

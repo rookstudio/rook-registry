@@ -1,0 +1,30 @@
+{
+  "id": "minecraft-skins",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Skin Studio",
+  "summary": "Preview Java skins in 3D, update a Microsoft profile or open the Ely.by skin catalog.",
+  "project": {
+    "id": "minecraft-skins",
+    "name": "Skin Studio",
+    "summary": "Preview Java skins in 3D, update a Microsoft profile or open the Ely.by skin catalog.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft",
+    "source": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft/modules/Re.Module.MinecraftSkins",
+    "support": "https://github.com/rookstudio/rook-games/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
+  "package": { "url": "packages/minecraft-skins-0.1.0-pre.tar.gz" },
+  "dependencies": [{ "id": "minecraft", "range": "*" }],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": ["minecraft", "skins", "appearance"],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft",
+  "source": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft/modules/Re.Module.MinecraftSkins",
+  "minHostApi": 5
+}

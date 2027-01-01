@@ -1,0 +1,15 @@
+{
+  "id": "minecraft-radar",
+  "displayName": "Server Radar",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": [
+    "minecraft",
+    "servers",
+    "monitoring",
+    "cubetraq",
+    "minecraftrating"
+  ],
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft"
+}

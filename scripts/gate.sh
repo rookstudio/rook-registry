@@ -91,9 +91,11 @@ for module in registries/*/modules/*.json; do
     (.package | type == "object") and
     (.package.url | type == "string" and length > 0) and
     (.license | type == "string" and length > 0) and
-    (.minHostApi | type == "number" and . >= 1 and . == floor)
+    (.minHostApi | type == "number" and . >= 1 and . == floor) and
+    ((.dependencies // []) | type == "array") and
+    (.kind != "assets" or ((.dependencies // []) | length == 0))
   ' "$module" >/dev/null; then
-    fail "$module: id, version, kind, package.url and minHostApi are required and must be valid"
+    fail "$module: id, version, kind, package.url, license, minHostApi and asset dependencies are required and must be valid"
     continue
   fi
 

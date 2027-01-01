@@ -3,10 +3,14 @@
   {"project":"discord/discord", "art":"orbit"},
   {"project":"drg/drg", "art":"cavern"},
   {"project":"drg-mint/drg-mint", "art":"grove"},
+  {"project":"hoyo/hoyo", "art":"orbit"},
   {"project":"hytale/hytale", "art":"ridge"},
+  {"project":"kuro/kuro", "art":"ridge"},
   {"project":"library/library", "art":"harbor"},
   {"project":"loaders/loaders", "art":"cavern"},
   {"project":"minecraft/minecraft", "art":"grove"},
+  {"project":"minecraft-radar/minecraft-radar", "art":"coast"},
+  {"project":"minecraft-skins/minecraft-skins", "art":"grove"},
   {"project":"netplay/netplay", "art":"coast"},
   {"project":"recipes/recipes", "art":"harbor"},
   {"project":"rimworld/rimworld", "art":"orbit"},
@@ -14,5 +18,6 @@
   {"project":"steam/steam", "art":"harbor"},
   {"project":"sunrise/sunrise", "art":"ridge"},
   {"project":"terraria/terraria", "art":"cavern"},
-  {"project":"thunderstore/thunderstore", "art":"coast"}
+  {"project":"thunderstore/thunderstore", "art":"coast"},
+  {"project":"yostar/yostar", "art":"harbor"}
 ]

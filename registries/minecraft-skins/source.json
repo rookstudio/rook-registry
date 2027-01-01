@@ -1,0 +1,9 @@
+{
+  "id": "minecraft-skins",
+  "displayName": "Skin Studio",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "enabled": true,
+  "tags": ["minecraft", "skins", "appearance"],
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft"
+}

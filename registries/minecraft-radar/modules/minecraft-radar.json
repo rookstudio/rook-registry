@@ -1,0 +1,43 @@
+{
+  "id": "minecraft-radar",
+  "version": "0.1.0-pre",
+  "kind": "extension",
+  "displayName": "Server Radar",
+  "summary": "Explore Cubetraq, import Java addresses from MinecraftRating and check player counts and latency for each Minecraft instance.",
+  "project": {
+    "id": "minecraft-radar",
+    "name": "Server Radar",
+    "summary": "Explore Cubetraq, import Java addresses from MinecraftRating and check player counts and latency for each Minecraft instance.",
+    "organization": "Rook Studio",
+    "publisher": "Rook Studio",
+    "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft",
+    "source": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft/modules/Re.Module.MinecraftRadar",
+    "support": "https://github.com/rookstudio/rook-games/issues",
+    "logo": "Workshop/logo.webp",
+    "gallery": ["Workshop/cover.webp"],
+    "maintenance": "active"
+  },
+  "package": {
+    "url": "packages/minecraft-radar-0.1.0-pre.tar.gz"
+  },
+  "dependencies": [
+    {
+      "id": "minecraft",
+      "range": "*"
+    }
+  ],
+  "optional": true,
+  "default": false,
+  "group": "providers",
+  "tags": [
+    "minecraft",
+    "servers",
+    "monitoring",
+    "cubetraq",
+    "minecraftrating"
+  ],
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft",
+  "source": "https://github.com/rookstudio/rook-games/tree/main/games/minecraft/modules/Re.Module.MinecraftRadar",
+  "minHostApi": 5
+}

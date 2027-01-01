@@ -360,6 +360,8 @@ def validate_module_entry(entry: dict, path: Path) -> None:
                 raise SystemExit(f"{path}: dependency range must be a string")
             if problem := version_range_error(dependency["range"]):
                 raise SystemExit(f"{path}: dependency '{dependency['id']}' {problem}")
+    if entry.get("kind") == "assets" and dependencies:
+        raise SystemExit(f"{path}: asset entries cannot declare module dependencies")
 
 
 def check_community_source(source: Path, public_key: Path | None) -> None:

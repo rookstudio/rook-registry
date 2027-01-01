@@ -194,6 +194,9 @@ def _check_module(path: Path, registry_dir: str, seen: dict[str, Path], report: 
                 if problem:
                     report.error("module.dependencies", path,
                                  f"dependency '{dependency_id}' range {problem}")
+            if document.get("kind") == "assets" and dependencies:
+                report.error("module.dependencies", path,
+                             "asset entries cannot declare module dependencies")
 
     package = document.get("package")
     if not isinstance(package, dict):

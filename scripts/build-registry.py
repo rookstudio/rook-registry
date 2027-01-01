@@ -304,6 +304,8 @@ def validate_entry(entry: dict, path: Path) -> None:
             if not isinstance(dependency["range"], str):
                 raise SystemExit(f"{path}: dependency range must be a string")
             _range(dependency["range"], f"{path}: dependency '{dependency['id']}'")
+    if entry.get("kind") == "assets" and dependencies:
+        raise SystemExit(f"{path}: asset entries cannot declare module dependencies")
 
 
 def csharp_timestamp(value: datetime) -> str:

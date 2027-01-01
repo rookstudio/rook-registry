@@ -134,6 +134,11 @@ class CommunitySubmission(unittest.TestCase):
                     path.write_bytes(data)
                 self._check("duplicate JSON key")
 
+    def test_asset_entry_cannot_declare_dependencies(self):
+        self.offer.update(kind="assets", dependencies=[{"id": "base", "range": "*"}])
+        self._publish()
+        self._check("asset entries cannot declare module dependencies")
+
     def test_only_active_external_community_sources(self):
         self._publish()
         for change in ({"enabled": False}, {"external": False}, {"tier": "official"},

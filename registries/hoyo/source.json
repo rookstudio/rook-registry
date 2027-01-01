@@ -1,0 +1,13 @@
+{
+  "id": "hoyo",
+  "displayName": "HoYo Family",
+  "publisher": "Rook Studio",
+  "tier": "official",
+  "tags": [
+    "game",
+    "hoyoverse",
+    "steam",
+    "update"
+  ],
+  "homepage": "https://github.com/rookstudio/rook-games/tree/main/games/hoyo"
+}

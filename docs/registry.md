@@ -47,12 +47,13 @@ running user profile. With the launcher and `rook-babel` checked out next to thi
 dotnet build ../rook/Respect.Babel/tools/Respect.Babel.Tool -c Release
 catalog=../rook/apps/desktop/Rook.Desktop.Library/Localization
 python3 scripts/build-locales.py --plan --locale ru "$catalog"
-python3 scripts/build-locales.py --deepseek --locale ru --version 1.0.0 --out build/ru --cache build/translations "$catalog"
+python3 scripts/build-locales.py --deepseek --locale ru --license MPL-2.0 --version 1.0.0 --out build/ru --cache build/translations "$catalog"
 ```
 
 `scripts/build-locales.py` is the registry packaging adapter; catalog checks, translation
 generation, validation and cache live in `../rook-babel/babel_catalogs.py`. It defaults to the
-workspace Release tool above and accepts `--tool` or `BABEL_TOOL` to override it. Omit
+workspace Release tool above and accepts `--tool` or `BABEL_TOOL` to override it. Staging requires
+an explicit `--license` for the generated offers; `--plan` does not need one. Omit
 `--locale` to process `requiredLocales` in `scripts/locale-policy.json`. Pass several
 `Localization` directories to build one pack per target. The offline plan validates
 `owner.json`, `en.json` and the optional partial target against the tool CLI. With no gaps,
@@ -63,13 +64,15 @@ module versions; each result is validated against the new source hash and curren
 Alternatively pass `--responses answers` instead of `--deepseek`, with a JSON map of just the
 missing translations at `answers/<id>/ru.json`. No API key is needed offline.
 
-Review the resulting `locale.json` in `build/ru/packages/`. Generated overlays remain
-`machine-provisional`; missing or extra keys and invalid ICU arguments stop staging. The output
-must start empty. If an offer was produced, sign the child with
-`python3 scripts/build-registry.py --dir build/ru --key "$SIGNING_KEY"` and include it in the
-normal signed index and revocation process. Generation neither publishes nor signs anything.
-Run `BABEL_TOOL=/abs/Respect.Babel.Tool.dll python3 scripts/test-build-locales.py` with the
-Release tool built for the offline signing test.
+Review `locale.json` inside the generated archive. Overlays remain `machine-provisional`;
+missing or extra keys and invalid ICU arguments stop staging. The output must start empty.
+`build/ru` is a draft, not a release input. For an approved release, place the reviewed
+`modules/` offers and matching `packages/` archives under `registries/locale/` beside its
+approved `source.json` (`id: locale`). The publisher owns that source and its enrollment;
+generation does not grant official status. The standard release checks the data with
+`rl module registry check`, then signs the child and its route in the root index.
+Run `RL_BINARY=/abs/rl BABEL_TOOL=/abs/Respect.Babel.Tool.dll python3 scripts/test-build-locales.py`
+to check an offline draft through the launcher and sign a temporary test index.
 
 ## Rook Babel
 

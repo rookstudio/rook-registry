@@ -1,5 +1,6 @@
 name: registry release
 
+# Keep the tag-triggered release workflow registered on main.
 on:
   push:
     tags:

@@ -65,7 +65,7 @@ Official releases build from `registries/<publisher>/modules/*.json`. Package UR
 RL_BINARY=../rook/artifacts/rl-publish/rl \
   ./scripts/verify-packages.sh --trust-key keys/official-module-public.pem --require-all
 ./scripts/build-registry-set.py   # unsigned dev index with relative package URLs
-./scripts/release-registry.sh registry-v2026-12-14.13 \
+./scripts/release-registry.sh registry-v2027-01-01.3 \
   --key /secure/registry-private.pem --pack-feed feeds/recipes.json
 ```
 

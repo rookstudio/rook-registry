@@ -468,6 +468,15 @@ if [ -x ../rook-modules/scripts/test-dev-registry.sh ]; then
   fi
 fi
 
+# Official add-on admission requires every published official id to sit inside the packaged
+# enrollment namespaces. A workspace checkout carries that statement beside this repository.
+if [ -f ../rook/protocol/official-enrollment.json ] && [ -f ../rook/workspace/check-enrollment-namespaces.py ]; then
+  if ! python3 ../rook/workspace/check-enrollment-namespaces.py --root .. >"$work/enrollment-namespaces.log" 2>&1; then
+    cat "$work/enrollment-namespaces.log" >&2
+    fail "official enrollment namespaces do not cover every official registry id"
+  fi
+fi
+
 if [ "$failed" -ne 0 ]; then
   printf 'REGISTRY GATE RED\n' >&2
   exit 1
